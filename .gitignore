@@ -1,0 +1,20 @@
+# Agent skills installed locally (not part of the site)
+.agents/
+.claude/skills/
+skills-lock.json
+
+# 查證用研究稿（不上線）
+養鳥知識文章.md
+鸚鵡鳥種資料.md
+
+# Cloudflare Worker（保活排程）
+keepalive-worker/node_modules/
+keepalive-worker/.wrangler/
+keepalive-worker/.dev.vars
+keepalive-worker/.env
+
+# LafeberVet 等來源的 PDF 原文（版權資料，不放上 GitHub）
+research-sources/
+
+# 本機專用規則（Claude Code 的 CLAUDE.local.md，不上傳）
+CLAUDE.local.md
