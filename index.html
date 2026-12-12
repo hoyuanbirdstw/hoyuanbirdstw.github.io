@@ -121,6 +121,11 @@
   .price-list { list-style: none; margin: 0; padding: 0; }
   .price-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
   .price-list b { white-space: nowrap; }
+  /* 寄宿「只收健康的成鳥」：主色框線標籤，獨立一行放在價格上面 */
+  .must { display: block; width: fit-content; margin: 0 0 12px; padding: 6px 14px; border: 2px solid var(--link); border-radius: 6px; color: var(--link); font-weight: 700; }
+  .news-card .news-price { color: var(--ink); font-weight: 700; }
+  .news-price span { display: inline-block; }
+  .service .svc-note { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
   .service-contact { margin-top: 32px; justify-content: center; }
 
   /* 購物須知 */
@@ -355,7 +360,9 @@
       </a>
       <a class="news-card" href="#services">
         <h3>鳥類寄宿</h3>
-        <p>只收健康的成鳥，大型鳥 $200／天，中小型鳥 $150／天</p>
+        <p>過年過節、出遠門、出去玩，鳥寶交給我們照顧，玩得放心！</p>
+        <span class="must">只收健康的成鳥</span>
+        <p class="news-price"><span>大型鳥 $200／天，</span><span>中小型鳥 $150／天</span></p>
         <span class="more">看服務項目 →</span>
       </a>
       <a class="news-card" href="https://lin.ee/Vwu8NPG" data-line>
@@ -428,11 +435,13 @@
     <div class="services">
       <div class="service">
         <h3>鳥類寄宿</h3>
-        <p>只收健康的成鳥。</p>
+        <p>過年過節、出遠門、出去玩，鳥寶交給我們照顧，玩得放心！</p>
+        <span class="must">只收健康的成鳥</span>
         <ul class="price-list">
           <li><span>大型鳥</span><b>$200／天</b></li>
           <li><span>中小型鳥</span><b>$150／天</b></li>
         </ul>
+        <p class="svc-note">過年期間名額有限，請提早用電話或 LINE 預約</p>
       </div>
       <div class="service">
         <h3>剪趾甲・剪羽・修嘴</h3>
