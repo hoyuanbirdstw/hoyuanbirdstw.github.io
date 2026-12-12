@@ -48,6 +48,7 @@ admin.html           後台頁面（家人用手機上架「在店鳥類」）�
 admin.webmanifest    後台的 PWA 設定（名稱「禾園鳥坊後台」，加到主畫面後全螢幕）
 keepalive-worker/    Cloudflare Worker：每週排程讀 Supabase，避免免費專案被暫停，見下方「保活排程」
 admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-icon.png（由店徽產生）
+og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名「禾園鳥坊」和「台中霧峰在地鳥店」，深色半透明底，品質 80、200KB 以下）
 ```
 
 `index.html` 由上到下的區塊（錨點 id）：
@@ -74,6 +75,10 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
 - 最新消息 `#news`：三張卡片（樣式同服務項目的卡片，電腦 3 欄、手機 1 欄）：新鳥到貨 → `#birds`、鳥類寄宿 → `#services`、臨時公休 → LINE。沒有 Supabase 資料表或後台分頁。上選單沒有加這一項
 - 養鳥知識 `#knowledge`：6 張一樣大的卡片 `.k-card`（新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答、依鳥種查詢），連到 care.html 的 `#beginner #feed #daily #health #faq #species`。樣式同服務項目卡片再加淡陰影，滑鼠移上去稍微浮起；左上角是主色淺色圓底的小圖示（依鳥種查詢的放大鏡是新畫的），右下角「→」。電腦 3 欄、手機（≤760px）2 欄。卡片說明要和 care-topics.js 的內容對得上（日常照顧沒有寫洗澡、曬太陽，所以說明寫「換水、清食盆、運動和保暖」）
 - 臉書動態外掛（Page Plugin）和臉書 SDK 已在 2026-12 拿掉，頁尾「關注我們」只有 FB、IG、LINE 圖示和臉書評價連結。不要再嵌入臉書外掛
+- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「📞 打電話」（`tel:0423399125`，網站主色）、右「💬 加 LINE」（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #06C755），按鈕高 56px，底部有 `safe-area-inset-bottom` 留白。同一個斷點裡 `body` 下方加留白、`#helper` 往上移到按鈕上方。電腦版不顯示。改高度時這三個數字要一起調
+- 分享預覽（Open Graph／Twitter 卡片）：index.html、care.html 的 `<head>` 有 og:title、og:description（和 description 相同）、og:image（`https://hoyuanbirdstw.github.io/og-image.jpg`）、og:url、og:type、og:locale=zh_TW、og:site_name、twitter:card=summary_large_image。改 title 或 description 時，og／twitter 的對應標籤要一起改。換預覽圖要維持 1200×630，臉書會快取，換完可用臉書的「分享偵錯工具」重新抓取
+- 結構化資料：index.html 的 `<head>` 有 JSON-LD（`PetStore`：店名、地址、電話、營業時間週一至週六 09:00–17:30、網址、圖片、sameAs 放 FB 和 IG）。改地址、電話、營業時間時，「到店資訊」和 JSON-LD 要一起改
+- 流量統計：Cloudflare Web Analytics（beacon 放在 index.html、care.html 的 `</body>` 前，token 是公開的，可以放在 repo）。報表在建立這個 token 的 Cloudflare 帳號，儀表板 → Web Analytics。**admin.html 不加**。在 localhost 測試時 beacon 會出現 CORS 的 console 錯誤，這是正常的，只在正式網域回報
 
 - 店面照片 `#gallery` 的 5 格直接在 `index.html` 寫照片路徑（`data-src` 和 `<img src>` 都要改）；載入失敗會自動顯示灰底佔位
 - 首頁主視覺要換圖，把新照片命名為 `hero.jpg` 放進 `photos/`（目前網頁用的是內嵌圖，要先把主視覺 `<img>` 的 `src` 改成 `photos/hero.jpg`，見該處註解）
