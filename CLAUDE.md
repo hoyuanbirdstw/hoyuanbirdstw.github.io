@@ -78,7 +78,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 最新消息 `#news`：三張卡片（樣式同服務項目的卡片，電腦 3 欄、手機 1 欄）：新鳥到貨 → `#birds`、鳥類寄宿 → `#services`、臨時公休 → LINE。沒有 Supabase 資料表或後台分頁。上選單沒有加這一項
 - 養鳥知識 `#knowledge`：6 張一樣大的卡片 `.k-card`（新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答、依鳥種查詢），連到 care.html 的 `#beginner #feed #daily #health #faq #species`。樣式同服務項目卡片再加淡陰影，滑鼠移上去稍微浮起；左上角是主色淺色圓底的小圖示（依鳥種查詢的放大鏡是新畫的），右下角「→」。電腦 3 欄、手機（≤760px）2 欄。卡片說明要和 care-topics.js 的內容對得上（日常照顧沒有寫洗澡、曬太陽，所以說明寫「換水、清食盆、運動和保暖」）
 - 臉書動態外掛（Page Plugin）和臉書 SDK 已在 2026-12 拿掉，頁尾「關注我們」只有 FB、IG、LINE 圖示和臉書評價連結。不要再嵌入臉書外掛
-- 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #06C755），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
+- 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #06C755），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）。手機版（≤760px）隱藏「到店資訊」（`.hero-visit`），「加 LINE 問鳥況」「看在店鳥類」兩個並排不換行（320 寬也放得下）；電腦版三個都顯示；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
 - 在店鳥類卡片：每張都有綠色小按鈕「LINE 問這隻」（`.bird-ask`，JS 產生，網址取自 `#helper`）；沒填價格時「價格請加 LINE 詢問」也是連到 LINE 的連結
 - LINE QR Code `.line-qr`（`photos/line-qr.png` + 「用手機掃描，加入 LINE 好友」）：放在頁尾「關注我們」（index.html、care.html）和「到店資訊」（index.html）。只在寬度 ≥761px 顯示，手機版不顯示、只有按鈕
 - 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「電話」佔 1/3（`tel:0423399125`，網站主色）、右「加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #06C755）。按鈕高 48px、文字 16px／600，前面是 18px 的線條 SVG 圖示（電話、對話框，取自 Feather Icons，MIT，顏色跟著文字 `currentColor`），不用表情符號；整條上下留白 6px、兩側 12px、按鈕間距 8px，底部另加 `safe-area-inset-bottom`。整條高 61px，同一個斷點裡 `body` 下方留白 61px、`#helper` 往上移到 77px。電腦版不顯示。改高度時這三個數字要一起調
