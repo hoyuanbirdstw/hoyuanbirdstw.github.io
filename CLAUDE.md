@@ -34,12 +34,12 @@
 index.html   整個網站（HTML + CSS + JS 都在這一個檔案）
 birds.js     在店鳥類清單（資料檔，店家最常改的檔案）
 birds/       鳥的照片（檔名用英文或數字，例如 bunchou-01.jpg）
-photos/      其他照片：hero.jpg（首頁主視覺的原圖，網頁目前用的是內嵌在 index.html 的同一張）
+photos/      其他照片：hero-640／1024／1600.webp（首頁主視覺，由 1920 寬原圖產生）、hero.jpg（主視覺的 jpg 備用，給不支援 webp 的瀏覽器）、logo.webp（頁首店徽，96×96，index 和 care 共用）
 photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 alt）
   hero/        lorikeets.mp4、lorikeets-poster.jpg（之前試過的背景影片，目前沒用，先保留）；monk-aviary.jpg（店面照片第 1 格）
   supplies/    鳥用品：分類卡片（feed-homeijan、feed-handfeeding〔補充飼料，也是店面照片第 2 格〕、toys、cages、leg-rings；乾果類沒有照片，用 SVG 圖示）；店面照片第 2～5 格（feed-handfeeding、feed-eggfood、feed-lanyashi、nest-boxes）
   about/       關於本店：storefront（也用在交通方式）、bird-room、breeding-cages、shop-cat（店裡的貓咪）、incubators（孵蛋機，放在「自家孵化」那段下面）、eggs.jpg（目前沒用）
-photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」）
+photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」）；每張另有 .webp 和 -240.jpg／-240.webp 小圖（卡片縮圖、測驗結果用）
 supabase-config.js   Supabase 連線設定（Project URL + Publishable key），網站和後台頁面都讀它
 supabase/setup.sql   Supabase 資料庫設定（資料表、權限、照片空間），在 Supabase SQL Editor 執行
 care.html            養鳥知識頁（分頁：第一次養鳥／依鳥種查詢／共通照顧須知；網址 # 對應：#quiz #before #choose、#species、#species/<id>、#beginner #feed #daily #health #faq、#faq/cost〔直接展開某一題，題目要在 care-topics.js 加 key〕）。頁首、頁尾、CSS 是從 index.html 複製的，改 index 的共用部分時要同步改這裡；頁面右下角 #helper 的 LINE 連結也要和 index.html 一致
@@ -87,9 +87,15 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 流量統計：Cloudflare Web Analytics（beacon 放在 index.html、care.html 的 `</body>` 前，token 是公開的，可以放在 repo）。報表在建立這個 token 的 Cloudflare 帳號，儀表板 → Web Analytics。**admin.html 不加**。在 localhost 測試時 beacon 會出現 CORS 的 console 錯誤，這是正常的，只在正式網域回報
 
 - 店面照片 `#gallery` 的 5 格直接在 `index.html` 寫照片路徑（`data-src` 和 `<img src>` 都要改）；載入失敗會自動顯示灰底佔位
-- 首頁主視覺要換圖，把新照片命名為 `hero.jpg` 放進 `photos/`（目前網頁用的是內嵌圖，要先把主視覺 `<img>` 的 `src` 改成 `photos/hero.jpg`，見該處註解）
+- 首頁主視覺要換圖：由新照片產生 `photos/hero-640.webp`、`hero-1024.webp`、`hero-1600.webp` 和 `hero.jpg`（jpg 備用）。主視覺 `<img>` 有 `fetchpriority="high"`，`<head>` 有一行 `<link rel="preload" as="image" ... imagesrcset>` 預先載入，比例不同時兩處的 `width`/`height` 也要改。分享預覽圖 og-image.jpg 是另外做的，不會跟著換
 - 照片一律加 `loading="lazy"`（第一屏的主視覺和頁首店徽除外）、`width`/`height`（填照片實際尺寸），以及中文 alt
 - `photos/` 底下的 jpg 都壓過：長邊 1200px 以內、品質 75，超過 150KB 的再降品質（最低 60）。新增照片時照同樣規格壓縮
+- **新增照片一律用 webp＋srcset，不要再把圖片用 `data:` 寫進 HTML**（2026-12 已把內嵌的主視覺和店徽拿出來，首頁從約 210KB 降到約 58KB）。每張照片準備：原尺寸 `.jpg`、同尺寸 `.webp`，寬度超過 640 的再加 `-640.jpg`、`-640.webp`（品質 75）。HTML 寫法：
+  `<picture><source type="image/webp" srcset="x-640.webp 640w, x.webp 900w" sizes="..."><img src="x.jpg" srcset="x-640.jpg 640w, x.jpg 900w" sizes="..." width height alt loading="lazy" decoding="async"></picture>`
+  `sizes` 填照片在畫面上的實際寬度（例如鳥用品卡片 `(max-width: 760px) 50vw, 330px`）。CSS 有 `picture { display: contents; }` 和 `picture > source { display: none; }`，所以樣式照樣寫在 `img` 上；拿掉第二條的話 `<source>` 會在 grid 裡佔一格，版面會跑掉
+- 店面照片 `#gallery` 包了 `<picture>`，`onerror` 要用 `this.closest('.shot')` 找外層按鈕；放大檢視讀 `data-src`，維持指向 jpg 原圖
+- 字型：不載入 Google Fonts 或任何網路字型，用系統內建中文字型 `font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;`（index.html、care.html、admin.html 一致）
+- script 都放在 `</body>` 前面，不會擋住畫面顯示；沒有加 `defer`，因為 index 的內嵌程式要等 birds.js 先跑完（care.html 的三個資料檔也一樣），加了會讓執行順序錯掉
 - 主視覺不使用影片，手機和電腦都只載入圖片；`lorikeets.mp4` 沒有被任何頁面載入
 
 ## birds.js 上架方式
@@ -238,6 +244,6 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 
 ## 編輯注意
 
-- `index.html` 約 210 KB，其中有內嵌的大型資料（例如主視覺圖），用 Grep 或指定行號範圍讀取，不要整檔讀
+- `index.html` 約 60 KB，內嵌圖片都已拿掉，但還是建議用 Grep 或指定行號範圍讀取
 - 檔案是 UTF-8。在 Windows PowerShell 用 `Get-Content` 看會出現亂碼，這是終端機編碼問題，檔案本身沒壞；請用 Read 工具檢視
 - 改完先用瀏覽器開 `index.html` 檢查

@@ -19,9 +19,6 @@
 <meta name="twitter:title" content="養鳥知識｜禾園鳥坊">
 <meta name="twitter:description" content="禾園鳥坊的養鳥知識：新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答，以及金剛、錐尾、傘巴、灰鸚鵡等各種鳥的小檔案。">
 <meta name="twitter:image" content="https://hoyuanbirdstw.github.io/og-image.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
     --bg: #FFFFFF;
@@ -54,11 +51,13 @@
     }
   }
   * { box-sizing: border-box; }
+  picture { display: contents; } /* <picture> 不影響版面，樣式照樣寫在 img 上 */
+  picture > source { display: none; }
   html { scroll-behavior: smooth; scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font-family: Arial, "Microsoft JhengHei", "微軟正黑體", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
     font-size: 17px; line-height: 1.75;
   }
   a { color: var(--link); }
@@ -500,7 +499,7 @@
 
 <header id="top">
   <div class="bar">
-    <a class="brand" href="index.html"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACmSypBE8kjrHGgLM7HAUDqSewp9fP3jjVX+O2v6h4bhd08A6XcfZr+SJ8DWblD+8gyP+XeNhtYfxuGU/Kp3eXmWY0csw7xFbbourfRI6cPQliJ8q0XV9kXbz4x698VdRl034aKlroaP5c3jC5iEiS4OCLKJhiT/rs+U/uq4OauSfBPwvo5/tvXw2va11bU9alNzOD/ALJfIQZ/hQBR2Aq/qninT/h3pEdtYxReeqbY4kACxjtx2FeFeIfjL/b0xa7uyWSZofJdsBXHUY+nNfjmZ8XQSkqsXUqdIJ+5Dtf+Z/1ofcZXk2IxTUsMuWC6/af+S/rU+OX+AEP7Wn7Qnj/U9Y16Wx0LRLpLMR2Ua+a+dx8tCwwqrhhkg/Suu17/AIJ1/DLU7K4stF1zV9M1KP5EvJLiO5RH/wCmke1c/QFav/BzWE8B/tDfEDRrh/s9j4sc6jYXII2mXJZkH+0C7jHsPUVN8Ofhd438EfEfU9V1jxPNqukMVW1t5JmZY0VdoVQWIA/AdTnJxW+IzXFVnVrwxvsI04QlThZWn7uq89Va2r12sjmWCnTqxw8sO5ycnGT6rXf7temh8JfFn4UeJv2e/HDeG/E6oX2Ce1vLZi0FzCSQHQkA4yCCCAQQa0fhx8Utf+HXiWx8ReFdVm0rWLN98N1A2OO6sDwykcFTkEdRX11/wUU8LR678B/D/iZ0BvtI1cW6yY58meNty5/3o4z+dfnr4e1JopNh6H1r9U4dzWWcZdTxVRWk7p+qPncywn1HEyoXukfv9+xn+1BF+0/8NJdSuraKw8SaVKtrqltAf3bMVykqA8hXw3B6FWGTjNe/1+On/BLj4pXfhD9oOHQBKP7K8UW8lncRMeBLGjSwv9cqy/8AbQ1+xde9JWZ5TVgoooqRHkP7VHxlsvgj8H9S1m5vWsby9ddNsZYl3SLNIDl0HcoiySAHj5Md68o+E/xp8FeIfhVZXXgycrY2SC0e1mXZNbuqjhxk8kEHIJznr1r5r/4LJ/EOW18VfDnwok5WGGxutTmiB6tI6xxsfoIpQP8AeNfJn7MfxJ1HRvD3i62R3aG/khAwTlSok5AHsw/L2r8+4yyuePwPtKUmpxasumrSfzt+R9Zw5SjjMbDCT0i7tvySb+7/ADPtb4lfHO5GttDhi6N+8twQ3mKekgb27g14vrHjO7v9R1CWFV/f4mCsTt3LgZGMZ/D865258TlIJY5pGlkmXbOnUuOo3t1ODztHA9yMns/hL8BviH8d5ll8N6Ns0qMbG1jUGNvZD2V8EyHjny1bHfFfm+XZFaShRp807av+vPqz+j5SwWU4b2laSpw7vRv9fktTi7rx5d6N4l8ECeeH7Fe67B5zGFMoNwPDY3Dk+vavvPwj8M9Q1u6U3assY5PH5VlaF/wTj8K2Ph6OXxpq8/iPV4pEmtIbL/RbaG4H3SDku+D15UEZ+UV9ZSNpXhPRrnUdQuLbTdOtI2mnurl1jiiRRkszHAAA7mvuP9UliXReJ0cb3S9br/I/E804npPFVp4HWMrWbVnorM+Bf+CpOi6f4H/ZS02xEnl3eoeIbZI07uFimdvwGB+lfkdp6MLlRnqe1fWv/BRr9rSH9pb4pwad4cu3m8B+HQ0Ontt2C7nb/W3ODzg4Crn+Fc4G418saXAGkQ5Ga/R8DgqWAoKhRVoo/Oa9eeIqOpUd2z3v9ji7vNO/ai+GRtSXkbXrNWUd1aVVb/x1jX9AdfhX/wAE79Iubv8Aa98CXK27XMUU8zMoXO0CCT5uf7pwc+1fupXdPcxl0CiiisyD8ef+C0ulXNn8dPBWqsv+iXnhv7NE3+3Fcys4/KZPzrx74V/DC7+H/wAOdF1DU0MWo+IbQ6zFA4wYLFnaKCQ+8rRTP7LFGQcSMK/Wj9r79kHw/wDtb+GPD+n6petpOoaLqC3VvqEcXmN5DFRcQEZHDqowc8MinkAg+a/FD4I2nin9sDwvpk+lfZvB9t4asp3ZY9tqtpYzXJaDPTG+a1Ur/ckavLzOnUrYZ0qW8ml6XaTfyVz6DIsVSwWPhiK/wxu7d7JtL5uxzP7Jv7DdnfafaeM/iXYLdrcqs2neHpwdgQ8rLcr/ABEjBER4APzZJ2r9jeOfiH4R+D/hc6v4p1vTvDGh24Eay3cqxJwOERerHA4VQTxwK/PL9r//AIKpX+gahqXhv4QJbLFaOYZfFNygm81ujfZoiNu0HpI+c84XGGP5rfET4xeMvjBrI1Lxf4k1LxBdrnY2oXTyiMHqEUnCD2UAV14XCUsJTVOkrL8/U5s0zXFZxiHicXK7ey6Jdkui/pn6bfFD/grj4SsNa1O48KaDfeJpLcGDSFux9ltF6hriTOZGZuyBV2oPvAuwX4c/aB/be+LH7Rtk2l+JtdS08Plw/wDYukxfZ7ViDkb+S0mDgjexAIzXgRbaMk0bs812qKTueRzMYyllHc1s6DZmVwT0HrWfBEZ+FGTXeeBvCN/4o1vTdE0u2lu9T1CZLa3t4V3PK7HAAH41pFajR+j/APwST+FH7zxF4+uYwojgXTrMH1Zt0jdPRAOvc1+lFeZ/s7fBfT/gN8KdG8KWWXlt4g91MxyZJjyx+mSeBx+demVjJ3YMKKKQkKCScAdSakQtfD3/AAVk+M1z8N/gZo3h2xu2tJ/FOoNDcGNtrvawpvkX6F2iB9sjvX162tXniJ2j0UrBZAlX1SRdwY9xCv8AF/vH5fTdX56f8FjvhSk3wj8HeLrN7i7m0fVZLO9nmcyMUuEG1mJ4ADQqoAwPn6VVrEqV3oflHdXcmqXEkjuW3NnBNUWLRz4BNS2kbqVAGd3SmXKGK6AYFTVDZbgRj94cH1q/b2SSH72BnGKpRfNj5q07Ur5qpuA54pgepfAP4Fa78dfiTY+D/CccD6pOjTySXT7IYIV+/I5AJwMgcAkkgd6/Yn9lb9g/wZ+zh5GuXJHifxyFOdZuE2pa7l2slvHnCjr8xyxBPIBxX5N/safE+4+EX7Tfg/xHEDLC1yNPuoN2PNhnBiYfgWVh7qK/eXwl4w0vxtpSX+lXImiPDoeHjb+6w7GiV7XWwuZJ8t9TbooorIoK5i9Z/Ft/NYIxXR7Z9l06nH2mQdYgf7o/i9T8vrV/xVqc2maSRa/8fty629vxnDt/FjvtGW+i1LpNta6RpMVvbuDDAmCxOST1JPuTkn3NUtNSHq7EU1qyyLaWTm2QL84T7qL2AHb8K8d/bL+DV38av2ZPGvg+xRJL6W0W5slXKkzwusqD/gRTb/wKvb7KMrEZG5klO9j/ACH4DAri/jH49v8A4feF47/T7JbqaSdYi8gJjiBBOWA57YH1/MScmkiZSjTi5vZH84lppjzwgmNkkiYowIwUYdQRUOv6Y4s0uQN204ZhX23+3n+zJH8J/iB/wsPw9ET4F8Zym8McS/Lp942GeM/7D5LL0/iHYZ+SruGC1lmgkhaS2vgfLcfdVquzLTT2OIt5eFBFaFu4jlVz27Gs4xy6fctDKuGQ45FWbZvtEyIoLO3AUUgPbP2cfDNz4p+KPh4xQl4Le7S7mcfwrGwYn8wB9TX6zfCjSfEul6q2r+ELiDWIomVLqzVzGXRucMHwOx5B4I4r4K/Y18HnQ9H1LxBcMsQlAtYZGOAEHMhB9C2B/wAANfZvwf8AH7eHPFljdR3Im064kENx5TblZScE8dSD/Ku+EGqbsfP4msnilfZaXPtDRNYi1zT47qJWiYkpJDJw8TjhkYeoP+NX6840nxzoZ+INzYaZeec0u2K9jAJQS4/dyKe/9xvcp6V6PXnSXKz3qc1NXTuYN2PtvjKxiPKWVrJckf7bkIp/75En51f1W0huYQroC0jqm4cHGRnke2azre4WPxvqQkJX/QbUKSOPvz557dq1L4kXOngZwZzn/v25/wAKQ1rccLIp/q55UHoSGH68/rXl3j74+eC/BWpX+g6prYvdYhCibTLPTbm7lXcoYBhEjgZVgeccEV63X5Gf8FOvGmveAv2i7zTLPVrq10rWNLttRa3ilZEZypgYHGM8W6nB459zWNWcoRvE3pU41Jcstib9tf47v8QtUTw14e0uWDwjZ2qYgvruO1jectyTCZA20Kp4xklhkDAz8OatY3+jQSFHtLm3ckm2SRm2e4LAc/TNUtQ8SzXUh3XUnJ/5Zrz+dVJ5UtiDPHd+Y671Mse3cvqMnkcHmsFXrP3mdKoUYe7Ewbqe51Wd/PXEiDA45xSWmmXLOfKYxy8gnoemRVm8ufOlEkUZRhxyc5H5Cp7C6nEm8jZuXgnvg/8A667YT51qcs4crOn8LeKJ7Tw7DZXARzCzKpdAxUZ9T9a+1v2RdabWfhU6JlhZajNCOOxCSfzc14N+zt+zfo/xf0LUNb1nVb+3jhufJW1sdqZ+UHJZg3r0Ar6y+Gfwv0T4TaPcaboIuVt7ibz5DcTmRmfAGfQcAdBXRhcPOFR1ejPFzPGUZ0fq6+JM+hvgZ4euNU1fX7qF1ia105nj3nH7zcrIfoCmc+wr6z0+8XUbC2ukGEniWVR7MAR/OvmL9lt3bxxqKGXER01i8Z/j/eJj8sn86+iPArF/Buik/wDPpGB9NoxTxHxlZdZUVbzP/9k=" alt="" width="40" height="40"><span>禾園鳥坊</span></a>
+    <a class="brand" href="index.html"><img src="photos/logo.webp" alt="" width="40" height="40"><span>禾園鳥坊</span></a>
     <nav id="site-nav" aria-label="主選單">
       <ul>
         <li><a href="index.html">首頁</a></li>
@@ -763,17 +762,27 @@ var T = {
   function citesCls(c) { return c.level === 'I' ? 'c-pill i' : 'c-pill'; }
 
   var PHOTOS = window.CARE_PHOTOS || {};
+  /* 鳥種照片：webp 優先，不支援的載 jpg。縮圖用 -240 小圖；大圖讓瀏覽器在 240／原圖之間挑 */
+  function speciesImg(p, attrs, big) {
+    var b = 'photos/species/' + p.file.replace(/\.jpg$/, '');
+    var webp = big ? b + '-240.webp 240w, ' + b + '.webp 960w' : b + '-240.webp';
+    var jpg = big ? b + '-240.jpg 240w, ' + b + '.jpg 960w' : b + '-240.jpg';
+    var sz = big ? ' sizes="(max-width: 640px) 100vw, 600px"' : '';
+    return '<picture><source type="image/webp" srcset="' + webp + '"' + sz + '>' +
+      '<img src="' + (big ? b + '.jpg' : b + '-240.jpg') + '"' + (big ? ' srcset="' + jpg + '"' + sz : '') +
+      ' alt="' + esc(p.alt) + '" ' + attrs + ' loading="lazy" decoding="async" style="object-position:' + p.pos + '"></picture>';
+  }
   function iconHTML(s) {
     var p = PHOTOS[s.id];
     if (!p) return '<span class="c-ico">' + BIRD_ICON + '</span>';
-    return '<span class="c-ico c-photo"><img src="photos/species/' + p.file + '" alt="' + esc(p.alt) + '" width="64" height="64" loading="lazy" decoding="async" style="object-position:' + p.pos + '"></span>';
+    return '<span class="c-ico c-photo">' + speciesImg(p, 'width="64" height="64"') + '</span>';
   }
   function figHTML(s) {
     var p = PHOTOS[s.id]; if (!p) return '';
     var lic = '<a href="' + esc(p.licenseUrl) + '" target="_blank" rel="noopener">' + esc(p.license) + '</a>';
     var src = '<a href="' + esc(p.page) + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
     var cap = '照片：' + esc(p.author) + '，' + lic + '，來源：' + src + '（已縮小裁切）';
-    return '<figure class="c-fig"><img src="photos/species/' + p.file + '" alt="' + esc(p.alt) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" decoding="async" style="object-position:' + p.pos + '"><figcaption>' + cap + '</figcaption></figure>';
+    return '<figure class="c-fig">' + speciesImg(p, 'width="' + p.w + '" height="' + p.h + '"', true) + '<figcaption>' + cap + '</figcaption></figure>';
   }
 
   function renderList() {
@@ -909,7 +918,7 @@ var T = {
         (sameSize ? '' : '<p class="g-note">' + T.sizeNote + '</p>') +
         '<ul class="g-recs">' + recs.map(function (r) {
           var b = r.bird, p = PHOTOS[b.id];
-          var img = p ? '<img src="photos/species/' + p.file + '" alt="' + esc(p.alt) + '" width="104" height="104" decoding="async" style="object-position:' + p.pos + '">' : '<span class="g-noimg"></span>';
+          var img = p ? speciesImg(p, 'width="104" height="104"') : '<span class="g-noimg"></span>';
           return '<li class="g-rec">' + img + '<div class="g-rec-t"><h4>' + b.name + '</h4>' +
             '<p><b>' + T.why + '</b>' + mark(r.text.why.join('；')) + '</p>' +
             (r.text.warn.length ? '<p class="g-warn">' + T.warn + mark(r.text.warn.join('；')) + '</p>' : '') +
