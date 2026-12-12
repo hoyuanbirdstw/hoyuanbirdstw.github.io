@@ -169,6 +169,8 @@
   .news-price span { display: inline-block; }
   .service .svc-note { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
   .service-contact { margin-top: 32px; justify-content: center; }
+  .svc-wide { grid-column: 1 / -1; }
+  .svc-wide .btn { min-height: 48px; }
 
   /* 購物須知 */
   .notice { max-width: 760px; margin: 32px auto 0; grid-template-columns: 6em 1fr; row-gap: 0; }
@@ -345,6 +347,7 @@
     .k-card h3 { font-size: 18px; margin-top: 10px; }
     .k-card p { font-size: 15px; }
     .k-go { right: 14px; bottom: 10px; }
+    .g-cards { grid-template-columns: 1fr; grid-auto-rows: auto; }
     .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; }
     .map { height: 320px; }
     .helper { padding: 14px; }
@@ -389,6 +392,7 @@
       <ul>
         <li><a href="#top">首頁</a></li>
         <li><a href="#birds">在店鳥類</a></li>
+        <li><a href="#guide">第一次養鳥</a></li>
         <li><a href="#supplies">鳥用品</a></li>
         <li><a href="#services">服務項目</a></li>
         <li><a href="#knowledge">養鳥知識</a></li>
@@ -447,6 +451,32 @@
     <p class="lead center">店面鳥類流動快速，實際狀況以店內為準，想看哪一隻可以先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>。</p>
     <div class="bird-grid" id="bird-grid"></div>
     <p class="lead center" id="bird-empty" hidden>目前清單更新中，歡迎直接到店看看。</p>
+  </section>
+
+  <!-- 第一次養鳥？：三張卡片（樣式同養鳥知識的 .k-card），連到 care.html 的 #quiz #before #choose -->
+  <section id="guide" class="tinted">
+    <h2 class="center">第一次養鳥？</h2>
+    <p class="lead center">還沒決定養哪一種，可以先從這裡開始。</p>
+    <div class="k-cards g-cards">
+      <a class="k-card" href="care.html#quiz">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="7" width="40" height="51" rx="6"/><path class="cut-line thick" d="M19 24 l4 4 l7 -8"/><path class="cut-line thick" d="M36 25 h9"/><path class="cut-line thick" d="M19 42 l4 4 l7 -8"/><path class="cut-line thick" d="M36 43 h9"/></svg></span>
+        <h3>哪種鳥適合我？</h3>
+        <p>回答 4 個問題，推薦適合你的鳥</p>
+        <span class="k-go" aria-hidden="true">→</span>
+      </a>
+      <a class="k-card" href="care.html#before">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="25"/><path class="cut-line thick" d="M32 18 v16 l10 7"/></svg></span>
+        <h3>養之前先想清楚</h3>
+        <p>壽命、叫聲、陪伴時間、花費</p>
+        <span class="k-go" aria-hidden="true">→</span>
+      </a>
+      <a class="k-card" href="care.html#choose">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 v17 c0 14 -9 24 -22 29 C19 54 10 44 10 30 V13z"/><path class="cut-line thick" d="M21 32 l8 8 l14 -15"/></svg></span>
+        <h3>怎麼挑健康的鳥</h3>
+        <p>到店挑鳥時看這幾點</p>
+        <span class="k-go" aria-hidden="true">→</span>
+      </a>
+    </div>
   </section>
 
   <section id="supplies">
@@ -515,6 +545,11 @@
       <div class="service">
         <h3>剪趾甲・剪羽・修嘴</h3>
         <p>老闆不一定在店裡，請先打電話或傳 LINE 預約。</p>
+      </div>
+      <div class="service svc-wide">
+        <h3>新手入門協助</h3>
+        <p>第一次養鳥？我們幫你一次配好鳥籠、飼料、玩具，告訴你回家怎麼照顧。</p>
+        <a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>
       </div>
     </div>
     <div class="actions service-contact">
