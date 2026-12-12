@@ -133,25 +133,20 @@
   .notice dt, .notice dd { padding: 14px 0; border-top: 1px solid var(--line); }
   .notice dt { font-weight: 700; color: var(--ink); }
 
-  /* 圓形圖示 */
-  .icons { display: grid; gap: 40px 24px; margin-top: 40px; }
-  .icons.four { grid-template-columns: repeat(4, 1fr); }
-  .item { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: var(--ink); }
-  .circle { width: 132px; height: 132px; border-radius: 50%; background: var(--board); display: grid; place-items: center; }
-  .circle.small { width: 104px; height: 104px; }
-  .circle svg { width: 52%; height: 52%; fill: var(--icon-ink); }
-  .circle .cut { fill: var(--board); }
-  .circle .cut-line { fill: none; stroke: var(--board); stroke-width: 2.5; stroke-linecap: round; }
-  .circle .cut-line.thick { stroke-width: 5; stroke-linejoin: round; }
-  .circle .stroke { fill: none; stroke: var(--icon-ink); stroke-width: 4; stroke-linecap: round; }
-  .label { margin-top: 18px; background: var(--btn-bg); color: var(--btn-ink); font-weight: 700; font-size: 19px; padding: 10px 26px; border-radius: 6px; letter-spacing: 0.05em; }
-  a.item:hover .label { text-decoration: underline; }
-  .item h3 { font-size: 22px; margin: 18px 0 4px; }
-  .item p { margin: 0; color: var(--muted); font-size: 17px; max-width: 16em; }
-  /* 養鳥知識：五個圖示。電腦版一排五個；手機上面三個、下面兩個置中 */
-  .icons.five { grid-template-columns: repeat(5, 1fr); gap: 40px 12px; }
-  .icons.five .circle { width: 120px; height: 120px; }
-  .icons.five .label { padding: 10px 14px; font-size: 18px; text-wrap: balance; }
+  /* 養鳥知識：6 張卡片（樣式同服務項目的 .service，加淡淡的陰影；整張可點，滑鼠移上去稍微浮起） */
+  .k-cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 24px; margin-top: 36px; }
+  .k-card { position: relative; display: block; padding: 24px 24px 48px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.05); transition: transform .2s ease, box-shadow .2s ease; }
+  .k-card:hover, .k-card:focus-visible { transform: translateY(-4px); box-shadow: 0 4px 8px rgba(0,0,0,.06), 0 12px 24px rgba(0,0,0,.09); }
+  .k-ico { --ico-bg: color-mix(in srgb, var(--link) 14%, var(--bg)); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ico-bg); }
+  .k-ico svg { width: 30px; height: 30px; fill: var(--link); }
+  .k-ico .cut { fill: var(--ico-bg); }
+  .k-ico .cut-line { fill: none; stroke: var(--ico-bg); stroke-width: 2.5; stroke-linecap: round; }
+  .k-ico .cut-line.thick { stroke-width: 5; stroke-linejoin: round; }
+  .k-card h3 { font-size: 21px; margin: 14px 0 4px; }
+  .k-card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .k-go { position: absolute; right: 20px; bottom: 14px; color: var(--link); font-size: 22px; font-weight: 700; line-height: 1; }
+  @media (prefers-reduced-motion: reduce) { .k-card { transition: none; } .k-card:hover, .k-card:focus-visible { transform: none; } }
   .ask { margin: 44px auto 0; color: var(--muted); font-size: 19px; }
   .ask a { font-weight: 700; display: inline-block; padding: 6px 2px; margin: -6px 0; }
 
@@ -286,7 +281,6 @@
   }
   @media (max-width: 760px) {
     .about, .visit { grid-template-columns: 1fr; }
-    .icons.four { grid-template-columns: repeat(2, 1fr); }
     .services { grid-template-columns: 1fr; gap: 16px; }
     .news-cards { grid-template-columns: 1fr; gap: 16px; }
     .news-card { padding: 22px 18px; }
@@ -299,13 +293,13 @@
     .sup-card h3 { font-size: 19px; margin-top: 10px; }
     .about-more { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     .about-cat { grid-column: 1 / -1; }
-    .icons.five { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 4px; }
-    .icons.five .item { width: calc((100% - 8px) / 3); }
-    .icons.five .circle { width: min(108px, 24vw); height: min(108px, 24vw); }
-    .icons.five .label { padding: 9px 2px; font-size: 16px; letter-spacing: 0; max-width: 100%; }
-    .circle { width: 108px; height: 108px; }
-    .circle.small { width: 92px; height: 92px; }
-    .label { font-size: 17px; padding: 9px 18px; }
+    .k-cards { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .k-card { padding: 16px 14px 40px; }
+    .k-ico { width: 44px; height: 44px; }
+    .k-ico svg { width: 26px; height: 26px; }
+    .k-card h3 { font-size: 18px; margin-top: 10px; }
+    .k-card p { font-size: 15px; }
+    .k-go { right: 14px; bottom: 10px; }
     .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; }
     .map { height: 320px; }
     .helper { padding: 14px; }
@@ -456,29 +450,44 @@
 
   <section id="knowledge">
     <h2 class="center">養鳥知識</h2>
-    <div class="icons five">
-      <a class="item" href="care.html#beginner">
-        <span class="circle"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/><path class="cut-line" d="M20 36 q8 7 18 1"/></svg></span>
-        <span class="label">新手入門</span>
+    <div class="k-cards">
+      <a class="k-card" href="care.html#beginner">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/><path class="cut-line" d="M20 36 q8 7 18 1"/></svg></span>
+        <h3>新手入門</h3>
+        <p>第一次養鳥要準備什麼</p>
+        <span class="k-go" aria-hidden="true">→</span>
       </a>
-      <a class="item" href="care.html#feed">
-        <span class="circle"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34 h44 a22 17 0 0 1 -44 0z"/><ellipse cx="22" cy="28" rx="3.6" ry="2.4"/><ellipse cx="31" cy="25" rx="3.6" ry="2.4"/><ellipse cx="40" cy="28" rx="3.6" ry="2.4"/><ellipse cx="27" cy="19" rx="3.6" ry="2.4"/><ellipse cx="36" cy="18" rx="3.6" ry="2.4"/></svg></span>
-        <span class="label">飼料怎麼選</span>
+      <a class="k-card" href="care.html#feed">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34 h44 a22 17 0 0 1 -44 0z"/><ellipse cx="22" cy="28" rx="3.6" ry="2.4"/><ellipse cx="31" cy="25" rx="3.6" ry="2.4"/><ellipse cx="40" cy="28" rx="3.6" ry="2.4"/><ellipse cx="27" cy="19" rx="3.6" ry="2.4"/><ellipse cx="36" cy="18" rx="3.6" ry="2.4"/></svg></span>
+        <h3>飼料怎麼選</h3>
+        <p>種子、滋養丸怎麼搭配</p>
+        <span class="k-go" aria-hidden="true">→</span>
       </a>
-      <a class="item" href="care.html#daily">
-        <span class="circle"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 C32 8 15 29 15 40 a17 17 0 0 0 34 0 C49 29 32 8 32 8z"/><path class="cut-line" d="M23 42 a9 9 0 0 0 8 8"/></svg></span>
-        <span class="label">日常照顧</span>
+      <a class="k-card" href="care.html#daily">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 C32 8 15 29 15 40 a17 17 0 0 0 34 0 C49 29 32 8 32 8z"/><path class="cut-line" d="M23 42 a9 9 0 0 0 8 8"/></svg></span>
+        <h3>日常照顧</h3>
+        <p>換水、清食盆、運動和保暖</p>
+        <span class="k-go" aria-hidden="true">→</span>
       </a>
-      <a class="item" href="care.html#health">
-        <span class="circle"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 L12 34 a11 11 0 0 1 20 -15 a11 11 0 0 1 20 15z"/><rect class="cut" x="29" y="24" width="6" height="18"/><rect class="cut" x="23" y="30" width="18" height="6"/></svg></span>
-        <span class="label">健康警訊</span>
+      <a class="k-card" href="care.html#health">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 L12 34 a11 11 0 0 1 20 -15 a11 11 0 0 1 20 15z"/><rect class="cut" x="29" y="24" width="6" height="18"/><rect class="cut" x="23" y="30" width="18" height="6"/></svg></span>
+        <h3>健康警訊</h3>
+        <p>這些狀況要趕快看醫生</p>
+        <span class="k-go" aria-hidden="true">→</span>
       </a>
-      <a class="item" href="care.html#faq">
-        <span class="circle"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><path class="cut-line thick" d="M24.5 26.5 a7.5 7.5 0 1 1 10.5 6.9 c-2 1-3 2.3-3 4.6"/><circle class="cut" cx="32" cy="46" r="3.2"/></svg></span>
-        <span class="label">新手問答</span>
+      <a class="k-card" href="care.html#faq">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><path class="cut-line thick" d="M24.5 26.5 a7.5 7.5 0 1 1 10.5 6.9 c-2 1-3 2.3-3 4.6"/><circle class="cut" cx="32" cy="46" r="3.2"/></svg></span>
+        <h3>新手問答</h3>
+        <p>大家最常問的問題</p>
+        <span class="k-go" aria-hidden="true">→</span>
+      </a>
+      <a class="k-card" href="care.html#species">
+        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="19"/><circle class="cut" cx="27" cy="27" r="12"/><path d="M39.5 43.5 l6-6 l12 12 a4.2 4.2 0 0 1 -6 6z"/></svg></span>
+        <h3>依鳥種查詢</h3>
+        <p>查你家鳥寶的照顧重點</p>
+        <span class="k-go" aria-hidden="true">→</span>
       </a>
     </div>
-    <p class="center" style="margin-top:36px"><a class="btn btn-main" href="care.html#species">依鳥種查詢</a></p>
     <p class="ask center">找不到答案？<a href="https://lin.ee/Vwu8NPG" data-line>直接問我們的小幫手</a></p>
   </section>
 
