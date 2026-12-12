@@ -405,6 +405,17 @@
     .c-table tr.cites-i td { border-top: none; }
   }
 
+  /* LINE 綠按鈕、LINE QR Code（QR Code 只在寬度 761px 以上顯示） */
+  .btn-line { background: #06C755; color: #FFFFFF; }
+  .line-qr { display: none; }
+  @media (min-width: 761px) {
+    .line-qr { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; }
+    .line-qr img { width: 132px; height: 132px; flex: none; border-radius: 8px; background: #FFFFFF; padding: 6px; border: 1px solid var(--line); }
+    .line-qr p { margin: 0; font-weight: 700; text-align: left; }
+    footer .line-qr { justify-content: center; margin: -4px 0 28px; }
+    footer .line-qr img { border-color: transparent; }
+  }
+
   /* 手機底部聯絡按鈕（≤760px 才顯示） */
   .callbar { display: none; }
   @media (max-width: 760px) {
@@ -415,6 +426,9 @@
       border-radius: 10px; font-size: 20px; font-weight: 700; letter-spacing: .04em; text-decoration: none; }
     .callbar .cb-tel { background: var(--btn-bg); color: var(--btn-ink); }
     .callbar .cb-line { background: #06C755; color: #FFFFFF; }
+    .callbar .cb-tel { flex: 1; }
+    .callbar .cb-line { flex: 2; }
+    @media (max-width: 359px) { .callbar a { font-size: 18px; letter-spacing: 0; gap: 4px; } }
     body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
     .helper { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   }
@@ -453,7 +467,7 @@
 
   <div id="panel-species" role="tabpanel" aria-labelledby="tab-species" hidden>
     <div id="sp-list">
-      <p class="lead">以下鳥種本店都有販售過，但不一定隨時有貨，請先 <a href="https://lin.ee/Vwu8NPG" data-line>LINE 詢問</a>。點選鳥種，看牠的小檔案。</p>
+      <p class="lead">以下鳥種本店都有販售過，但不一定隨時有貨，請先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>。點選鳥種，看牠的小檔案。</p>
       <div class="c-grid" id="sp-grid"></div>
     </div>
     <div id="sp-detail" class="c-d" hidden></div>
@@ -474,6 +488,7 @@
       <li><a href="https://www.instagram.com/hoyuan.53/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a></li>
       <li><a href="https://lin.ee/Vwu8NPG" data-line aria-label="LINE"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M311 196.8v81.3c0 2.1-1.6 3.7-3.7 3.7h-13c-1.3 0-2.4-.7-3-1.5l-37.3-50.3v48.2c0 2.1-1.6 3.7-3.7 3.7h-13c-2.1 0-3.7-1.6-3.7-3.7V196.9c0-2.1 1.6-3.7 3.7-3.7h12.9c1.1 0 2.4 .6 3 1.6l37.3 50.3V196.9c0-2.1 1.6-3.7 3.7-3.7h13c2.1-.1 3.8 1.6 3.8 3.5zm-93.7-3.7h-13c-2.1 0-3.7 1.6-3.7 3.7v81.3c0 2.1 1.6 3.7 3.7 3.7h13c2.1 0 3.7-1.6 3.7-3.7V196.8c0-1.9-1.6-3.7-3.7-3.7zm-31.4 68.1H150.3V196.8c0-2.1-1.6-3.7-3.7-3.7h-13c-2.1 0-3.7 1.6-3.7 3.7v81.3c0 1 .3 1.8 1 2.5c.7 .6 1.5 1 2.5 1h52.2c2.1 0 3.7-1.6 3.7-3.7v-13c0-1.9-1.6-3.7-3.5-3.7zm193.7-68.1H327.3c-1.9 0-3.7 1.6-3.7 3.7v81.3c0 1.9 1.6 3.7 3.7 3.7h52.2c2.1 0 3.7-1.6 3.7-3.7V265c0-2.1-1.6-3.7-3.7-3.7H344V247.7h35.5c2.1 0 3.7-1.6 3.7-3.7V230.9c0-2.1-1.6-3.7-3.7-3.7H344V213.5h35.5c2.1 0 3.7-1.6 3.7-3.7v-13c-.1-1.9-1.7-3.7-3.7-3.7zM512 93.4V419.4c-.1 51.2-42.1 92.7-93.4 92.6H92.6C41.4 511.9-.1 469.8 0 418.6V92.6C.1 41.4 42.2-.1 93.4 0H419.4c51.2 .1 92.7 42.1 92.6 93.4zM441.6 233.5c0-83.4-83.7-151.3-186.4-151.3s-186.4 67.9-186.4 151.3c0 74.7 66.3 137.4 155.9 149.3c21.8 4.7 19.3 12.7 14.4 42.1c-.8 4.7-3.8 18.4 16.1 10.1s107.3-63.2 146.5-108.2c27-29.7 39.9-59.8 39.9-93.1z"/></svg></a></li>
     </ul>
+    <div class="line-qr"><img src="photos/line-qr.png" width="232" height="232" alt="禾園鳥坊 LINE 加好友 QR Code" loading="lazy" decoding="async"><p>用手機掃描，<br>加入 LINE 好友</p></div>
     <a class="reviews" href="https://www.facebook.com/HOYUANBIRDS/reviews/" target="_blank" rel="noopener">看看客人怎麼說 → 臉書評價</a>
     <p class="copy">© 禾園鳥坊</p>
   </div>
@@ -481,8 +496,8 @@
 
 <!-- 手機底部聯絡按鈕（≤760px 才顯示） -->
 <div class="callbar" role="group" aria-label="聯絡本店">
-  <a class="cb-tel" href="tel:0423399125"><span aria-hidden="true">📞</span>打電話</a>
-  <a class="cb-line" href="https://lin.ee/Vwu8NPG" data-line><span aria-hidden="true">💬</span>加 LINE</a>
+  <a class="cb-tel" href="tel:0423399125" aria-label="打電話 04-2339-9125"><span aria-hidden="true">📞</span>電話</a>
+  <a class="cb-line" href="https://lin.ee/Vwu8NPG" data-line><span aria-hidden="true">💬</span>加 LINE 問問看</a>
 </div>
 
 <!-- 〔小幫手按鈕〕這個 href 是全站 LINE 連結的來源，帶 data-line 的按鈕（含頁尾 LINE 圖示）會自動跟著換 -->
@@ -498,7 +513,7 @@
 var T = {
   back: '← 回到鳥種列表',
   sold: '本店曾販售',
-  soldNote: '不一定隨時有貨，請先 <a href="https://lin.ee/Vwu8NPG" data-line>LINE 詢問</a>',
+  soldNote: '不一定隨時有貨，請先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>',
   basic: '基本資料',
   feed: '飼料建議',
   sources: '來源',

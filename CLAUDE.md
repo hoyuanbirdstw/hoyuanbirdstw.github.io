@@ -8,10 +8,11 @@
 
 ## 網站內容規則（重要）
 
+- **網站主要目標是引導客人加 LINE**（`https://lin.ee/Vwu8NPG`）。新增或改版內容時，優先讓客人看得到、按得到加 LINE 的入口
 - 本網站只介紹禾園鳥坊的門市零售：在店鳥類、飼料用品、服務項目、養鳥知識
 - 不寫門市零售以外的業務
 - 不放寄送、運費、宅配、購物車、線上下單，網站不能看起來像網路商店
-- 價格一律寫來店或來電詢問（在店鳥類 `price` 留空就會顯示「價格請來店詢問」；服務項目的寄宿價目是店家提供的，照寫）
+- 價格、庫存一律寫「加 LINE 詢問」並連到 LINE，不寫「來店詢問」「歡迎詢問」（在店鳥類 `price` 留空就會顯示連到 LINE 的「價格請加 LINE 詢問」；服務項目的寄宿價目是店家提供的，照寫）。電話資訊保留
 - 「販售品牌」區塊只列店裡賣的商品品牌，用文字標籤
 - 語氣客氣，不用驚嘆號，不寫說教的字眼
 - 上線前的關鍵字檢查清單在 `CLAUDE.local.md`（只在本機，列在 .gitignore，不上傳）
@@ -48,6 +49,7 @@ admin.html           後台頁面（家人用手機上架「在店鳥類」）�
 admin.webmanifest    後台的 PWA 設定（名稱「禾園鳥坊後台」，加到主畫面後全螢幕）
 keepalive-worker/    Cloudflare Worker：每週排程讀 Supabase，避免免費專案被暫停，見下方「保活排程」
 admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-icon.png（由店徽產生）
+photos/line-qr.png   LINE 加好友 QR Code（內容 https://lin.ee/Vwu8NPG，232×232）。**不會跟著 #helper 自動換**，LINE 網址改了要重新產生，並用程式解碼確認
 og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名「禾園鳥坊」和「台中霧峰在地鳥店」，深色半透明底，品質 80、200KB 以下）
 ```
 
@@ -68,14 +70,17 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
   - LINE：`https://lin.ee/Vwu8NPG`（以 `#helper` 為準；`data-line` 連結的 `href` 也直接寫這個網址，不要留 `#`）
   - 頁尾圖示下有「看看客人怎麼說 → 臉書評價」連到 `https://www.facebook.com/HOYUANBIRDS/reviews/`，不寫評分數字
   - 不要放沒有名字、連結是 `#` 的圖示
-- 販售品牌 `#brands`：經銷標章「合美健 經銷商」「Amigo 經銷商」；品牌文字標籤：凡賽爾、偉特、路比爾、帕特、QUIKO、藍亞仕、Kaytee；最後「沒看到想找的品牌？歡迎詢問」連 LINE。**只用文字標籤，不放品牌 logo 圖片**
+- 販售品牌 `#brands`：經銷標章「合美健 經銷商」「Amigo 經銷商」；品牌文字標籤：凡賽爾、偉特、路比爾、帕特、QUIKO、藍亞仕、Kaytee；最後「沒看到想找的品牌？加 LINE 詢問」連 LINE。**只用文字標籤，不放品牌 logo 圖片**
 - 鳥用品分類：飼料、補充飼料（奶粉、蛋粉、維他命）、乾果類、玩具、籠具・巢箱（含 201 白鐵鳥籠，另一行「也有販售孵蛋機」）、腳環配件。桌機 3 欄、手機 2 欄
 - 服務項目 `#services`：鳥類寄宿開頭是「過年過節、出遠門、出去玩，鳥寶交給我們照顧，玩得放心！」（店家指定的文案，保留驚嘆號）；「只收健康的成鳥」用 `.must` 主色框線標籤獨立一行放在價格上面（最新消息的寄宿卡片也一樣）；大型鳥 $200／天、中小型鳥 $150／天；價格下面小字「過年期間名額有限，請提早用電話或 LINE 預約」；剪趾甲、剪羽、修嘴要先電話（04-2339-9125）或 LINE 預約，因為老闆不一定在店裡
 - 購物須知 `#notice`：付款方式現金、匯款；買鳥可到店看或看影片挑選；飼料售出後恕不退換；鳥請在店內確認狀況，離店後恕不退換，有問題歡迎電話或 LINE 詢問
 - 最新消息 `#news`：三張卡片（樣式同服務項目的卡片，電腦 3 欄、手機 1 欄）：新鳥到貨 → `#birds`、鳥類寄宿 → `#services`、臨時公休 → LINE。沒有 Supabase 資料表或後台分頁。上選單沒有加這一項
 - 養鳥知識 `#knowledge`：6 張一樣大的卡片 `.k-card`（新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答、依鳥種查詢），連到 care.html 的 `#beginner #feed #daily #health #faq #species`。樣式同服務項目卡片再加淡陰影，滑鼠移上去稍微浮起；左上角是主色淺色圓底的小圖示（依鳥種查詢的放大鏡是新畫的），右下角「→」。電腦 3 欄、手機（≤760px）2 欄。卡片說明要和 care-topics.js 的內容對得上（日常照顧沒有寫洗澡、曬太陽，所以說明寫「換水、清食盆、運動和保暖」）
 - 臉書動態外掛（Page Plugin）和臉書 SDK 已在 2026-12 拿掉，頁尾「關注我們」只有 FB、IG、LINE 圖示和臉書評價連結。不要再嵌入臉書外掛
-- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「📞 打電話」（`tel:0423399125`，網站主色）、右「💬 加 LINE」（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #06C755），按鈕高 56px，底部有 `safe-area-inset-bottom` 留白。同一個斷點裡 `body` 下方加留白、`#helper` 往上移到按鈕上方。電腦版不顯示。改高度時這三個數字要一起調
+- 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #06C755），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
+- 在店鳥類卡片：每張都有綠色小按鈕「LINE 問這隻」（`.bird-ask`，JS 產生，網址取自 `#helper`）；沒填價格時「價格請加 LINE 詢問」也是連到 LINE 的連結
+- LINE QR Code `.line-qr`（`photos/line-qr.png` + 「用手機掃描，加入 LINE 好友」）：放在頁尾「關注我們」（index.html、care.html）和「到店資訊」（index.html）。只在寬度 ≥761px 顯示，手機版不顯示、只有按鈕
+- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「📞 電話」佔 1/3（`tel:0423399125`，網站主色）、右「💬 加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #06C755），按鈕高 56px，底部有 `safe-area-inset-bottom` 留白。同一個斷點裡 `body` 下方加留白、`#helper` 往上移到按鈕上方。電腦版不顯示。改高度時這三個數字要一起調
 - 分享預覽（Open Graph／Twitter 卡片）：index.html、care.html 的 `<head>` 有 og:title、og:description（和 description 相同）、og:image（`https://hoyuanbirdstw.github.io/og-image.jpg`）、og:url、og:type、og:locale=zh_TW、og:site_name、twitter:card=summary_large_image。改 title 或 description 時，og／twitter 的對應標籤要一起改。換預覽圖要維持 1200×630，臉書會快取，換完可用臉書的「分享偵錯工具」重新抓取
 - 結構化資料：index.html 的 `<head>` 有 JSON-LD（`PetStore`：店名、地址、電話、營業時間週一至週六 09:00–17:30、網址、圖片、sameAs 放 FB 和 IG）。改地址、電話、營業時間時，「到店資訊」和 JSON-LD 要一起改
 - 流量統計：Cloudflare Web Analytics（beacon 放在 index.html、care.html 的 `</body>` 前，token 是公開的，可以放在 repo）。報表在建立這個 token 的 Cloudflare 帳號，儀表板 → Web Analytics。**admin.html 不加**。在 localhost 測試時 beacon 會出現 CORS 的 console 錯誤，這是正常的，只在正式網域回報
@@ -102,7 +107,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 | --- | --- |
 | `name` | 名稱（必填，沒有就不會顯示這組） |
 | `desc` | 一句介紹，例如年紀、個性、適不適合新手 |
-| `price` | 價格，例如 `"NT$1,200"`；留空 `""` 會顯示「價格請來店詢問」 |
+| `price` | 價格，例如 `"NT$1,200"`；留空 `""` 會顯示「價格請加 LINE 詢問」（連到 LINE） |
 | `photo` | 照片路徑，例如 `"birds/bunchou-01.jpg"`；留空 `""` 或載入失敗會顯示預設鳥圖示 |
 | `status` | 只能是 `"在店"`、`"已預訂"`、`"已售出"` 其中一個；填錯會當成 `"在店"` |
 
