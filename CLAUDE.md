@@ -34,7 +34,7 @@ index.html   整個網站（HTML + CSS + JS 都在這一個檔案）
 birds.js     在店鳥類清單（資料檔，店家最常改的檔案）
 birds/       鳥的照片（檔名用英文或數字，例如 bunchou-01.jpg）
 photos/      其他照片：hero.jpg（首頁主視覺的原圖，網頁目前用的是內嵌在 index.html 的同一張）
-photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，有中英文 alt）
+photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 alt）
   hero/        lorikeets.mp4、lorikeets-poster.jpg（之前試過的背景影片，目前沒用，先保留）；monk-aviary.jpg（店面照片第 1 格）
   supplies/    鳥用品：分類卡片（feed-homeijan、feed-handfeeding〔補充飼料，也是店面照片第 2 格〕、toys、cages、leg-rings；乾果類沒有照片，用 SVG 圖示）；店面照片第 2～5 格（feed-handfeeding、feed-eggfood、feed-lanyashi、nest-boxes）
   about/       關於本店：storefront（也用在交通方式）、bird-room、breeding-cages、shop-cat（店裡的貓咪）、incubators（孵蛋機，放在「自家孵化」那段下面）、eggs.jpg（目前沒用）
@@ -42,8 +42,8 @@ photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」
 supabase-config.js   Supabase 連線設定（Project URL + Publishable key），網站和後台頁面都讀它
 supabase/setup.sql   Supabase 資料庫設定（資料表、權限、照片空間），在 Supabase SQL Editor 執行
 care.html            養鳥知識頁（分頁：依鳥種查詢／共通照顧須知；網址 # 對應：#species、#species/<id>、#beginner #feed #daily #health #faq）。頁首、頁尾、CSS 是從 index.html 複製的，改 index 的共用部分時要同步改這裡；頁面右下角 #helper 的 LINE 連結也要和 index.html 一致
-care-data.js         養鳥知識：鳥種資料（11 組，中英文，補資料只改這個檔；中文寫 null 的列不顯示）
-care-topics.js       養鳥知識：共通照顧須知文章資料（5 個主題，中英文）
+care-data.js         養鳥知識：鳥種資料（11 組，補資料只改這個檔；內容寫 null 的列不顯示）
+care-topics.js       養鳥知識：共通照顧須知文章資料（5 個主題）
 admin.html           後台頁面（家人用手機上架「在店鳥類」），網站上沒有連結，見下方「後台 admin.html」
 admin.webmanifest    後台的 PWA 設定（名稱「禾園鳥坊後台」，加到主畫面後全螢幕）
 keepalive-worker/    Cloudflare Worker：每週排程讀 Supabase，避免免費專案被暫停，見下方「保活排程」
@@ -57,7 +57,7 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
 上方選單（index.html 和 care.html 兩邊要一致）：首頁、在店鳥類、鳥用品、服務項目、養鳥知識、關於本店、店面照片、到店資訊
 
 - 圖示全部是內嵌 SVG，沒有載入 Font Awesome。頁尾的 Facebook、Instagram、LINE 圖示取自 Font Awesome Free 6.5.2（CC BY 4.0），程式碼裡留有出處註解，改動時請保留。要新增圖示就直接貼 SVG，不要再引入外部圖示字型
-- 響應式斷點：寬度 ≤1020px 時上方選單改成「☰ 選單」按鈕，點開後直向排列，點選項目、點外面、按 Esc 會收起；≤900px 時主視覺改成上圖下字（文字放在深色底，避免壓在鳥臉上），小幫手在主視覺還大部分在畫面內時會先收起。調整版面後請在 320、375、414、768、1024、1440 寬度檢查中英文兩版，不能有橫向捲軸，手機上可點的地方至少 44px 高
+- 響應式斷點：寬度 ≤1020px 時上方選單改成「☰ 選單」按鈕，點開後直向排列，點選項目、點外面、按 Esc 會收起；≤900px 時主視覺改成上圖下字（文字放在深色底，避免壓在鳥臉上），小幫手在主視覺還大部分在畫面內時會先收起。調整版面後請在 320、375、414、768、1024、1440 寬度檢查，不能有橫向捲軸，手機上可點的地方至少 44px 高
 - 佔位文字：`.fill` 樣式（`<span class="fill">【...】</span>`）是待補資料用的。2026-12 起網頁上已經沒有任何佔位字，沒有資料的內容一律**整段不放**，不要再放【...】上線。上線前確認網頁上看不到「【】」「待店家補充」「待補」
 - 關於本店：公司成立於民國 98 年（2009 年）；部分鳥為自家孵化、人工育雛（下面接孵蛋機照片 `photos/shop/about/incubators.jpg`）；照片有店面、鳥舍、繁殖籠、店裡的貓咪（`photos/shop/about/shop-cat.jpg`）
 - LINE 連結：頁面右下角 `#helper` 的 `href` 是全站 LINE 按鈕的單一來源，所有帶 `data-line` 的連結會自動沿用。要設定 LINE，只改 `#helper` 的 `href`
@@ -67,15 +67,15 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
   - LINE：`https://lin.ee/Vwu8NPG`（以 `#helper` 為準；`data-line` 連結的 `href` 也直接寫這個網址，不要留 `#`）
   - 頁尾圖示下有「看看客人怎麼說 → 臉書評價」連到 `https://www.facebook.com/HOYUANBIRDS/reviews/`，不寫評分數字
   - 不要放沒有名字、連結是 `#` 的圖示
-- 販售品牌 `#brands`：經銷標章「合美健 經銷商」「Amigo 經銷商」；品牌文字標籤：凡賽爾、偉特、路比爾、帕特、QUIKO、藍亞仕、Kaytee；最後「沒看到想找的品牌？歡迎詢問」連 LINE。**只用文字標籤，不放品牌 logo 圖片**。英文版只翻了凡賽爾（Versele-Laga）、藍亞仕（Lanyashi）；偉特、路比爾、帕特的英文名稱還沒確認，英文版先顯示中文
+- 販售品牌 `#brands`：經銷標章「合美健 經銷商」「Amigo 經銷商」；品牌文字標籤：凡賽爾、偉特、路比爾、帕特、QUIKO、藍亞仕、Kaytee；最後「沒看到想找的品牌？歡迎詢問」連 LINE。**只用文字標籤，不放品牌 logo 圖片**
 - 鳥用品分類：飼料、補充飼料（奶粉、蛋粉、維他命）、乾果類、玩具、籠具・巢箱（含 201 白鐵鳥籠，另一行「也有販售孵蛋機」）、腳環配件。桌機 3 欄、手機 2 欄
 - 服務項目 `#services`：鳥類寄宿只收健康的成鳥，大型鳥 $200／天、中小型鳥 $150／天；剪趾甲、剪羽、修嘴要先電話（04-2339-9125）或 LINE 預約，因為老闆不一定在店裡
 - 購物須知 `#notice`：付款方式現金、匯款；買鳥可到店看或看影片挑選；飼料售出後恕不退換；鳥請在店內確認狀況，離店後恕不退換，有問題歡迎電話或 LINE 詢問
-- 最新消息 `#news`：用臉書官方 Page Plugin（JS SDK，`connect.facebook.net`，語系依進站語言 zh_TW／en_US）嵌入 `https://www.facebook.com/HOYUANBIRDS/` 的 timeline。粉專網址寫在 `#news-feed` 的 `data-href` 和下方按鈕的 `href`，兩處要一致。快捲到這區才載入；寬度依版面設為 180～500px（臉書外掛的上下限），視窗寬度改變時重畫，高度 600px。SDK 被擋、12 秒內沒撐開就把 `#news-feed` 藏起來，只留「看更多 → 臉書」「看更多 → IG」兩個按鈕。沒有 Supabase 資料表或後台分頁。上選單沒有加這一項
+- 最新消息 `#news`：用臉書官方 Page Plugin（JS SDK，`connect.facebook.net`，語系 zh_TW）嵌入 `https://www.facebook.com/HOYUANBIRDS/` 的 timeline。粉專網址寫在 `#news-feed` 的 `data-href` 和下方按鈕的 `href`，兩處要一致。快捲到這區才載入；寬度依版面設為 180～500px（臉書外掛的上下限），視窗寬度改變時重畫，高度 600px。SDK 被擋、12 秒內沒撐開就把 `#news-feed` 藏起來，只留「看更多 → 臉書」「看更多 → IG」兩個按鈕。沒有 Supabase 資料表或後台分頁。上選單沒有加這一項
 
 - 店面照片 `#gallery` 的 5 格直接在 `index.html` 寫照片路徑（`data-src` 和 `<img src>` 都要改）；載入失敗會自動顯示灰底佔位
 - 首頁主視覺要換圖，把新照片命名為 `hero.jpg` 放進 `photos/`（目前網頁用的是內嵌圖，要先把主視覺 `<img>` 的 `src` 改成 `photos/hero.jpg`，見該處註解）
-- 照片一律加 `loading="lazy"`、`width`/`height`，以及中英文 alt：中文寫在 `alt`，加 `data-i18n-alt="key"`，英文寫在 `EN.key`
+- 照片一律加 `loading="lazy"`、`width`/`height`，以及中文 alt
 
 ## birds.js 上架方式
 
@@ -92,17 +92,15 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
 | 欄位 | 說明 |
 | --- | --- |
 | `name` | 名稱（必填，沒有就不會顯示這組） |
-| `name_en` | 英文名稱（選填，英文版顯示；沒填就顯示中文） |
 | `desc` | 一句介紹，例如年紀、個性、適不適合新手 |
-| `desc_en` | 英文介紹（選填） |
 | `price` | 價格，例如 `"NT$1,200"`；留空 `""` 會顯示「價格請來店詢問」 |
 | `photo` | 照片路徑，例如 `"birds/bunchou-01.jpg"`；留空 `""` 或載入失敗會顯示預設鳥圖示 |
-| `status` | 只能是 `"在店"`、`"已預訂"`、`"已售出"` 其中一個（中文原字，英文版會自動轉成 Available / Reserved / Sold）；填錯會當成 `"在店"` |
+| `status` | 只能是 `"在店"`、`"已預訂"`、`"已售出"` 其中一個；填錯會當成 `"在店"` |
 
 注意：
 
 - 每組 `{ }` 後面要加逗號，最後一組可以不加
-- `"已售出"` 的鳥會顯示價格欄為 Sold／已售出，並套用 sold 樣式
+- `"已售出"` 的鳥價格欄會顯示「已售出」，並套用 sold 樣式
 - 目前 `birds.js` 裡三筆是「範例：」開頭的假資料，要換成店裡實際的鳥
 
 ## Supabase（在店鳥類後台，建置中）
@@ -119,9 +117,9 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
 
 ### setup.sql 的內容
 
-- 資料表 `birds`：`id`（uuid）、`name`（中文名稱，必填）、`name_en`、`description`、`description_en`、`price`、`status`、`photo_url`、`sort_order`、`created_at`、`updated_at`（修改時由觸發器自動更新）
+- 資料表 `birds`：`id`（uuid）、`name`（中文名稱，必填）、`name_en`、`description`、`description_en`、`price`、`status`、`photo_url`、`sort_order`、`created_at`、`updated_at`（修改時由觸發器自動更新）。`name_en`、`description_en` 是英文版留下的欄位，網站和後台都不再使用
 - `status` 只能是 `在店`、`已預訂`、`已售出`，預設 `在店`（和 `birds.js` 的 status 一致）
-- 與 `birds.js` 欄位對照：`name`→`name`、`name_en`→`name_en`、`desc`→`description`、`desc_en`→`description_en`、`price`→`price`、`photo`→`photo_url`、`status`→`status`。網站改讀 Supabase 時，要在前端把 `description` 對回頁面用的 `desc`
+- 與 `birds.js` 欄位對照：`name`→`name`、`desc`→`description`、`price`→`price`、`photo`→`photo_url`、`status`→`status`。網站改讀 Supabase 時，要在前端把 `description` 對回頁面用的 `desc`
 - 權限（RLS）：所有人（含沒登入的訪客）可讀；只有登入的使用者可新增、修改、刪除
 - 照片空間 `bird-photos`：公開讀取（用照片網址就能顯示）；只有登入的使用者可上傳、修改、刪除；單張上限 5MB；只收 jpg、png、webp、gif（不收 SVG 和 HEIC，所以後台上傳前要把 iPhone 的 HEIC 轉成 jpg）
 
@@ -143,7 +141,7 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
 - 網址：https://hoyuanbirdstw.github.io/admin.html（網站上不放連結，有 `noindex`，也刻意不加 `robots.txt`，免得把網址寫出來）
 - 登入：Email + 密碼，帳號由 Supabase 後台 Authentication → Users 手動建立。登入狀態由 supabase-js 存在瀏覽器，右上角顯示帳號和「登出」
 - 清單：依 `sort_order`、再依 `created_at`（新的在前）排序。點狀態腳環切換「在店 → 已預訂 → 已售出」，立刻存檔。「上移／下移」會先把全部重新編號成 0、1、2…再交換（因為舊資料的 `sort_order` 都是 0）。新增的鳥放最上面（`sort_order` = 目前最小值 − 1）
-- 新增／編輯：整頁（網址 hash：`#/new`、`#/edit/<id>`）。名稱必填；英文名稱、英文介紹收在「英文（選填）」。按「儲存」後按鈕停用並顯示「上傳中…」；有未儲存的變更時按返回、瀏覽器返回、登出、關閉頁面都會先問「還沒儲存，確定要離開嗎？」
+- 新增／編輯：整頁（網址 hash：`#/new`、`#/edit/<id>`）。名稱必填。按「儲存」後按鈕停用並顯示「上傳中…」；有未儲存的變更時按返回、瀏覽器返回、登出、關閉頁面都會先問「還沒儲存，確定要離開嗎？」
 - 刪除：跳出確認，先刪資料列，再刪 Storage 照片檔
 - 照片：上傳前在瀏覽器壓縮成最長邊 1600px 的 JPEG，盡量小於 500KB。HEIC／HEIF 先用 heic2any 轉 JPEG（選到 HEIC 才載入）。每次上傳用新檔名 `bird-<時間>-<隨機>.jpg`，不覆蓋（所以 Storage 只需要 insert／delete 權限）。換照片時順序是：傳新圖 → 更新資料列 → 刪舊圖；更新失敗會把剛傳的新圖刪掉
 - 外部函式庫（jsDelivr，固定版本＋SRI 雜湊）：`@supabase/supabase-js@2.118.0`、`heic2any@0.0.4`。升級時要同時換 URL 和 `integrity`（用 `curl` 下載後 `openssl dgst -sha384 -binary | openssl base64 -A` 算），並選發布超過兩週的版本（`npm view <套件> time`）
@@ -170,31 +168,23 @@ admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-ic
 
 ### 〔本店經驗〕怎麼寫
 
-- 店家（爸爸）提供的經驗一律標〔本店經驗〕（英文 `[Our shop’s experience]`），和獸醫／文獻資料分開，不能混成同一句，也不能當成有來源的資料
+- 店家（爸爸）提供的經驗一律標〔本店經驗〕，和獸醫／文獻資料分開，不能混成同一句，也不能當成有來源的資料
 - **原本有來源的資料要保留**，本店經驗和它並列；就算兩者說法不同也一樣（例如金剛：獸醫「大型金剛不建議新手」和本店「適合新手」兩句都留）
-- 依鳥種查詢（care-data.js）：寫在 `r()` 的第 5 個參數 `[中, 英]`，常用句子放在檔案開頭的 `MINE`。網頁會在該格下方用淡橘底顯示〔本店經驗〕，來源清單也會自動多一行說明。原本是 null 的格子會只顯示本店經驗
+- 依鳥種查詢（care-data.js）：寫在 `r()` 的第 4 個參數，常用句子放在檔案開頭的 `MINE`。網頁會在該格下方用淡橘底顯示〔本店經驗〕，來源清單也會自動多一行說明。原本是 null 的格子會只顯示本店經驗
 - 同一組有兩種鳥時要分開寫（例如錐尾：金太陽、小太陽各一行）
-- 共通照顧須知（care-topics.js）：用 `{ shop: [中, 英] }` 框，開頭加 `<span class="rk">〔本店經驗〕</span>`，該主題的 refs 也要加一行〔本店經驗〕說明
+- 共通照顧須知（care-topics.js）：用 `{ shop: '文字' }` 框，開頭加 `<span class="rk">〔本店經驗〕</span>`，該主題的 refs 也要加一行〔本店經驗〕說明
 - 目前已填：叫聲、適合新手（金剛、錐尾、傘巴、灰鸚鵡、小黃帽、凱克、和尚）；主食比例「一天兩餐、定時定量，滋養丸和種子飼料各半，蔬果每天給」（吸蜜鸚鵡以外的 10 組）；「飼料怎麼選」第一題的本店經驗框
 - **吸蜜鸚鵡吃花蜜飼料，不要加滋養丸／種子的本店經驗**；飼料相關的本店經驗要註明「吸蜜鸚鵡等特殊飲食的鳥不適用」
 - 鳥種照片在 photos/species/（11 張，Wikimedia Commons，CC BY／CC BY-SA），作者與授權寫在 care-data.js 底部的 CARE_PHOTOS 和 photos/species/CREDITS.md；換照片時兩邊都要更新，小檔案會自動標註作者、授權和來源。只能用 CC0、Public Domain、CC BY、CC BY-SA
 - 灰鸚鵡 CITES 附錄一會醒目標示；凱克、非洲鸚鵡、各色和尚、鷹頭 4 組 `lowSource: true`，會標「資料來源：飼料公司，非獸醫撰寫」
-- 英文版在 care-data.js、care-topics.js 的第二個字串，頁面固定文字在 care.html 底部的 `EN`、`T`
+- 頁面上的固定文字在 care.html 底部的 `T`
 
-## 英文翻譯
+## 網站語言
 
-英文翻譯放在 `index.html` 底部 `<script>` 裡的 `EN` 物件（約第 449 行）。
-
-- 中文直接寫在 HTML 裡，英文寫在 `EN`
-- 對應方式：HTML 元素的 `data-i18n="某個key"` ↔ `EN.某個key`
-- 切換語言時，程式把元素的 `innerHTML` 換成 `EN[key]`；沒有對應 key 的元素維持中文
-- 新增或修改頁面文字時，**要同時做兩件事**：在元素上加 `data-i18n="key"`，並在 `EN` 補上同名 key。中文原文和英文都要保留 HTML 結構，例如 `<span class="fill">`、`<a data-line>`、`<br>`
-- 鳥清單狀態與「價格請來店詢問」這類固定字串是 `EN` 裡的 `s_avail`、`s_reserved`、`s_sold`、`ask_price`，中文版對應 `ZH_FIXED`
-- 網址加 `?lang=en` 會直接開啟英文版；語言選擇會存在瀏覽器 `localStorage`
-- 鳥清單的英文名稱與介紹不在 `EN`，而是寫在 `birds.js` 的 `name_en`、`desc_en`
+網站只有中文版（2026-12 拿掉了英文版和語言切換按鈕）。不要再加 `data-i18n`、`EN` 翻譯物件或 `?lang=en`，頁面文字直接寫在 HTML 或資料檔裡。`<html lang="zh-Hant-TW">`。
 
 ## 編輯注意
 
 - `index.html` 約 210 KB，其中有內嵌的大型資料（例如主視覺圖），用 Grep 或指定行號範圍讀取，不要整檔讀
 - 檔案是 UTF-8。在 Windows PowerShell 用 `Get-Content` 看會出現亂碼，這是終端機編碼問題，檔案本身沒壞；請用 Read 工具檢視
-- 改完先用瀏覽器開 `index.html` 檢查中文版與英文版（`?lang=en`）
+- 改完先用瀏覽器開 `index.html` 檢查

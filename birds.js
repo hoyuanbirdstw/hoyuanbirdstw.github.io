@@ -8,8 +8,6 @@
 
    欄位說明：
    name     名稱（必填）
-   name_en  英文名稱（選填，切換成英文時顯示；沒填就顯示中文）
-   desc_en  英文介紹（選填）
    desc   一句介紹，例如年紀、個性、適不適合新手
    price  價格，例如 "NT$1,200"；留空 "" 會顯示「價格請來店詢問」
    photo  照片路徑，例如 "birds/bunchou-01.jpg"；留空 "" 會顯示預設圖
@@ -22,9 +20,7 @@
 window.BIRDS = [
   {
     name: "範例：白文鳥",
-    name_en: "Example: White Java Sparrow",
     desc: "親人好照顧，適合新手",
-    desc_en: "Friendly and easy to care for, great for beginners",
     price: "",
     photo: "",
     status: "在店"
