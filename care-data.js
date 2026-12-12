@@ -44,6 +44,8 @@
   // 來源清單
   var S = {
     aav: { org: 'AAV', title: 'Feeding Birds', url: 'https://static1.squarespace.com/static/5c8fbfe87d0c914f25ad6fa4/t/5cdc54081905f4bfdd4e91e7/1557943306229/Feeding+Birds.pdf' },
+    petmdMacaw: { org: 'PetMD', title: 'Macaw Birds: Types, Temperament, and Care Tips', url: 'https://www.petmd.com/bird/breeds/macaw-birds-types-temperament-and-care-tips' },
+    vcaMacaw: { org: 'VCA Animal Hospitals', title: 'Macaws: General Information', url: 'https://vcahospitals.com/know-your-pet/macaws' },
     vitA: { org: 'LafeberVet', title: 'Vitamin A Client Handout', url: 'https://lafeber.com/vet/vitamin-a-client-handout/' },
     macaw: { org: 'LafeberVet', title: 'Basic Information Sheet: Macaw', by: 'Christal Pollock, DVM, DABVP (Avian Practice)', url: 'https://lafeber.com/vet/basic-information-sheet-for-the-macaw/' },
     conure: { org: 'LafeberVet', title: 'Basic Information Sheet: Conure', by: 'Christal Pollock, DVM, DABVP (Avian Practice)', url: 'https://lafeber.com/vet/basic-information-sheet-for-the-conure/' },
@@ -75,7 +77,7 @@
         r('life', '大型金剛平均 30～45 年，有機會活到 75 年以上；小型金剛平均 20～25 年', '1'),
         r('pers', '非常聰明，需要大量的互動和刺激；大型金剛多半性情溫和', '1'),
         r('voice', '大型金剛叫聲很大，也很會破壞東西，不適合需要安靜的住家', '1', MINE.LOUD),
-        r('newbie', null, '', '小型金剛（紅肩、栗額）適合新手；大型金剛叫聲大、需要大籠子，建議有養鳥經驗再考慮。'),
+        r('newbie', '大型金剛叫聲大、需要大籠子，建議有養鳥經驗再考慮', '4,5', '小型金剛（紅肩、栗額）適合新手'),
         r('diet', '單吃種子會缺乏蛋白質、鈣和維生素 A；鸚鵡會剝殼吃種子，不需要保健砂，生病時亂吃砂反而危險', '1'),
         r('note', '南美洲的鸚鵡（包括金剛）特別容易缺乏維生素 A，獸醫建議每天至少給一種富含維生素 A 的食物，例如紅蘿蔔、地瓜、深綠色蔬菜', '2'),
         r('care', '需要很大的活動空間；籠子欄杆間距約 1.9～3.8 公分；站架粗細要配合體型；喜歡洗澡，要常讓牠淋浴；臉頰沒有羽毛的地方變紅，代表情緒有變化', '1'),
@@ -89,7 +91,7 @@
         r('issue', '維生素 A 缺乏是寵物鳥最常見的問題之一，南美洲鸚鵡（包括金剛）特別容易發生', '2'),
         r('tip', '鳥會看顏色、口感，換個形狀或擺法，比較容易接受新食物；要有耐心', '2')
       ],
-      sources: [S.macaw, S.vitA, S.aav]
+      sources: [S.macaw, S.vitA, S.aav, S.petmdMacaw, S.vcaMacaw]
     },
 
     /* ---------------- 錐尾鸚鵡 ---------------- */
