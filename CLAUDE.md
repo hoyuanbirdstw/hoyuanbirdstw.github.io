@@ -12,7 +12,7 @@
 - 本網站只介紹禾園鳥坊的門市零售：在店鳥類、飼料用品、服務項目、養鳥知識
 - 不寫門市零售以外的業務
 - 不放寄送、運費、宅配、購物車、線上下單，網站不能看起來像網路商店
-- 價格、庫存一律寫「加 LINE 詢問」並連到 LINE，不寫「來店詢問」「歡迎詢問」（在店鳥類 `price` 留空就會顯示連到 LINE 的「價格請加 LINE 詢問」；服務項目的寄宿價目是店家提供的，照寫）。電話資訊保留
+- 價格、庫存一律寫「加 LINE 詢問」並連到 LINE，不寫「來店詢問」「歡迎詢問」（在店鳥類**一律不顯示價格**，每張卡片都是連到 LINE 的「價格請加 LINE 詢問」，已售出的顯示「已售出」；服務項目的寄宿價目是店家提供的，照寫）。電話資訊保留
 - 「販售品牌」區塊只列店裡賣的商品品牌，用文字標籤
 - 語氣客氣，不用驚嘆號，不寫說教的字眼
 - 上線前的關鍵字檢查清單在 `CLAUDE.local.md`（只在本機，列在 .gitignore，不上傳）
@@ -32,7 +32,9 @@
 
 ```
 index.html   整個網站（HTML + CSS + JS 都在這一個檔案）
-birds.js     在店鳥類清單（資料檔，店家最常改的檔案）
+birds.js     在店鳥類的備用清單（目前是空陣列）：Supabase 讀不到時才用，平常上架用後台 admin.html
+robots.txt   允許全部，只有 Disallow: /admin.html
+tools/csp-hash.js  更新三個頁面 CSP 裡 inline script 的雜湊（見下方「安全設定」）
 birds/       鳥的照片（檔名用英文或數字，例如 bunchou-01.jpg）
 photos/      其他照片：hero-640／1024／1600.webp（首頁主視覺，由 1920 寬原圖產生）、hero.jpg（主視覺的 jpg 備用，給不支援 webp 的瀏覽器）、logo.webp（頁首店徽，96×96，index 和 care 共用）
 photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 alt）
@@ -79,7 +81,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 養鳥知識 `#knowledge`：6 張一樣大的卡片 `.k-card`（新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答、依鳥種查詢），連到 care.html 的 `#beginner #feed #daily #health #faq #species`。樣式同服務項目卡片再加淡陰影，滑鼠移上去稍微浮起；左上角是主色淺色圓底的小圖示（依鳥種查詢的放大鏡是新畫的），右下角「→」。電腦 3 欄、手機（≤760px）2 欄。卡片說明要和 care-topics.js 的內容對得上（日常照顧沒有寫洗澡、曬太陽，所以說明寫「換水、清食盆、運動和保暖」）
 - 臉書動態外掛（Page Plugin）和臉書 SDK 已在 2026-12 拿掉，頁尾「關注我們」只有 FB、IG、LINE 圖示和臉書評價連結。不要再嵌入臉書外掛
 - 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #06C755），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）。手機版（≤760px）隱藏「到店資訊」（`.hero-visit`），「加 LINE 問鳥況」「看在店鳥類」兩個並排不換行（320 寬也放得下）；電腦版三個都顯示；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
-- 在店鳥類卡片：每張都有綠色小按鈕「LINE 問這隻」（`.bird-ask`，JS 產生，網址取自 `#helper`）；沒填價格時「價格請加 LINE 詢問」也是連到 LINE 的連結
+- 在店鳥類卡片：每張都有綠色小按鈕「LINE 問這隻」（`.bird-ask`，JS 產生，網址取自 `#helper`）；價格欄一律是連到 LINE 的「價格請加 LINE 詢問」（不讀也不顯示後台的價格）。沒有任何鳥時顯示「店裡的鳥常常換，加 LINE 問現在有哪些」＋「加 LINE 詢問」按鈕（`#bird-empty`）；讀取中顯示「讀取中…」（`#bird-loading`）
 - LINE QR Code `.line-qr`（`photos/line-qr.png` + 「用手機掃描，加入 LINE 好友」）：放在頁尾「關注我們」（index.html、care.html）和「到店資訊」（index.html）。只在寬度 ≥761px 顯示，手機版不顯示、只有按鈕
 - 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「電話」佔 1/3（`tel:0423399125`，網站主色）、右「加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #06C755）。按鈕高 48px、文字 16px／600，前面是 18px 的線條 SVG 圖示（電話、對話框，取自 Feather Icons，MIT，顏色跟著文字 `currentColor`），不用表情符號；整條上下留白 6px、兩側 12px、按鈕間距 8px，底部另加 `safe-area-inset-bottom`。整條高 61px，同一個斷點裡 `body` 下方留白 61px、`#helper` 往上移到 77px。電腦版不顯示。改高度時這三個數字要一起調
 - 分享預覽（Open Graph／Twitter 卡片）：index.html、care.html 的 `<head>` 有 og:title、og:description（和 description 相同）、og:image（`https://hoyuanbirdstw.github.io/og-image.jpg`）、og:url、og:type、og:locale=zh_TW、og:site_name、twitter:card=summary_large_image。改 title 或 description 時，og／twitter 的對應標籤要一起改。換預覽圖要維持 1200×630，臉書會快取，換完可用臉書的「分享偵錯工具」重新抓取
@@ -95,40 +97,22 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
   `sizes` 填照片在畫面上的實際寬度（例如鳥用品卡片 `(max-width: 760px) 50vw, 330px`）。CSS 有 `picture { display: contents; }` 和 `picture > source { display: none; }`，所以樣式照樣寫在 `img` 上；拿掉第二條的話 `<source>` 會在 grid 裡佔一格，版面會跑掉
 - 店面照片 `#gallery` 包了 `<picture>`，`onerror` 要用 `this.closest('.shot')` 找外層按鈕；放大檢視讀 `data-src`，維持指向 jpg 原圖
 - 字型：不載入 Google Fonts 或任何網路字型，用系統內建中文字型 `font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;`（index.html、care.html、admin.html 一致）
-- script 都放在 `</body>` 前面，不會擋住畫面顯示；沒有加 `defer`，因為 index 的內嵌程式要等 birds.js 先跑完（care.html 的三個資料檔也一樣），加了會讓執行順序錯掉
+- script 都放在 `</body>` 前面，不會擋住畫面顯示；沒有加 `defer`，因為 index 的內嵌程式要等 supabase-config.js、supabase-js、birds.js 先跑完（care.html 的三個資料檔也一樣），加了會讓執行順序錯掉
 - 主視覺不使用影片，手機和電腦都只載入圖片；`lorikeets.mp4` 沒有被任何頁面載入
 
-## birds.js 上架方式
+## 在店鳥類的資料來源
 
-`birds.js` 定義 `window.BIRDS` 陣列，每隻鳥一組 `{ ... }`，存檔後網頁自動顯示，不需要改 `index.html`。
+- 首頁「在店鳥類」讀 Supabase 的 `birds` 資料表（家人用後台 admin.html 上架），排序是 `sort_order` 小的在前、再來 `created_at` 新的在前。只讀 `name, description, photo_url, status`，在前端對成 `desc`、`photo`
+- index.html 載入 `supabase-config.js` 和 supabase-js（和 admin.html 同版本、同 integrity），用 `persistSession: false` 建立連線（首頁不需要登入）
+- Supabase 讀取失敗、supabase-js 沒載入、或超過 3 秒沒回應，就改顯示 `birds.js` 的 `window.BIRDS`。`birds.js` 目前是空陣列，所以會顯示空清單提示，畫面不會壞
+- `birds.js` 欄位：`name`（必填）、`desc`、`photo`、`status`（`"在店"`、`"已預訂"`、`"已售出"`，填錯當成在店）。不用填價格
+- 後台的價格欄只給店內參考，欄位下方寫「僅供店內參考，不會顯示在網站上」。注意：資料表的 RLS 允許所有人讀，所以懂技術的人還是能直接用 API 讀到 price 欄；要完全不公開，得在 setup.sql 用欄位權限擋掉 anon 讀 price
 
-上架一隻鳥：
-
-1. 把照片放進 `birds/`（檔名用英文或數字）
-2. 在 `birds.js` 複製一整組 `{ ... }`，改成那隻鳥的資料
-3. commit 並 push 到 `main`
-
-欄位：
-
-| 欄位 | 說明 |
-| --- | --- |
-| `name` | 名稱（必填，沒有就不會顯示這組） |
-| `desc` | 一句介紹，例如年紀、個性、適不適合新手 |
-| `price` | 價格，例如 `"NT$1,200"`；留空 `""` 會顯示「價格請加 LINE 詢問」（連到 LINE） |
-| `photo` | 照片路徑，例如 `"birds/bunchou-01.jpg"`；留空 `""` 或載入失敗會顯示預設鳥圖示 |
-| `status` | 只能是 `"在店"`、`"已預訂"`、`"已售出"` 其中一個；填錯會當成 `"在店"` |
-
-注意：
-
-- 每組 `{ }` 後面要加逗號，最後一組可以不加
-- `"已售出"` 的鳥價格欄會顯示「已售出」，並套用 sold 樣式
-- 目前 `birds.js` 裡三筆是「範例：」開頭的假資料，要換成店裡實際的鳥
-
-## Supabase（在店鳥類後台，建置中）
+## Supabase（在店鳥類後台）
 
 目標：讓家人用手機登入後台頁面上架「在店鳥類」，取代手動改 `birds.js`。
 
-**目前進度：資料庫設定、後台頁面 `admin.html` 都完成了。** `index.html` 還是讀 `birds.js`，網站改讀 Supabase 還沒做。改網站之前，`birds.js` 要繼續保留可用。
+**目前進度：資料庫設定、後台頁面 `admin.html`、首頁改讀 Supabase 都完成了**（2026-12）。
 
 ### 架構
 
@@ -140,7 +124,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 
 - 資料表 `birds`：`id`（uuid）、`name`（中文名稱，必填）、`name_en`、`description`、`description_en`、`price`、`status`、`photo_url`、`sort_order`、`created_at`、`updated_at`（修改時由觸發器自動更新）。`name_en`、`description_en` 是英文版留下的欄位，網站和後台都不再使用
 - `status` 只能是 `在店`、`已預訂`、`已售出`，預設 `在店`（和 `birds.js` 的 status 一致）
-- 與 `birds.js` 欄位對照：`name`→`name`、`desc`→`description`、`price`→`price`、`photo`→`photo_url`、`status`→`status`。網站改讀 Supabase 時，要在前端把 `description` 對回頁面用的 `desc`
+- 與 `birds.js` 欄位對照：`name`→`name`、`desc`→`description`、`price`→`price`、`photo`→`photo_url`、`status`→`status`。首頁在前端把 `description` 對回 `desc`、`photo_url` 對回 `photo`，不讀 `price`
 - 權限（RLS）：所有人（含沒登入的訪客）可讀；只有登入的使用者可新增、修改、刪除
 - 照片空間 `bird-photos`：公開讀取（用照片網址就能顯示）；只有登入的使用者可上傳、修改、刪除；單張上限 5MB；只收 jpg、png、webp、gif（不收 SVG 和 HEIC，所以後台上傳前要把 iPhone 的 HEIC 轉成 jpg）
 
@@ -159,7 +143,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 
 ## 後台 admin.html
 
-- 網址：https://hoyuanbirdstw.github.io/admin.html（網站上不放連結，有 `noindex`，也刻意不加 `robots.txt`，免得把網址寫出來）
+- 網址：https://hoyuanbirdstw.github.io/admin.html（網站上不放連結，有 `noindex, nofollow, noarchive`。2026-12 依使用者要求加了 `robots.txt`，裡面寫 `Disallow: /admin.html`；robots.txt 是公開的，等於把後台網址寫出來，但後台要登入才能用）
 - 登入：Email + 密碼，帳號由 Supabase 後台 Authentication → Users 手動建立。登入狀態由 supabase-js 存在瀏覽器，右上角顯示帳號和「登出」
 - 清單：依 `sort_order`、再依 `created_at`（新的在前）排序。點狀態腳環切換「在店 → 已預訂 → 已售出」，立刻存檔。「上移／下移」會先把全部重新編號成 0、1、2…再交換（因為舊資料的 `sort_order` 都是 0）。新增的鳥放最上面（`sort_order` = 目前最小值 − 1）
 - 新增／編輯：整頁（網址 hash：`#/new`、`#/edit/<id>`）。名稱必填。按「儲存」後按鈕停用並顯示「上傳中…」；有未儲存的變更時按返回、瀏覽器返回、登出、關閉頁面都會先問「還沒儲存，確定要離開嗎？」
@@ -237,6 +221,19 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 
 - 吸蜜鸚鵡（lory）不列入測驗：叫聲、適合新手都沒有資料，而且吃專門的花蜜飼料、比較適合養在鳥舍
 - 改分數或規則後，用 node 跑過 36 種答案組合確認每種都至少推薦 2 種，而且「公寓＋第一次＋小巧」不會出現大型金剛、傘巴（`global.window={};require('./care-quiz.js')` 後呼叫 `window.CARE_QUIZ.pick({home,time,size,exp})`）
+
+## 安全設定（CSP、referrer）
+
+- index.html、care.html、admin.html 的 `<head>` 都有 `<meta http-equiv="Content-Security-Policy">` 和 `<meta name="referrer" content="strict-origin-when-cross-origin">`。CSP 只允許：
+  - 三頁共通：網站本身（`'self'`）、`style-src 'unsafe-inline'`（HTML 裡有很多 style 屬性）、`object-src 'none'`、`base-uri 'self'`、`form-action 'self'`
+  - index.html：supabase-js（jsdelivr 的固定網址路徑）、Supabase 專案（讀資料 connect-src、照片 img-src）、Cloudflare Web Analytics（`static.cloudflareinsights.com` 的 script、`cloudflareinsights.com` 的回報）、Google 地圖 iframe（`frame-src https://www.google.com`）
+  - care.html：Cloudflare Web Analytics
+  - admin.html：supabase-js、heic2any（jsdelivr 的固定網址路徑）、Supabase 專案、`img-src blob: data:`（上傳前的照片預覽）、`worker-src blob:` 和 `script-src 'unsafe-eval'`（heic2any 用 blob worker 把 iPhone 的 HEIC 轉成 JPEG，內部用到 eval；只加 `'wasm-unsafe-eval'` 不夠，拿掉任一個都會讓 HEIC 照片轉檔卡住。只有 admin.html 這樣放寬，首頁和 care.html 不可以加）
+- **之後加新的外部服務（圖片、script、API、iframe、字型），要同步把網址加進對應頁面的 CSP**，不然會被瀏覽器擋掉。升級 supabase-js 或 heic2any 版本時，CSP 裡的網址也要改
+- inline `<script>` 用雜湊（`'sha256-...'`）放行：**改了任何 inline script 的內容，一定要執行 `node tools/csp-hash.js`**，`--check` 可以只檢查。沒更新的話，那段程式會整段被擋掉（選單、在店鳥類、養鳥知識都會壞）
+- 不能用 inline 事件屬性（`onclick=`、`onerror=` 這類），要在 JS 裡用 `addEventListener`。首頁主視覺和店面照片載入失敗的處理就是在 JS 裡綁的
+- meta 標籤版的 CSP 不支援 `frame-ancestors`（防止被別人用 iframe 嵌入），GitHub Pages 也不能自訂 HTTP 標頭，所以這項沒有設定
+- 改完要用 Playwright 開三個頁面，監聽 `securitypolicyviolation` 事件和 console，確認沒有 CSP 違規
 
 ## 網站語言
 

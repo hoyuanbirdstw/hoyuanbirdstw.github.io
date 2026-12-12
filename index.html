@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 安全設定：只允許列出的來源。加新的外部服務（圖片、script、API、iframe）要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-keybwRc3gWEeJHBQ3FehG/y27v0Xz618n/2UuWda8LQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊｜台中在地鳥店</title>
 <meta name="description" content="禾園鳥坊，台中在地鳥店。寵物鳥、飼料、鳥玩具、鳥籠與周邊用品，也提供鳥類寄宿，以及剪趾甲、剪羽、修嘴服務。">
 <meta property="og:type" content="website">
@@ -195,6 +198,9 @@
   .ask a { font-weight: 700; display: inline-block; padding: 6px 2px; margin: -6px 0; }
 
   /* 販售鳥類 */
+  .bird-empty { margin-top: 28px; text-align: center; }
+  .bird-empty .btn { margin-top: 8px; min-height: 48px; }
+  #bird-loading { margin-top: 28px; }
   .bird-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px; margin-top: 40px; }
   .bird { margin: 0; }
   .bird-photo { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--tint); display: grid; place-items: center; }
@@ -414,7 +420,7 @@
 
   <div class="hero">
     <!-- 〔主視覺大照片〕webp 三種寬度（640／1024／1600），不支援 webp 的瀏覽器載 photos/hero.jpg。換照片時三張 webp、hero.jpg 和 <head> 的 preload 都要換 -->
-    <picture><source type="image/webp" srcset="photos/hero-640.webp 640w, photos/hero-1024.webp 1024w, photos/hero-1600.webp 1600w" sizes="100vw"><img class="hero-bg" src="photos/hero.jpg" width="1920" height="1081" alt="" fetchpriority="high" onerror="this.remove()"></picture>
+    <picture><source type="image/webp" srcset="photos/hero-640.webp 640w, photos/hero-1024.webp 1024w, photos/hero-1600.webp 1600w" sizes="100vw"><img class="hero-bg" src="photos/hero.jpg" width="1920" height="1081" alt="" fetchpriority="high"></picture>
     <div class="hero-text">
       <h1>寵物鳥、飼料、鳥籠，<br>養鳥需要的這裡都有</h1>
       <p>從挑第一隻鳥到每天的照顧，有問題都可以直接到店，或加 LINE 問我們。</p>
@@ -455,7 +461,11 @@
     <h2 class="center">在店鳥類</h2>
     <p class="lead center">店面鳥類流動快速，實際狀況以店內為準，想看哪一隻可以先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>。</p>
     <div class="bird-grid" id="bird-grid"></div>
-    <p class="lead center" id="bird-empty" hidden>目前清單更新中，歡迎直接到店看看。</p>
+    <p class="lead center" id="bird-loading">讀取中…</p>
+    <div class="bird-empty" id="bird-empty" hidden>
+      <p class="lead center">店裡的鳥常常換，加 LINE 問現在有哪些</p>
+      <a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>
+    </div>
   </section>
 
   <!-- 第一次養鳥？：三張卡片（樣式同養鳥知識的 .k-card），連到 care.html 的 #quiz #before #choose -->
@@ -637,23 +647,23 @@
     <p class="lead center">歡迎來店裡走走，看看店裡的鳥和我們的店。</p>
     <div class="gallery">
       <button class="shot big" type="button" data-src="photos/shop/hero/monk-aviary.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/hero/monk-aviary-640.webp 640w, photos/shop/hero/monk-aviary.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/hero/monk-aviary.jpg" srcset="photos/shop/hero/monk-aviary-640.jpg 640w, photos/shop/hero/monk-aviary.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="大鳥舍裡停滿各種顏色的和尚鸚鵡" loading="lazy" decoding="async" onerror="var s=this.closest('.shot');s.classList.add('empty');this.parentNode.remove();"></picture>
+        <picture><source type="image/webp" srcset="photos/shop/hero/monk-aviary-640.webp 640w, photos/shop/hero/monk-aviary.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/hero/monk-aviary.jpg" srcset="photos/shop/hero/monk-aviary-640.jpg 640w, photos/shop/hero/monk-aviary.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="大鳥舍裡停滿各種顏色的和尚鸚鵡" loading="lazy" decoding="async"></picture>
         <span class="ph">1<br><small>photos/shop/hero/monk-aviary.jpg</small></span>
       </button>
       <button class="shot" type="button" data-src="photos/shop/supplies/feed-handfeeding.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-handfeeding-640.webp 640w, photos/shop/supplies/feed-handfeeding.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-handfeeding.jpg" srcset="photos/shop/supplies/feed-handfeeding-640.jpg 640w, photos/shop/supplies/feed-handfeeding.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="貨架上的幼鳥手餵奶粉、滋養丸和營養品" loading="lazy" decoding="async" onerror="var s=this.closest('.shot');s.classList.add('empty');this.parentNode.remove();"></picture>
+        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-handfeeding-640.webp 640w, photos/shop/supplies/feed-handfeeding.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-handfeeding.jpg" srcset="photos/shop/supplies/feed-handfeeding-640.jpg 640w, photos/shop/supplies/feed-handfeeding.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="貨架上的幼鳥手餵奶粉、滋養丸和營養品" loading="lazy" decoding="async"></picture>
         <span class="ph">2<br><small>photos/shop/supplies/feed-handfeeding.jpg</small></span>
       </button>
       <button class="shot" type="button" data-src="photos/shop/supplies/feed-eggfood.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-eggfood-640.webp 640w, photos/shop/supplies/feed-eggfood.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-eggfood.jpg" srcset="photos/shop/supplies/feed-eggfood-640.jpg 640w, photos/shop/supplies/feed-eggfood.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="店內堆成兩座小山的整桶蛋黃粉和鸚鵡營養飼料" loading="lazy" decoding="async" onerror="var s=this.closest('.shot');s.classList.add('empty');this.parentNode.remove();"></picture>
+        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-eggfood-640.webp 640w, photos/shop/supplies/feed-eggfood.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-eggfood.jpg" srcset="photos/shop/supplies/feed-eggfood-640.jpg 640w, photos/shop/supplies/feed-eggfood.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="店內堆成兩座小山的整桶蛋黃粉和鸚鵡營養飼料" loading="lazy" decoding="async"></picture>
         <span class="ph">3<br><small>photos/shop/supplies/feed-eggfood.jpg</small></span>
       </button>
       <button class="shot" type="button" data-src="photos/shop/supplies/feed-lanyashi.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-lanyashi-640.webp 640w, photos/shop/supplies/feed-lanyashi.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-lanyashi.jpg" srcset="photos/shop/supplies/feed-lanyashi-640.jpg 640w, photos/shop/supplies/feed-lanyashi.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="一箱箱疊高的藍亞仕鸚鵡飼料" loading="lazy" decoding="async" onerror="var s=this.closest('.shot');s.classList.add('empty');this.parentNode.remove();"></picture>
+        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-lanyashi-640.webp 640w, photos/shop/supplies/feed-lanyashi.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-lanyashi.jpg" srcset="photos/shop/supplies/feed-lanyashi-640.jpg 640w, photos/shop/supplies/feed-lanyashi.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="一箱箱疊高的藍亞仕鸚鵡飼料" loading="lazy" decoding="async"></picture>
         <span class="ph">4<br><small>photos/shop/supplies/feed-lanyashi.jpg</small></span>
       </button>
       <button class="shot" type="button" data-src="photos/shop/supplies/nest-boxes.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/nest-boxes-640.webp 640w, photos/shop/supplies/nest-boxes.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/nest-boxes.jpg" srcset="photos/shop/supplies/nest-boxes-640.jpg 640w, photos/shop/supplies/nest-boxes.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="靠牆堆疊的各種尺寸木製巢箱" loading="lazy" decoding="async" onerror="var s=this.closest('.shot');s.classList.add('empty');this.parentNode.remove();"></picture>
+        <picture><source type="image/webp" srcset="photos/shop/supplies/nest-boxes-640.webp 640w, photos/shop/supplies/nest-boxes.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/nest-boxes.jpg" srcset="photos/shop/supplies/nest-boxes-640.jpg 640w, photos/shop/supplies/nest-boxes.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="靠牆堆疊的各種尺寸木製巢箱" loading="lazy" decoding="async"></picture>
         <span class="ph">5<br><small>photos/shop/supplies/nest-boxes.jpg</small></span>
       </button>
     </div>
@@ -742,6 +752,9 @@
   <button type="button" id="viewer-close" aria-label="關閉">×</button>
 </dialog>
 
+<script src="supabase-config.js"></script>
+<!-- supabase-js：和 admin.html 同版本、同 integrity；升級時兩邊和 CSP 一起改 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="birds.js"></script>
 <script>
 /* 在店鳥類卡片的固定文字 */
@@ -758,10 +771,32 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
 
   function t(key) { return TEXT[key]; }
 
-  function renderBirds() {
+  /* 在店鳥類：先讀 Supabase（後台 admin.html 上架的資料），失敗或超過 3 秒就改用 birds.js。
+     網站不顯示價格（後台的價格欄只給店內參考），所以不讀 price 欄位 */
+  function fromSupabase() {
+    var C = window.SUPABASE_CONFIG;
+    if (!C || !window.supabase || !window.supabase.createClient) return Promise.reject(new Error('supabase-js 沒有載入'));
+    var sb = window.supabase.createClient(C.url, C.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    return sb.from(C.birdsTable || 'birds').select('name, description, photo_url, status')
+      .order('sort_order', { ascending: true }).order('created_at', { ascending: false })
+      .then(function (r) {
+        if (r.error) throw r.error;
+        return (r.data || []).map(function (b) { return { name: b.name, desc: b.description, photo: b.photo_url, status: b.status }; });
+      });
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('逾時')); }, ms); })]);
+  }
+  function loadBirds() {
+    withTimeout(fromSupabase(), 3000).then(renderBirds, function () {
+      renderBirds(Array.isArray(window.BIRDS) ? window.BIRDS : []);
+    });
+  }
+
+  function renderBirds(list) {
     var grid = document.getElementById('bird-grid');
     grid.innerHTML = '';
-    var list = Array.isArray(window.BIRDS) ? window.BIRDS : [];
+    document.getElementById('bird-loading').hidden = true;
     var icon = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/></svg>';
     var map = { '在店': ['s_avail', ''], '已預訂': ['s_reserved', 'reserved'], '已售出': ['s_sold', 'sold'] };
     list.forEach(function (b) {
@@ -786,7 +821,7 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
       if (desc) { var d = document.createElement('p'); d.textContent = desc; cap.appendChild(d); }
       var lineUrl = document.getElementById('helper').getAttribute('href');
       var pr = document.createElement('p'); pr.className = 'price';
-      if (st === '已售出' || b.price) { pr.textContent = st === '已售出' ? t('s_sold') : b.price; }
+      if (st === '已售出') { pr.textContent = t('s_sold'); }
       else { var pa = document.createElement('a'); pa.href = lineUrl; pa.target = '_blank'; pa.rel = 'noopener'; pa.textContent = t('ask_price'); pr.appendChild(pa); }
       cap.appendChild(pr);
       var ask = document.createElement('a'); ask.className = 'bird-ask'; ask.href = lineUrl; ask.target = '_blank'; ask.rel = 'noopener';
@@ -795,10 +830,21 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
       fig.appendChild(photo); fig.appendChild(cap); grid.appendChild(fig);
     });
     document.getElementById('bird-empty').hidden = grid.children.length > 0;
+    syncLine();
   }
 
   syncLine();
-  renderBirds();
+  loadBirds();
+
+  // 照片載入失敗：主視覺直接拿掉（露出深色底）；店面照片改成灰底佔位。不用 inline onerror，才符合 CSP
+  function onImgFail(img, fn) {
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fn(); else img.addEventListener('error', fn);
+  }
+  var heroImg = document.querySelector('.hero-bg');
+  if (heroImg) onImgFail(heroImg, function () { heroImg.remove(); });
+  document.querySelectorAll('.shot img').forEach(function (img) {
+    onImgFail(img, function () { var s = img.closest('.shot'); s.classList.add('empty'); img.closest('picture').remove(); });
+  });
 
   // 手機選單：按鈕開關，點選項目、點選單外面、按 Esc 都會收起來
   var header = document.getElementById('top');
@@ -825,7 +871,8 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
   document.querySelectorAll('.shot').forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.classList.contains('empty') || !dlg.showModal) return;
-      big.src = b.dataset.src; dlg.showModal();
+      var th = b.querySelector('img');
+      big.src = b.dataset.src; big.alt = th ? th.alt : ''; dlg.showModal();
     });
   });
   document.getElementById('viewer-close').addEventListener('click', function () { dlg.close(); });

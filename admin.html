@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ch4+pCqieO2G4X3QrCnXDIPa/30bFWKR3cuzH1PMeQI=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊後台</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#1A1718">
@@ -118,6 +121,7 @@
   .field { margin: 0 0 18px; }
   .field > label, .field > .lab { display: block; font-weight: 700; margin-bottom: 6px; }
   .field .hint { font-weight: 400; color: var(--muted); font-size: 16px; }
+  .field .note { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
   .input {
     width: 100%; min-height: 52px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px;
     background: var(--bg); font-size: 18px; line-height: 1.4;
@@ -266,7 +270,8 @@
     </div>
     <div class="field">
       <label for="f-price">價格 <span class="hint">（可不填）</span></label>
-      <input class="input" id="f-price" maxlength="40" autocomplete="off" placeholder="例如：NT$1,200">
+      <input class="input" id="f-price" maxlength="40" autocomplete="off" placeholder="例如：NT$1,200" aria-describedby="f-price-note">
+      <p class="note" id="f-price-note">僅供店內參考，不會顯示在網站上</p>
     </div>
     <div class="field">
       <span class="lab" id="stLab">狀態</span>
