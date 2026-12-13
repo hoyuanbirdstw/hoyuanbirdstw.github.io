@@ -53,6 +53,8 @@ admin.webmanifest    後台的 PWA 設定（名稱「禾園鳥坊後台」，加
 keepalive-worker/    Cloudflare Worker：每 6 小時排程讀 Supabase，避免免費專案被暫停，見下方「保活排程」
 admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-icon.png（由店徽產生）
 photos/line-qr.png   LINE 加好友 QR Code（內容 https://lin.ee/Vwu8NPG，232×232）。**不會跟著 #helper 自動換**，LINE 網址改了要重新產生，並用程式解碼確認
+favicon.ico          網站圖示（32×32，PNG 包在 ICO 裡），由 admin-icons/icon-512.png 縮小；index.html、care.html 的 <head> 有 <link rel="icon">
+apple-touch-icon.png iPhone 加到主畫面的圖示（180×180，白底），同樣由 icon-512.png 縮小；admin.html 用的是 admin-icons/ 裡自己的那組
 og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名「禾園鳥坊」和「台中霧峰在地鳥店」，深色半透明底，品質 80、200KB 以下）
 ```
 
