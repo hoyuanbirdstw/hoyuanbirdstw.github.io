@@ -11,7 +11,7 @@
 - **網站主要目標是引導客人加 LINE**（`https://lin.ee/Vwu8NPG`）。新增或改版內容時，優先讓客人看得到、按得到加 LINE 的入口
 - 本網站只介紹禾園鳥坊的門市零售：在店鳥類、飼料用品、服務項目、養鳥知識
 - 不寫門市零售以外的業務
-- 不放寄送、運費、宅配、購物車、線上下單，網站不能看起來像網路商店
+- 不放網路購物相關的內容（清單見 CLAUDE.local.md），網站不能看起來像網路商店
 - 價格、庫存一律寫「加 LINE 詢問」並連到 LINE，不寫「來店詢問」「歡迎詢問」（在店鳥類**一律不顯示價格**，每張卡片都是連到 LINE 的「價格請加 LINE 詢問」，已售出的顯示「已售出」；服務項目的寄宿價目是店家提供的，照寫）。電話資訊保留
 - 「販售品牌」區塊只列店裡賣的商品品牌，用文字標籤
 - 語氣客氣，不用驚嘆號，不寫說教的字眼
@@ -82,10 +82,11 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 最新消息 `#news`：三張卡片（樣式同服務項目的卡片，電腦 3 欄、手機 1 欄）：新鳥到貨 → `#birds`、鳥類寄宿 → `#services`、臨時公休 → LINE。沒有 Supabase 資料表或後台分頁。上選單沒有加這一項
 - 養鳥知識 `#knowledge`：6 張一樣大的卡片 `.k-card`（新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答、依鳥種查詢），連到 care.html 的 `#beginner #feed #daily #health #faq #species`。樣式同服務項目卡片再加淡陰影，滑鼠移上去稍微浮起；左上角是主色淺色圓底的小圖示（依鳥種查詢的放大鏡是新畫的），右下角「→」。電腦 3 欄、手機（≤760px）2 欄。卡片說明要和 care-topics.js 的內容對得上（日常照顧沒有寫洗澡、曬太陽，所以說明寫「換水、清食盆、運動和保暖」）
 - 臉書動態外掛（Page Plugin）和臉書 SDK 已在 2026-12 拿掉，頁尾「關注我們」只有 FB、IG、LINE 圖示和臉書評價連結。不要再嵌入臉書外掛
-- 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #06C755），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）。手機版（≤760px）隱藏「到店資訊」（`.hero-visit`），「加 LINE 問鳥況」「看在店鳥類」兩個並排不換行（320 寬也放得下）；電腦版三個都顯示；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
+- LINE 綠：按鈕底色用 `#04843A`（LINE 官方色 #06C755 調深，白字對比 4.81，符合 WCAG AA 4.5）。2026-12-13 為了 Lighthouse 無障礙的文字對比改的，不要改回 #06C755，白字在上面對比只有 2.25
+- 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #04843A），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）。手機版（≤760px）隱藏「到店資訊」（`.hero-visit`），「加 LINE 問鳥況」「看在店鳥類」兩個並排不換行（320 寬也放得下）；電腦版三個都顯示；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
 - 在店鳥類卡片：每張都有綠色小按鈕「LINE 問這隻」（`.bird-ask`，JS 產生，網址取自 `#helper`）；價格欄一律是連到 LINE 的「價格請加 LINE 詢問」（不讀也不顯示後台的價格）。沒有任何鳥時顯示「店裡的鳥常常換，加 LINE 問現在有哪些」＋「加 LINE 詢問」按鈕（`#bird-empty`）；讀取中顯示「讀取中…」（`#bird-loading`）
 - LINE QR Code `.line-qr`（`photos/line-qr.png` + 「用手機掃描，加入 LINE 好友」）：放在頁尾「關注我們」（index.html、care.html）和「到店資訊」（index.html）。只在寬度 ≥761px 顯示，手機版不顯示、只有按鈕
-- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「電話」佔 1/3（`tel:0423399125`，網站主色）、右「加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #06C755）。按鈕高 48px、文字 16px／600，前面是 18px 的線條 SVG 圖示（電話、對話框，取自 Feather Icons，MIT，顏色跟著文字 `currentColor`），不用表情符號；整條上下留白 6px、兩側 12px、按鈕間距 8px，底部另加 `safe-area-inset-bottom`。整條高 61px，同一個斷點裡 `body` 下方留白 61px、`#helper` 往上移到 77px。電腦版不顯示。改高度時這三個數字要一起調
+- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「電話」佔 1/3（`tel:0423399125`，網站主色）、右「加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #04843A）。按鈕高 48px、文字 16px／600，前面是 18px 的線條 SVG 圖示（電話、對話框，取自 Feather Icons，MIT，顏色跟著文字 `currentColor`），不用表情符號；整條上下留白 6px、兩側 12px、按鈕間距 8px，底部另加 `safe-area-inset-bottom`。整條高 61px，同一個斷點裡 `body` 下方留白 61px、`#helper` 往上移到 77px。電腦版不顯示。改高度時這三個數字要一起調
 - 分享預覽（Open Graph／Twitter 卡片）：index.html、care.html 的 `<head>` 有 og:title、og:description（和 description 相同）、og:image（`https://hoyuanbirdstw.github.io/og-image.jpg`）、og:url、og:type、og:locale=zh_TW、og:site_name、twitter:card=summary_large_image。改 title 或 description 時，og／twitter 的對應標籤要一起改。換預覽圖要維持 1200×630，臉書會快取，換完可用臉書的「分享偵錯工具」重新抓取
 - 結構化資料：index.html 的 `<head>` 有 JSON-LD（`PetStore`：店名、地址、電話、營業時間週一至週六 09:00–17:30、網址、圖片、sameAs 放 FB 和 IG）。改地址、電話、營業時間時，「到店資訊」和 JSON-LD 要一起改
 - 流量統計：Cloudflare Web Analytics（beacon 放在 index.html、care.html 的 `</body>` 前，token 是公開的，可以放在 repo）。報表在 hoyuanbirdstw@gmail.com 的 Cloudflare 帳號（和保活 Worker 同一個），儀表板 → Web Analytics。**admin.html 不加**。在 localhost 測試時 beacon 會出現 CORS 的 console 錯誤，這是正常的，只在正式網域回報
