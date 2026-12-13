@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務（圖片、script、API、iframe）要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-keybwRc3gWEeJHBQ3FehG/y27v0Xz618n/2UuWda8LQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SNWMLnjwIt5SzTlMp87SrFGfY/O66KkTwiin4NXIM8c=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊｜台中在地鳥店</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -293,7 +293,7 @@
   .reviews:hover { color: #F0A624; }
   .copy { margin: 0; color: #A9A4A5; font-size: 15px; }
 
-  /* 小幫手 */
+  /* 右下角 LINE 按鈕 */
   .helper { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; /* 比頁首(40)低，手機選單展開時不會被擋住 */
     display: flex; align-items: center; gap: 8px; padding: 12px 20px 12px 16px;
     background: var(--btn-bg); color: var(--btn-ink); text-decoration: none; font-weight: 700;
@@ -321,7 +321,7 @@
     nav li + li { border-top: 1px solid var(--line); }
     nav a { display: block; padding: 14px 6px; min-height: 54px; font-size: 20px; letter-spacing: .04em; white-space: normal; }
   }
-  /* 手機與直向平板：主視覺改成上圖下字，小幫手在主視覺還在畫面時先收起來，避免蓋到主視覺的連結 */
+  /* 手機與直向平板：主視覺改成上圖下字，右下角 LINE 按鈕在主視覺還在畫面時先收起來，避免蓋到主視覺的連結 */
   @media (max-width: 900px) {
     .helper.away { opacity: 0; visibility: hidden; transform: translateY(12px); }
     .hero { min-height: 0; align-items: flex-start; padding: clamp(250px, 62vw, 400px) 0 40px; }
@@ -441,14 +441,14 @@
     <div class="news-cards">
       <a class="news-card" href="#birds">
         <h3>新鳥到貨</h3>
-        <p>店裡的鳥常常換，看看現在有哪些</p>
+        <p>看看店裡現在有哪些鳥</p>
         <span class="more">看在店鳥類 →</span>
       </a>
       <a class="news-card" href="#services">
         <h3>鳥類寄宿</h3>
         <p>過年過節、出遠門、出去玩，鳥寶交給我們照顧，玩得放心！</p>
         <span class="must">只收健康的成鳥</span>
-        <p class="news-price"><span>大型鳥 $200／天，</span><span>中小型鳥 $150／天</span></p>
+        <p class="news-price">過年期間名額有限，提早預約</p>
         <span class="more">看服務項目 →</span>
       </a>
       <a class="news-card" href="https://lin.ee/Vwu8NPG" data-line>
@@ -615,20 +615,19 @@
         <span class="k-go" aria-hidden="true">→</span>
       </a>
     </div>
-    <p class="ask center">找不到答案？<a href="https://lin.ee/Vwu8NPG" data-line>直接問我們的小幫手</a></p>
+    <p class="ask center">找不到答案？<a href="https://lin.ee/Vwu8NPG" data-line>直接傳 LINE 問我們</a></p>
   </section>
 
   <section id="about">
     <div class="about">
       <div>
         <h2>關於本店</h2>
-        <p>禾園鳥坊是台中在地的傳統鳥店，公司成立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。</p>
+        <p>禾園鳥坊是台中在地的傳統鳥店，本店創立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。</p>
         <figure class="pic about-hatch">
           <picture><source type="image/webp" srcset="photos/shop/about/incubators-640.webp 640w, photos/shop/about/incubators.webp 900w" sizes="360px"><img src="photos/shop/about/incubators.jpg" srcset="photos/shop/about/incubators-640.jpg 640w, photos/shop/about/incubators.jpg 900w" sizes="360px" width="900" height="1200" alt="店內的孵蛋機與恆溫設備" loading="lazy" decoding="async"></picture>
           <figcaption>店裡的孵蛋機</figcaption>
         </figure>
         <p>店裡有各種常見的寵物鳥，以及飼料和用品。不確定怎麼照顧的，歡迎直接來店裡聊聊。</p>
-        <p>歡迎一般飼主來店選購。</p>
       </div>
       <figure class="about-main">
         <picture><source type="image/webp" srcset="photos/shop/about/storefront-640.webp 640w, photos/shop/about/storefront.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/about/storefront.jpg" srcset="photos/shop/about/storefront-640.jpg 640w, photos/shop/about/storefront.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="禾園鳥坊店面，屋簷旁掛著巨嘴鳥招牌" loading="lazy" decoding="async"></picture>
@@ -712,11 +711,10 @@
     <h3 class="transit-title">交通方式</h3>
     <dl class="transit">
       <dt>建議</dt><dd>本店位於霧峰郊區，大眾運輸較不方便，建議開車或騎機車前往，可用上方的 Google 地圖導航。</dd>
-      <dt>停車</dt><dd>店門口可停約 3–4 台車</dd>
     </dl>
     <figure class="pic transit-pic">
       <picture><source type="image/webp" srcset="photos/shop/about/storefront-640.webp 640w, photos/shop/about/storefront.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/about/storefront.jpg" srcset="photos/shop/about/storefront-640.jpg 640w, photos/shop/about/storefront.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="禾園鳥坊店面與門口停車空間，屋簷旁掛著巨嘴鳥招牌" loading="lazy" decoding="async"></picture>
-      <figcaption>看到巨嘴鳥招牌就到了，門口可停 3～4 台車</figcaption>
+      <figcaption>看到巨嘴鳥招牌就到了</figcaption>
     </figure>
   </section>
 
@@ -743,10 +741,10 @@
   <a class="cb-line" href="https://lin.ee/Vwu8NPG" data-line><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>加 LINE 問問看</a>
 </div>
 
-<!-- 〔小幫手按鈕〕這個 href 是全站 LINE 連結的來源，帶 data-line 的按鈕（含頁尾 LINE 圖示）會自動跟著換 -->
+<!-- 〔右下角 LINE 按鈕〕這個 href 是全站 LINE 連結的來源，帶 data-line 的按鈕（含頁尾 LINE 圖示）會自動跟著換 -->
 <a class="helper" id="helper" href="https://lin.ee/Vwu8NPG" data-line aria-label="LINE">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.5 4.8 3.8 6.3L5 21l4.2-2.4c.9.2 1.8.3 2.8.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/><circle cx="8" cy="11" r="1.3" fill="var(--btn-bg)"/><circle cx="12" cy="11" r="1.3" fill="var(--btn-bg)"/><circle cx="16" cy="11" r="1.3" fill="var(--btn-bg)"/></svg>
-  <span>問小幫手</span>
+  <span>LINE 問我們</span>
 </a>
 
 <dialog class="viewer" id="viewer">
@@ -861,7 +859,7 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   window.matchMedia('(min-width: 1021px)').addEventListener('change', function () { setMenu(false); });
 
-  // 手機上主視覺大部分還在畫面時，先把右下角小幫手收起來
+  // 手機上主視覺大部分還在畫面時，先把右下角 LINE 按鈕收起來
   var helperBtn = document.getElementById('helper');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { helperBtn.classList.toggle('away', es[0].intersectionRatio > 0.85); }, { threshold: [0, 0.85, 1] })
