@@ -50,7 +50,7 @@ care-topics.js       養鳥知識：共通照顧須知文章資料（5 個主題
 care-quiz.js         「哪種鳥適合我？」測驗的推薦資料表和計分程式（見下方「第一次養鳥」）
 admin.html           後台頁面（家人用手機上架「在店鳥類」），網站上沒有連結，見下方「後台 admin.html」
 admin.webmanifest    後台的 PWA 設定（名稱「禾園鳥坊後台」，加到主畫面後全螢幕）
-keepalive-worker/    Cloudflare Worker：每週排程讀 Supabase，避免免費專案被暫停，見下方「保活排程」
+keepalive-worker/    Cloudflare Worker：每 6 小時排程讀 Supabase，避免免費專案被暫停，見下方「保活排程」
 admin-icons/         後台圖示：icon-192.png、icon-512.png、apple-touch-icon.png（由店徽產生）
 photos/line-qr.png   LINE 加好友 QR Code（內容 https://lin.ee/Vwu8NPG，232×232）。**不會跟著 #helper 自動換**，LINE 網址改了要重新產生，並用程式解碼確認
 og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名「禾園鳥坊」和「台中霧峰在地鳥店」，深色半透明底，品質 80、200KB 以下）
@@ -106,7 +106,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - index.html 載入 `supabase-config.js` 和 supabase-js（和 admin.html 同版本、同 integrity），用 `persistSession: false` 建立連線（首頁不需要登入）
 - Supabase 讀取失敗、supabase-js 沒載入、或超過 3 秒沒回應，就改顯示 `birds.js` 的 `window.BIRDS`。`birds.js` 目前是空陣列，所以會顯示空清單提示，畫面不會壞
 - `birds.js` 欄位：`name`（必填）、`desc`、`photo`、`status`（`"在店"`、`"已預訂"`、`"已售出"`，填錯當成在店）。不用填價格
-- 後台的價格欄只給店內參考，欄位下方寫「僅供店內參考，不會顯示在網站上」。注意：資料表的 RLS 允許所有人讀，所以懂技術的人還是能直接用 API 讀到 price 欄；要完全不公開，得在 setup.sql 用欄位權限擋掉 anon 讀 price
+- 後台的價格欄只給店內參考，欄位下方寫「僅供店內參考，不會顯示在網站上」。setup.sql 用欄位權限讓訪客（anon）讀不到 price（見下方「setup.sql 的內容」）。**首頁查 Supabase 一定要明確列出欄位，不能用 `select('*')`**，訪客沒有 price 的權限，用 `*` 會整個查詢被拒絕
 
 ## Supabase（在店鳥類後台）
 
@@ -125,7 +125,12 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 資料表 `birds`：`id`（uuid）、`name`（中文名稱，必填）、`name_en`、`description`、`description_en`、`price`、`status`、`photo_url`、`sort_order`、`created_at`、`updated_at`（修改時由觸發器自動更新）。`name_en`、`description_en` 是英文版留下的欄位，網站和後台都不再使用
 - `status` 只能是 `在店`、`已預訂`、`已售出`，預設 `在店`（和 `birds.js` 的 status 一致）
 - 與 `birds.js` 欄位對照：`name`→`name`、`desc`→`description`、`price`→`price`、`photo`→`photo_url`、`status`→`status`。首頁在前端把 `description` 對回 `desc`、`photo_url` 對回 `photo`，不讀 `price`
-- 權限（RLS）：所有人（含沒登入的訪客）可讀；只有登入的使用者可新增、修改、刪除
+- 權限：
+  - 欄位權限：沒登入的訪客（anon）先 `revoke all`，再只開放讀取 `id, name, description, status, photo_url, sort_order, created_at, updated_at`。讀不到 `price`、`name_en`、`description_en`，用 `select=*` 也會被拒絕。之後新增欄位，訪客預設讀不到，網站要用到才加進 grant 那一行
+  - 登入的使用者（authenticated）整張表可讀寫，後台用 `select('*')` 讀得到價格
+  - RLS：所有人可讀每一列；只有登入的使用者可新增、修改、刪除
+  - 檔案最後有 `notify pgrst, 'reload schema'`，讓 API 立刻套用新權限
+  - 2026-12 加了欄位權限；setup.sql 改好、在本機用 PGlite 驗證過（重複執行兩次、資料不變），**要等使用者在 SQL Editor 執行後，才算在正式資料庫生效**。執行後的驗證：用 publishable key 查 `/rest/v1/birds?select=price` 要回 401、`permission denied for table birds`；查 `select=name,status` 要成功
 - 照片空間 `bird-photos`：公開讀取（用照片網址就能顯示）；只有登入的使用者可上傳、修改、刪除；單張上限 5MB；只收 jpg、png、webp、gif（不收 SVG 和 HEIC，所以後台上傳前要把 iPhone 的 HEIC 轉成 jpg）
 
 ### 登入與帳號
@@ -156,14 +161,14 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 
 ## 保活排程 keepalive-worker（Cloudflare Worker）
 
-- 用途：Supabase 免費專案太久沒有活動會被暫停。這個 Worker 定期用 Supabase REST API 讀 `birds` 資料表一筆資料（`/rest/v1/birds?select=id&limit=1`，只帶 `apikey` 標頭），讓專案保持有活動。網站本身不依賴它
-- 時間：每週一、週四 02:00 UTC（台灣時間 10:00），cron 是 `0 2 * * MON,THU`，寫在 `keepalive-worker/wrangler.toml`
+- 用途：Supabase 免費專案在**一週內活動量太少**就會被暫停（不是 7 天完全沒動靜才暫停：2026-11 用每週兩次的排程，保活有成功，專案還是被暫停了），官方建議每天有幾次請求。這個 Worker 定期用 Supabase REST API 讀 `birds` 資料表一筆資料（`/rest/v1/birds?select=id&limit=1`，只帶 `apikey` 標頭），讓專案保持有活動。網站本身不依賴它
+- 時間：每 6 小時一次（UTC 00:00、06:00、12:00、18:00，台灣時間 08:00、14:00、20:00、02:00），cron 是 `0 */6 * * *`，寫在 `keepalive-worker/wrangler.toml`。不要再改回每週一兩次，次數太少一樣會被暫停
 - Cloudflare 帳號：hoyuanbirdstw@gmail.com（Worker 名稱 `hoyuan-keepalive`，workers.dev 子網域 `hoyuanbirds`；Worker 設定 `workers_dev = false`，沒有公開網址，只有排程會執行）
 - 金鑰：`SUPABASE_URL`、`SUPABASE_KEY`（Publishable key）是 Worker 的 secret，**不在任何檔案裡**，也不能寫進 `wrangler.toml`、程式碼或 commit。要更新時：`cd keepalive-worker` 後執行 `npx wrangler secret put SUPABASE_URL`、`npx wrangler secret put SUPABASE_KEY`。換 Supabase 專案時兩個都要重設
 - log：程式每次執行都會用 `console.log`（成功，`{"ok":true,...}`）或 `console.error`（失敗，`{"ok":false,"error":...}`）記錄，失敗時也會丟出錯誤讓 Cloudflare 標成失敗。已開啟 Workers Logs（observability），在 Cloudflare 儀表板的 Worker → Logs 看；即時看用 `npx wrangler tail`
 - 部署與管理：先 `npx wrangler login`（用 hoyuanbirdstw 的帳號，並用 `npx wrangler whoami` 確認），再在 `keepalive-worker/` 執行 `npx wrangler deploy`。改 cron 後重新部署才會生效。要暫停就到儀表板的 Worker → Settings → Triggers 刪掉 Cron Trigger，或刪除 Worker
-- 手動測試：`wrangler dev --remote --test-scheduled` 在這個環境失敗（回 500）。實測可行的做法是暫時把 cron 改成幾分鐘後的時間（例如 `"M * * * *"`）、部署、開 `npx wrangler tail` 看 log，測完**一定要改回 `0 2 * * MON,THU` 並重新部署**
-- 狀態：2026-11-12 部署完成，排程已確認是 `0 2 * * MON,THU`。部署當天手動觸發的那次沒有被 `wrangler tail` 抓到 log，Worker 本身「執行成功」尚未在 log 親眼確認，但直接以同樣的請求打 Supabase 回 HTTP 200。下次週一或週四之後，請到儀表板 Logs 確認有 `"ok":true`
+- 手動測試：`wrangler dev --remote --test-scheduled` 在這個環境失敗（回 500）。實測可行的做法是暫時把 cron 改成幾分鐘後的時間（例如 `"M * * * *"`）、部署、開 `npx wrangler tail` 看 log，測完**一定要改回 `0 */6 * * *` 並重新部署**
+- 狀態：2026-11-12 第一次部署（排程 `0 2 * * MON,THU`，每週兩次）。之後專案仍因活動量不足被暫停，2026-12-13 改成每 6 小時一次 `0 */6 * * *` 並部署完成（部署輸出確認 `schedule: 0 */6 * * *`）。改完後請到儀表板 Logs 確認每 6 小時都有 `"ok":true`
 - `keepalive-worker/node_modules/`、`.wrangler/`、`.dev.vars`、`.env` 已列在 .gitignore
 
 ## 養鳥知識頁 care.html

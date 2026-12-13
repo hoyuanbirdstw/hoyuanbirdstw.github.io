@@ -6,9 +6,10 @@ compatibility_date = "2025-09-01"
 workers_dev = false
 preview_urls = false
 
-# 每週一、週四 02:00 UTC（台灣時間 10:00）。用英文縮寫避免星期數字在 cron 裡的歧義
+# 每 6 小時一次（UTC 00:00、06:00、12:00、18:00，台灣時間 08:00、14:00、20:00、02:00）。
+# Supabase 免費專案是「一週內活動量太少」就會暫停，不是 7 天完全沒動靜才暫停，所以每天要有幾次請求
 [triggers]
-crons = ["0 2 * * MON,THU"]
+crons = ["0 */6 * * *"]
 
 # Workers Logs：每次執行的 console.log 都會留在 Cloudflare 儀表板（Worker → Logs）
 [observability]
