@@ -130,7 +130,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
   - 登入的使用者（authenticated）整張表可讀寫，後台用 `select('*')` 讀得到價格
   - RLS：所有人可讀每一列；只有登入的使用者可新增、修改、刪除
   - 檔案最後有 `notify pgrst, 'reload schema'`，讓 API 立刻套用新權限
-  - 2026-12 加了欄位權限；setup.sql 改好、在本機用 PGlite 驗證過（重複執行兩次、資料不變），**要等使用者在 SQL Editor 執行後，才算在正式資料庫生效**。執行後的驗證：用 publishable key 查 `/rest/v1/birds?select=price` 要回 401、`permission denied for table birds`；查 `select=name,status` 要成功
+  - 2026-12 加了欄位權限；setup.sql 改好、在本機用 PGlite 驗證過（重複執行兩次、資料不變），**2026-12-13 已在正式資料庫生效並驗證**。之後改權限、重新執行 setup.sql 後，照同樣方式驗證：用 publishable key 查 `/rest/v1/birds?select=price` 要回 401、`permission denied for table birds`；查 `select=name,status` 要成功
 - 照片空間 `bird-photos`：公開讀取（用照片網址就能顯示）；只有登入的使用者可上傳、修改、刪除；單張上限 5MB；只收 jpg、png、webp、gif（不收 SVG 和 HEIC，所以後台上傳前要把 iPhone 的 HEIC 轉成 jpg）
 
 ### 登入與帳號
