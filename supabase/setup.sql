@@ -3,12 +3,15 @@
 -- ---------------------------------------------------------
 -- 用法：Supabase 後台 → SQL Editor → 貼上整份 → Run
 -- 可以重複執行，不會重複建立，也不會刪除既有的鳥類資料。
+-- price 只有登入的人讀得到，網站訪客查不到。
 --
--- 這份檔案做四件事：
+-- 這份檔案做五件事：
 --   1. 建立 birds 資料表（在店鳥寶清單）
 --   2. 設定「更新資料時自動改 updated_at」
---   3. 開啟 RLS：所有人可讀，只有登入的使用者可新增、修改、刪除
+--   3. 權限：沒登入的訪客只能讀網站需要的欄位（讀不到 price）；
+--      登入的使用者可讀寫全部欄位，並可新增、修改、刪除
 --   4. 建立 bird-photos 照片空間：公開讀取，只有登入的使用者可上傳、修改、刪除
+--   5. 請 API 重新讀取設定，讓權限修改立刻生效
 --
 -- ⚠ 執行完還要到 Supabase 後台手動做兩件事（SQL 做不到）：
 --   (a) Authentication → Sign In / Providers → 關閉「Allow new users to sign up」
@@ -19,9 +22,8 @@
 
 -- ---------------------------------------------------------
 -- 1. 資料表 birds：在店鳥寶
---    欄位和網站目前的 birds.js 對照：
---      name → name、name_en → name_en、desc → description、
---      desc_en → description_en、price → price、photo → photo_url、status → status
+--    首頁讀取時對照到 birds.js 的欄位：name → name、description → desc、photo_url → photo、status → status
+--    price 只給後台（店內參考）；name_en、description_en 是英文版留下的欄位，網站和後台都不再使用
 -- ---------------------------------------------------------
 create table if not exists public.birds (
   id             uuid primary key default gen_random_uuid(),
@@ -29,7 +31,7 @@ create table if not exists public.birds (
   name_en        text,                                            -- 英文名稱（選填）
   description    text,                                            -- 中文介紹，例如年紀、個性
   description_en text,                                            -- 英文介紹（選填）
-  price          text,                                            -- 價格，例如 'NT$1,200'；空的網站會顯示「價格請來店詢問」
+  price          text,                                            -- 價格，例如 'NT$1,200'；只給店內參考，網站不顯示，訪客也查不到（見第 3 段）
   status         text not null default '在店'                     -- 狀態只能是這三個字，預設「在店」
                  check (status in ('在店', '已預訂', '已售出')),
   photo_url      text,                                            -- 照片網址（存在 bird-photos 空間）
@@ -65,17 +67,29 @@ create trigger birds_set_updated_at
 
 
 -- ---------------------------------------------------------
--- 3. 權限：Row Level Security（RLS）
+-- 3. 權限：欄位權限 + Row Level Security（RLS）
 --    網站用的 publishable key 是公開的，真正的防護靠這一段：
---    沒登入的人（anon）只能讀；登入的人（authenticated）才能新增、修改、刪除
+--    沒登入的人（anon）只能讀網站需要的欄位；登入的人（authenticated）才能讀全部欄位、新增、修改、刪除
 -- ---------------------------------------------------------
 alter table public.birds enable row level security;
 
--- 資料表層級的權限（RLS 是在這之上再過濾一層，兩層都要允許才行）
-grant select                         on public.birds to anon, authenticated;
-grant insert, update, delete         on public.birds to authenticated;
+-- 資料表／欄位層級的權限（RLS 是在這之上再過濾「哪幾列」，兩層都要允許才行）
 
--- 所有人（含沒登入的訪客）都可以讀取，網站首頁要顯示鳥類清單
+-- 沒登入的訪客（anon）：先收回這張表的所有權限（Supabase 預設會給 anon 全部權限），
+-- 再只把網站需要的欄位開放讀取。收回整張表的權限時，Postgres 也會一併收回之前給過的欄位權限，
+-- 所以每次重新執行都會回到下面這份清單，不會殘留。
+--   不給的欄位：price（價格只給店內參考）、name_en、description_en（英文版留下的欄位，已不使用）
+--   之後新增欄位時，預設訪客讀不到；網站要用到才加進下面這行
+-- 注意：訪客查詢時不能用 select=*（會因為沒有 price 的權限整個被拒絕），要明確列出欄位
+revoke all on public.birds from anon;
+grant select (id, name, description, status, photo_url, sort_order, created_at, updated_at)
+  on public.birds to anon;
+
+-- 登入的使用者（authenticated，家人）：整張表都能讀寫，後台才看得到、改得到價格
+grant select, insert, update, delete on public.birds to authenticated;
+
+-- 所有人（含沒登入的訪客）都可以讀取每一列，網站首頁要顯示鳥類清單
+-- （訪客能讀哪些「欄位」由上面的 grant 決定，讀不到 price）
 drop policy if exists "birds_select_all" on public.birds;
 create policy "birds_select_all"
   on public.birds for select
@@ -160,3 +174,9 @@ create policy "bird_photos_delete_authenticated"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'bird-photos');
+
+
+-- ---------------------------------------------------------
+-- 5. 請 Supabase 的 API 重新讀取資料庫設定，權限修改立刻生效
+-- ---------------------------------------------------------
+notify pgrst, 'reload schema';
