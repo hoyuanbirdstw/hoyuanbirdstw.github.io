@@ -259,7 +259,7 @@
   .pic.about-hatch { max-width: 360px; margin: 4px 0 24px; }
   .about-hatch img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; }
 
-  /* 鳥用品：6 張分類卡片（沒有照片的卡片用 .sup-ico 圖示） */
+  /* 鳥用品：6 張分類卡片（都有照片；.sup-ico 是沒有照片時備用的圖示樣式） */
   .sup-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; margin-top: 40px; }
   .sup-card { margin: 0; }
   .sup-card img, .sup-ico { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--tint); }
@@ -534,7 +534,7 @@
         <figcaption><h3>補充飼料</h3><p>奶粉、蛋粉、維他命</p></figcaption>
       </figure>
       <figure class="sup-card">
-        <div class="sup-ico" aria-hidden="true"><svg viewBox="0 0 64 64"><g transform="translate(18 40) rotate(-35)"><path d="M0-13C7-6 8 5 0 13C-8 5-7-6 0-13Z"/><path d="M0-7V8" fill="none" stroke="var(--tint)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(32 22) rotate(10)"><path d="M0-13C7-6 8 5 0 13C-8 5-7-6 0-13Z"/><path d="M0-7V8" fill="none" stroke="var(--tint)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(46 42) rotate(40)"><path d="M0-13C7-6 8 5 0 13C-8 5-7-6 0-13Z"/><path d="M0-7V8" fill="none" stroke="var(--tint)" stroke-width="1.6" stroke-linecap="round"/></g></svg></div>
+        <picture><source type="image/webp" srcset="photos/shop/supplies/nuts-640.webp 640w, photos/shop/supplies/nuts.webp 900w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/nuts.jpg" srcset="photos/shop/supplies/nuts-640.jpg 640w, photos/shop/supplies/nuts.jpg 900w" sizes="(max-width: 760px) 50vw, 330px" width="900" height="675" alt="店內貨架上一包包的腰果、杏仁和開心果" loading="lazy" decoding="async"></picture>
         <figcaption><h3>乾果類</h3><p>各種乾果</p></figcaption>
       </figure>
       <figure class="sup-card">

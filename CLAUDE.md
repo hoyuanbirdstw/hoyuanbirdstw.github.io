@@ -42,7 +42,7 @@ birds/       鳥的照片（檔名用英文或數字，例如 bunchou-01.jpg）
 photos/      其他照片：hero-640／1024／1600.webp（首頁主視覺，由 1920 寬原圖產生）、hero.jpg（主視覺的 jpg 備用，給不支援 webp 的瀏覽器）、logo.webp（頁首店徽，96×96，index 和 care 共用）
 photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 alt）
   hero/        lorikeets.mp4、lorikeets-poster.jpg（之前試過的背景影片，目前沒用，先保留）；monk-aviary.jpg（店面照片第 1 格）
-  supplies/    鳥用品：分類卡片（feed-homeijan、feed-handfeeding〔補充飼料，也是店面照片第 2 格〕、toys、cages、leg-rings；乾果類沒有照片，用 SVG 圖示）；店面照片第 2～5 格（feed-handfeeding、feed-eggfood、feed-lanyashi、nest-boxes）
+  supplies/    鳥用品：分類卡片（feed-homeijan、feed-handfeeding〔補充飼料，也是店面照片第 2 格〕、nuts〔乾果類〕、toys、cages、leg-rings）；店面照片第 2～5 格（feed-handfeeding、feed-eggfood、feed-lanyashi、nest-boxes）
   about/       關於本店：storefront（也用在交通方式）、bird-room、breeding-cages、shop-cat（店裡的貓咪）、incubators（孵蛋機，放在「自家孵化」那段下面）、eggs.jpg（目前沒用）
 photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」）；每張另有 .webp 和 -240.jpg／-240.webp 小圖（卡片縮圖、測驗結果用）
 supabase-config.js   Supabase 連線設定（Project URL + Publishable key），網站和後台頁面都讀它
