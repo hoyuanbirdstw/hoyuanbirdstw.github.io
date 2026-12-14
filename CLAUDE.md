@@ -43,7 +43,7 @@ photos/      其他照片：hero-640／1024／1600.webp（首頁主視覺，由 
 photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 alt）
   hero/        lorikeets.mp4、lorikeets-poster.jpg（之前試過的背景影片，目前沒用，先保留）；monk-aviary.jpg（店面照片第 1 格）
   supplies/    鳥用品：分類卡片（feed-homeijan、feed-handfeeding〔補充飼料，也是店面照片第 2 格〕、nuts〔乾果類〕、toys、cages、leg-rings）；店面照片第 2～5 格（feed-handfeeding、feed-eggfood、feed-lanyashi、nest-boxes）
-  about/       關於本店：storefront（也用在交通方式）、bird-room、breeding-cages、shop-cat（店裡的貓咪）、incubators（孵蛋機，放在「自家孵化」那段下面）、eggs.jpg（目前沒用）
+  about/       關於本店：storefront（也用在交通方式）、bird-room、breeding-cages、shop-cat（店裡的貓咪）、incubators（孵蛋機）和 eggs-closeup（孵蛋機翻蛋滾輪上的蛋，900×675）；兩張都以 4:3 顯示（孵蛋機原圖是直式，用 `.about-hatch img` 裁切），兩張並排在「自家孵化」那段下面（`.hatch-pics`）
 photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」）；每張另有 .webp 和 -240.jpg／-240.webp 小圖（卡片縮圖、測驗結果用）
 supabase-config.js   Supabase 連線設定（Project URL + Publishable key），網站和後台頁面都讀它
 supabase/setup.sql   Supabase 資料庫設定（資料表、權限、照片空間），在 Supabase SQL Editor 執行
@@ -79,7 +79,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 圖示全部是內嵌 SVG，沒有載入 Font Awesome。頁尾的 Facebook、Instagram、LINE 圖示取自 Font Awesome Free 6.5.2（CC BY 4.0），程式碼裡留有出處註解，改動時請保留。要新增圖示就直接貼 SVG，不要再引入外部圖示字型
 - 響應式斷點：頁首和選單不分電腦、手機（見上方「頁首版型」）；≤900px 時主視覺改成上圖下字（文字放在深色底，避免壓在鳥臉上），右下角 LINE 按鈕（電腦版）在主視覺還大部分在畫面內時會先收起。調整版面後請在 320、375、414、768、1024、1280、1440 寬度檢查，不能有橫向捲軸，手機上可點的地方至少 44px 高
 - 佔位文字：`.fill` 樣式（`<span class="fill">【...】</span>`）是待補資料用的。2026-12 起網頁上已經沒有任何佔位字，沒有資料的內容一律**整段不放**，不要再放【...】上線。上線前確認網頁上看不到「【】」「待店家補充」「待補」
-- 關於本店：網站上寫「本店創立於民國 103 年（2014 年）」，有寫年數的地方都以 2014 年計算；網站上不用「公司」指稱禾園；部分鳥為自家孵化、人工育雛（下面接孵蛋機照片 `photos/shop/about/incubators.jpg`）；照片有店面、鳥舍、繁殖籠、店裡的貓咪（`photos/shop/about/shop-cat.jpg`）
+- 關於本店：網站上寫「本店創立於民國 103 年（2014 年）」，有寫年數的地方都以 2014 年計算；網站上不用「公司」指稱禾園；部分鳥為自家孵化、人工育雛（下面接孵蛋機和孵蛋機裡的蛋兩張照片 `incubators.jpg`、`eggs-closeup.jpg`）；照片有店面、鳥舍、繁殖籠、店裡的貓咪（`photos/shop/about/shop-cat.jpg`）
 - LINE 連結：頁面右下角 `#helper` 的 `href` 是全站 LINE 按鈕的單一來源，所有帶 `data-line` 的連結會自動沿用。要設定 LINE，只改 `#helper` 的 `href`
 - 社群與聯絡（index.html、care.html 頁尾一致）：
   - Facebook：`https://www.facebook.com/HOYUANBIRDS/`

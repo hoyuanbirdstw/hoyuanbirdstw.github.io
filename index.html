@@ -256,7 +256,9 @@
   .about-more .about-cat img { object-position: 50% 72%; }
   .about-more img { object-position: 50% 60%; }
 
-  .pic.about-hatch { max-width: 360px; margin: 4px 0 24px; }
+  .pic.about-hatch { max-width: 480px; margin: 4px 0 24px; }
+  /* 孵蛋機和孵蛋機裡的蛋兩張並排；都是 4:3（孵蛋機原圖是直式，由下一行裁成 4:3，蛋的照片本來就是 4:3） */
+  .hatch-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .about-hatch img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; }
 
   /* 鳥用品：6 張分類卡片（都有照片；.sup-ico 是沒有照片時備用的圖示樣式） */
@@ -649,8 +651,11 @@
         <h2>關於本店</h2>
         <p>禾園鳥坊是台中在地的傳統鳥店，本店創立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。</p>
         <figure class="pic about-hatch">
-          <picture><source type="image/webp" srcset="photos/shop/about/incubators-640.webp 640w, photos/shop/about/incubators.webp 900w" sizes="360px"><img src="photos/shop/about/incubators.jpg" srcset="photos/shop/about/incubators-640.jpg 640w, photos/shop/about/incubators.jpg 900w" sizes="360px" width="900" height="1200" alt="店內的孵蛋機與恆溫設備" loading="lazy" decoding="async"></picture>
-          <figcaption>店裡的孵蛋機</figcaption>
+          <div class="hatch-pics">
+            <picture><source type="image/webp" srcset="photos/shop/about/incubators-640.webp 640w, photos/shop/about/incubators.webp 900w" sizes="(max-width: 760px) 50vw, 240px"><img src="photos/shop/about/incubators.jpg" srcset="photos/shop/about/incubators-640.jpg 640w, photos/shop/about/incubators.jpg 900w" sizes="(max-width: 760px) 50vw, 240px" width="900" height="1200" alt="店內的孵蛋機與恆溫設備" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="photos/shop/about/eggs-closeup-640.webp 640w, photos/shop/about/eggs-closeup.webp 900w" sizes="(max-width: 760px) 50vw, 240px"><img src="photos/shop/about/eggs-closeup.jpg" srcset="photos/shop/about/eggs-closeup-640.jpg 640w, photos/shop/about/eggs-closeup.jpg 900w" sizes="(max-width: 760px) 50vw, 240px" width="900" height="675" alt="孵蛋機裡排在翻蛋滾輪上的鸚鵡蛋" loading="lazy" decoding="async"></picture>
+          </div>
+          <figcaption>店裡的孵蛋機，和孵蛋機裡的蛋</figcaption>
         </figure>
         <p>店裡有各種常見的寵物鳥，以及飼料和用品。不確定怎麼照顧的，歡迎直接來店裡聊聊。</p>
       </div>
