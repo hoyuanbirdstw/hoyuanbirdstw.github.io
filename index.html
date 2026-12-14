@@ -392,7 +392,7 @@
   /* 手機底部聯絡按鈕（≤760px 才顯示） */
   .callbar { display: none; }
   @media (max-width: 760px) {
-    /* 整條高度 = 上下留白 6px×2 + 按鈕 48px + 上框線 1px = 61px（再加 iPhone 安全區域）。改高度時 body 留白、.helper 位置要一起調 */
+    /* 整條高度 = 上下留白 6px×2 + 按鈕 48px + 上框線 1px = 61px（再加 iPhone 安全區域）。改高度時 body 留白要一起調 */
     .callbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; gap: 8px;
       padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--bg);
       border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
@@ -404,7 +404,8 @@
     .callbar .cb-tel { flex: 1; }
     .callbar .cb-line { flex: 2; }
     body { padding-bottom: calc(61px + env(safe-area-inset-bottom, 0px)); }
-    .helper { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); }
+    /* 手機已有底部「加 LINE 問問看」，右下角 LINE 按鈕不顯示（元素保留，它的 href 是全站 LINE 連結的來源） */
+    .helper { display: none; }
   }
 </style>
 </head>

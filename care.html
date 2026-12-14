@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Eh9ojmCpBfoA4HGWAASKUH8WhzwV6GMb6A8TAwKhNjk=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mCYUMeyQ7Ba4KykUld5BMa/MR1iOEiUSGcKgckAYFMs=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>養鳥知識｜禾園鳥坊</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -496,7 +496,7 @@
   /* 手機底部聯絡按鈕（≤760px 才顯示） */
   .callbar { display: none; }
   @media (max-width: 760px) {
-    /* 整條高度 = 上下留白 6px×2 + 按鈕 48px + 上框線 1px = 61px（再加 iPhone 安全區域）。改高度時 body 留白、.helper 位置要一起調 */
+    /* 整條高度 = 上下留白 6px×2 + 按鈕 48px + 上框線 1px = 61px（再加 iPhone 安全區域）。改高度時 body 留白要一起調 */
     .callbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; gap: 8px;
       padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--bg);
       border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
@@ -508,7 +508,8 @@
     .callbar .cb-tel { flex: 1; }
     .callbar .cb-line { flex: 2; }
     body { padding-bottom: calc(61px + env(safe-area-inset-bottom, 0px)); }
-    .helper { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); }
+    /* 手機已有底部「加 LINE 問問看」，右下角 LINE 按鈕不顯示（元素保留，它的 href 是全站 LINE 連結的來源） */
+    .helper { display: none; }
   }
 </style>
 </head>
@@ -548,7 +549,7 @@
 </nav>
 
 <main class="wrap c-main">
-  <a class="c-home" href="index.html#knowledge">← 返回養鳥知識</a>
+  <a class="c-home" id="c-home" href="index.html">← 回首頁</a>
   <h1 class="center">養鳥知識</h1>
   <p class="lead center">照顧鳥的基本知識，以及各種鳥的小檔案。</p>
 
@@ -912,7 +913,7 @@ var T = {
   function renderTopic(id) {
     var t = topics.filter(function (x) { return x.id === id; })[0];
     renderTopicButtons(id);
-    var html = '<div class="c-head"><h2>' + t.title + '</h2><p>' + t.sub + '</p></div>';
+    var html = '<div class="c-head"><h2 id="topic-title">' + t.title + '</h2><p>' + t.sub + '</p></div>';
     if (t.intro) html += '<p class="c-intro">' + t.intro + '</p>';
     html += t.items.map(function (it) {
       if (it.group) return '<div class="c-group"><h3>' + it.group + '</h3>' + (it.text ? '<p>' + it.text + '</p>' : '') + '</div>';
@@ -989,8 +990,8 @@ var T = {
 
   function render(keepScroll) {
     var r = route();
-    if (r.fix) history.replaceState(null, '', '#' + r.topic);
-    if (r.fixGuide) history.replaceState(null, '', '#' + r.part);
+    if (r.fix) history.replaceState(navState(), '', '#' + r.topic);
+    if (r.fixGuide) history.replaceState(navState(), '', '#' + r.part);
     renderTabs(r);
     var key;
     if (r.tab === 'species') {
@@ -1044,9 +1045,34 @@ var T = {
   $('c-topics').addEventListener('click', function (e) {
     var b = e.target.closest('.c-topic'); if (b) go(b.dataset.topic);
   });
-  window.addEventListener('hashchange', function () { render(false); });
+  window.addEventListener('hashchange', function () { trackNav(); render(false); });
+
+  /* ---------- 「← 回首頁」 ----------
+     從首頁點進來的：回上一頁，回到首頁原本點的那一區（捲動位置由瀏覽器還原）。
+     在這頁點分頁、按鈕會多出幾筆 # 的瀏覽紀錄，所以每筆都記下是第幾筆（d），按了一次退回首頁。
+     不是從首頁來的（直接開網址、從別的網站來、另開新分頁）：照 href 連到 index.html */
+  var navNow = history.state && typeof history.state.d === 'number' ? history.state : null;
+  var depth = navNow ? navNow.d : 0;
+  var fromHome = navNow ? !!navNow.home : (function () {
+    try { var u = new URL(document.referrer); return u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname); } catch (e) { return false; }
+  })();
+  function navState() { return { d: depth, home: fromHome }; }
+  function trackNav() {
+    var st = history.state;
+    if (st && typeof st.d === 'number') depth = st.d;
+    else { depth++; history.replaceState(navState(), ''); }
+  }
+  if (!navNow) history.replaceState(navState(), '');
+  $('c-home').addEventListener('click', function (e) {
+    if (!fromHome || history.length < depth + 2) return;
+    e.preventDefault();
+    history.go(-(depth + 1));
+  });
 
   render(true);
+  // 從首頁點「新手入門」這類文章進來時，直接捲到文章標題（scroll-margin-top 會留出頁首的高度）
+  var r0 = route();
+  if (r0.tab === 'common' && !r0.open && !navNow) $('topic-title').scrollIntoView();
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e7fa98d9c1544e909164b045affb3854"}'></script><!-- End Cloudflare Web Analytics -->

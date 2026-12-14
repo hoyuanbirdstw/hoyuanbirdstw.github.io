@@ -47,7 +47,7 @@ photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 
 photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」）；每張另有 .webp 和 -240.jpg／-240.webp 小圖（卡片縮圖、測驗結果用）
 supabase-config.js   Supabase 連線設定（Project URL + Publishable key），網站和後台頁面都讀它
 supabase/setup.sql   Supabase 資料庫設定（資料表、權限、照片空間），在 Supabase SQL Editor 執行
-care.html            養鳥知識頁（分頁：第一次養鳥／依鳥種查詢／共通照顧須知；網址 # 對應：#quiz #before #choose、#species、#species/<id>、#beginner #feed #daily #health #faq、#faq/cost〔直接展開某一題，題目要在 care-topics.js 加 key〕）。頁首、頁尾、CSS 是從 index.html 複製的，改 index 的共用部分時要同步改這裡；頁面右下角 #helper 的 LINE 連結也要和 index.html 一致
+care.html            養鳥知識頁（分頁：第一次養鳥／依鳥種查詢／共通照顧須知；網址 # 對應：#quiz #before #choose、#species、#species/<id>、#beginner #feed #daily #health #faq、#faq/cost〔直接展開某一題，題目要在 care-topics.js 加 key〕）。從首頁點 #beginner #feed #daily #health #faq（或 #common）進來時，會直接捲到文章標題 `#topic-title`（靠 scroll-margin-top 留出頁首）；#quiz #before #choose #species 不捲動，停在頁面最上面（使用者確認維持這樣）。頁面最上面的「← 回首頁」（`#c-home`，href `index.html`）：從首頁點進來的會用 `history.go()` 退回首頁原本那一區（在這頁點分頁產生的 # 瀏覽紀錄，用 `history.state.d` 記第幾筆，一次退完）；直接開網址、從別的網站來、另開分頁時照 href 連到 index.html。頁首、頁尾、CSS 是從 index.html 複製的，改 index 的共用部分時要同步改這裡；頁面右下角 #helper 的 LINE 連結也要和 index.html 一致
 care-data.js         養鳥知識：鳥種資料（11 組，補資料只改這個檔；內容寫 null 的列不顯示）
 care-topics.js       養鳥知識：共通照顧須知文章資料（5 個主題）
 care-quiz.js         「哪種鳥適合我？」測驗的推薦資料表和計分程式（見下方「第一次養鳥」）
@@ -73,11 +73,11 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
   - 中：店徽＋「禾園鳥坊」，主色（`var(--link)`），電腦 24px、手機 21px、≤400px 19px
   - 右：LINE 圖示（LINE 綠 #04843A，帶 `data-line`，`aria-label="加 LINE 好友"`，圖示取自 Font Awesome）和電話圖示（`tel:0423399125`，`aria-label="打電話 04-2339-9125"`，Feather Icons）。不放會員或網路購物相關的圖示
   - 頁首高度用 CSS 變數 `--head-h`（電腦 64px、手機 56px）。所有有 id 的元素都有 `scroll-margin-top: calc(var(--head-h) + 12px)`，點錨點時不會被頁首擋住；頁首和選單裡的元素設回 0，否則鍵盤 Tab 到頁首按鈕時畫面會跳。改頁首高度只要改 `--head-h`
-- 側邊選單 `#drawer`：從左邊滑出（寬 `min(320px, 86vw)`），後面有深色遮罩 `#drawer-mask`。點選單裡的連結、點遮罩、按「×」或 Esc 都會關；打開時 `<html>` 加 `.menu-open` 鎖住背景捲動（電腦版會補回捲軸寬度避免版面跳動），焦點移到「×」，Tab 只在選單裡移動，關閉後焦點回到選單按鈕。z-index：選單 60、遮罩 55，蓋過頁首 40、手機底部按鈕 35、右下角 LINE 按鈕 30
+- 側邊選單 `#drawer`：從左邊滑出（寬 `min(320px, 86vw)`），後面有深色遮罩 `#drawer-mask`。點選單裡的連結、點遮罩、按「×」或 Esc 都會關；打開時 `<html>` 加 `.menu-open` 鎖住背景捲動（電腦版會補回捲軸寬度避免版面跳動），焦點移到「×」，Tab 只在選單裡移動，關閉後焦點回到選單按鈕。z-index：選單 60、遮罩 55，蓋過頁首 40、手機底部按鈕 35、右下角 LINE 按鈕 30（只有電腦版有）
 - 選單項目：首頁、最新消息、在店鳥類、第一次養鳥（連 `index.html#guide`）、鳥用品、服務項目、養鳥知識、關於本店、店面照片、到店資訊。care.html 的連結前面加 `index.html`，「養鳥知識」標 `aria-current="page"
 
 - 圖示全部是內嵌 SVG，沒有載入 Font Awesome。頁尾的 Facebook、Instagram、LINE 圖示取自 Font Awesome Free 6.5.2（CC BY 4.0），程式碼裡留有出處註解，改動時請保留。要新增圖示就直接貼 SVG，不要再引入外部圖示字型
-- 響應式斷點：頁首和選單不分電腦、手機（見上方「頁首版型」）；≤900px 時主視覺改成上圖下字（文字放在深色底，避免壓在鳥臉上），右下角 LINE 按鈕在主視覺還大部分在畫面內時會先收起。調整版面後請在 320、375、414、768、1024、1280、1440 寬度檢查，不能有橫向捲軸，手機上可點的地方至少 44px 高
+- 響應式斷點：頁首和選單不分電腦、手機（見上方「頁首版型」）；≤900px 時主視覺改成上圖下字（文字放在深色底，避免壓在鳥臉上），右下角 LINE 按鈕（電腦版）在主視覺還大部分在畫面內時會先收起。調整版面後請在 320、375、414、768、1024、1280、1440 寬度檢查，不能有橫向捲軸，手機上可點的地方至少 44px 高
 - 佔位文字：`.fill` 樣式（`<span class="fill">【...】</span>`）是待補資料用的。2026-12 起網頁上已經沒有任何佔位字，沒有資料的內容一律**整段不放**，不要再放【...】上線。上線前確認網頁上看不到「【】」「待店家補充」「待補」
 - 關於本店：網站上寫「本店創立於民國 103 年（2014 年）」，有寫年數的地方都以 2014 年計算；網站上不用「公司」指稱禾園；部分鳥為自家孵化、人工育雛（下面接孵蛋機照片 `photos/shop/about/incubators.jpg`）；照片有店面、鳥舍、繁殖籠、店裡的貓咪（`photos/shop/about/shop-cat.jpg`）
 - LINE 連結：頁面右下角 `#helper` 的 `href` 是全站 LINE 按鈕的單一來源，所有帶 `data-line` 的連結會自動沿用。要設定 LINE，只改 `#helper` 的 `href`
@@ -98,7 +98,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
 - 主視覺按鈕：主要按鈕「加 LINE 問鳥況」（`.btn-line`，LINE 綠 #04843A），次要按鈕「看在店鳥類」「到店資訊」（`.btn-sub`）。手機版（≤760px）隱藏「到店資訊」（`.hero-visit`），「加 LINE 問鳥況」「看在店鳥類」兩個並排不換行（320 寬也放得下）；電腦版三個都顯示；按鈕下面小字 `.hero-note`「新鳥到貨影片、臨時公休通知，第一時間傳給你」
 - 在店鳥類卡片：每張都有綠色小按鈕「LINE 問這隻」（`.bird-ask`，JS 產生，網址取自 `#helper`）；價格欄一律是連到 LINE 的「價格請加 LINE 詢問」（不讀也不顯示後台的價格）。沒有任何鳥時顯示「店裡的鳥常常換，加 LINE 問現在有哪些」＋「加 LINE 詢問」按鈕（`#bird-empty`）；讀取中顯示「讀取中…」（`#bird-loading`）
 - LINE QR Code `.line-qr`（`photos/line-qr.png` + 「用手機掃描，加入 LINE 好友」）：放在頁尾「關注我們」（index.html、care.html）和「到店資訊」（index.html）。只在寬度 ≥761px 顯示，手機版不顯示、只有按鈕
-- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「電話」佔 1/3（`tel:0423399125`，網站主色）、右「加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #04843A）。按鈕高 48px、文字 16px／600，前面是 18px 的線條 SVG 圖示（電話、對話框，取自 Feather Icons，MIT，顏色跟著文字 `currentColor`），不用表情符號；整條上下留白 6px、兩側 12px、按鈕間距 8px，底部另加 `safe-area-inset-bottom`。整條高 61px，同一個斷點裡 `body` 下方留白 61px、`#helper` 往上移到 77px。電腦版不顯示。改高度時這三個數字要一起調
+- 手機底部聯絡按鈕 `.callbar`（index.html、care.html 都有，樣式和 HTML 兩邊一致）：只在寬度 ≤760px 顯示，固定在畫面最下面，左「電話」佔 1/3（`tel:0423399125`，網站主色）、右「加 LINE 問問看」佔 2/3（`https://lin.ee/Vwu8NPG`，帶 `data-line`，LINE 綠 #04843A）。按鈕高 48px、文字 16px／600，前面是 18px 的線條 SVG 圖示（電話、對話框，取自 Feather Icons，MIT，顏色跟著文字 `currentColor`），不用表情符號；整條上下留白 6px、兩側 12px、按鈕間距 8px，底部另加 `safe-area-inset-bottom`。整條高 61px，同一個斷點裡 `body` 下方留白 61px，改高度時這兩個數字要一起調。電腦版不顯示。同一個斷點（≤760px）右下角 LINE 按鈕 `#helper` 設 `display: none`，因為底部已經有「加 LINE 問問看」；元素要保留，它的 href 是全站 LINE 連結的來源
 - 分享預覽（Open Graph／Twitter 卡片）：index.html、care.html 的 `<head>` 有 og:title、og:description（和 description 相同）、og:image（`https://hoyuanbirdstw.github.io/og-image.jpg`）、og:url、og:type、og:locale=zh_TW、og:site_name、twitter:card=summary_large_image。改 title 或 description 時，og／twitter 的對應標籤要一起改。換預覽圖要維持 1200×630，臉書會快取，換完可用臉書的「分享偵錯工具」重新抓取
 - 結構化資料：index.html 的 `<head>` 有 JSON-LD（`PetStore`：店名、地址、電話、營業時間週一至週六 09:00–17:30、網址、圖片、sameAs 放 FB 和 IG）。改地址、電話、營業時間時，「到店資訊」和 JSON-LD 要一起改
 - 流量統計：Cloudflare Web Analytics（beacon 放在 index.html、care.html 的 `</body>` 前，token 是公開的，可以放在 repo）。報表在 hoyuanbirdstw@gmail.com 的 Cloudflare 帳號（和保活 Worker 同一個），儀表板 → Web Analytics。**admin.html 不加**。在 localhost 測試時 beacon 會出現 CORS 的 console 錯誤，這是正常的，只在正式網域回報
