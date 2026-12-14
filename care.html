@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mCYUMeyQ7Ba4KykUld5BMa/MR1iOEiUSGcKgckAYFMs=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JJSnwsmDSZ+/WO7axBkzcUAgqLnpGPVEZ8YidqLTBww=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>養鳥知識｜禾園鳥坊</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -289,7 +289,10 @@
       --cites-ink: #121011;
     }
   }
-  .c-main { padding-top: 40px; padding-bottom: 72px; }
+  /* min-height：內容（分頁、文章）是 </body> 前的程式產生的，瀏覽器可能先畫一次空的內容區，
+     頁尾會先出現在畫面裡、內容產生後再被推下去（Lighthouse CLS 0.443）。先撐滿一個畫面高，頁尾一開始就在畫面外 */
+  .c-main { padding-top: 40px; padding-bottom: 72px; min-height: 100vh; }
+  .c-head { scroll-margin-top: calc(var(--head-h) + 12px); }
   .c-main h1 { font-size: 32px; margin: 8px 0 8px; }
   .c-main .lead { max-width: 36em; }
   [hidden] { display: none !important; }
@@ -543,7 +546,6 @@
       <li><a href="index.html#services">服務項目</a></li>
       <li><a href="care.html" class="current" aria-current="page">養鳥知識</a></li>
       <li><a href="index.html#about">關於本店</a></li>
-      <li><a href="index.html#gallery">店面照片</a></li>
       <li><a href="index.html#visit">到店資訊</a></li>
   </ul>
 </nav>
@@ -1070,9 +1072,13 @@ var T = {
   });
 
   render(true);
-  // 從首頁點「新手入門」這類文章進來時，直接捲到文章標題（scroll-margin-top 會留出頁首的高度）
-  var r0 = route();
-  if (r0.tab === 'common' && !r0.open && !navNow) $('topic-title').scrollIntoView();
+  // 從首頁的卡片進來時（#quiz #before #choose #species、#beginner 這類文章），直接捲到標題，停在頁首下方 12px（靠 scroll-margin-top）
+  // #species/<id>、#faq/cost 不在這裡處理；重新整理（已有 history.state）時不捲，保留原本的位置
+  var r0 = route(), t0 = null;
+  if (r0.tab === 'common' && !r0.open) t0 = $('topic-title');
+  else if (r0.tab === 'guide') t0 = $('g-' + r0.part).querySelector('.c-head');
+  else if (r0.tab === 'species' && !r0.id && location.hash === '#species') t0 = $('sp-list');
+  if (t0 && !navNow) t0.scrollIntoView();
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e7fa98d9c1544e909164b045affb3854"}'></script><!-- End Cloudflare Web Analytics -->

@@ -47,7 +47,7 @@ photos/shop/ 店家實拍照片（網站用到的都在 index.html 裡，都有 
 photos/species/  養鳥知識頁的鳥種照片（見下方「養鳥知識頁」）；每張另有 .webp 和 -240.jpg／-240.webp 小圖（卡片縮圖、測驗結果用）
 supabase-config.js   Supabase 連線設定（Project URL + Publishable key），網站和後台頁面都讀它
 supabase/setup.sql   Supabase 資料庫設定（資料表、權限、照片空間），在 Supabase SQL Editor 執行
-care.html            養鳥知識頁（分頁：第一次養鳥／依鳥種查詢／共通照顧須知；網址 # 對應：#quiz #before #choose、#species、#species/<id>、#beginner #feed #daily #health #faq、#faq/cost〔直接展開某一題，題目要在 care-topics.js 加 key〕）。從首頁點 #beginner #feed #daily #health #faq（或 #common）進來時，會直接捲到文章標題 `#topic-title`（靠 scroll-margin-top 留出頁首）；#quiz #before #choose #species 不捲動，停在頁面最上面（使用者確認維持這樣）。頁面最上面的「← 回首頁」（`#c-home`，href `index.html`）：從首頁點進來的會用 `history.go()` 退回首頁原本那一區（在這頁點分頁產生的 # 瀏覽紀錄，用 `history.state.d` 記第幾筆，一次退完）；直接開網址、從別的網站來、另開分頁時照 href 連到 index.html。頁首、頁尾、CSS 是從 index.html 複製的，改 index 的共用部分時要同步改這裡；頁面右下角 #helper 的 LINE 連結也要和 index.html 一致
+care.html            養鳥知識頁（分頁：第一次養鳥／依鳥種查詢／共通照顧須知；網址 # 對應：#quiz #before #choose、#species、#species/<id>、#beginner #feed #daily #health #faq、#faq/cost〔直接展開某一題，題目要在 care-topics.js 加 key〕）。從首頁的 9 張卡片進來時（#quiz #before #choose、#beginner #feed #daily #health #faq、#species）都直接捲到標題，停在頁首下方 12px（文章標題 `#topic-title`、第一次養鳥各段的 `.c-head`、鳥種清單 `#sp-list`，靠 scroll-margin-top 留出頁首），上方的分頁按鈕捲出畫面外沒關係；重新整理時不捲。`.c-main` 有 `min-height: 100vh`：內容是程式產生的，沒有它的話頁尾會先畫在畫面裡再被推下去（Lighthouse CLS 0.443），不要拿掉。頁面最上面的「← 回首頁」（`#c-home`，href `index.html`）：從首頁點進來的會用 `history.go()` 退回首頁原本那一區（在這頁點分頁產生的 # 瀏覽紀錄，用 `history.state.d` 記第幾筆，一次退完）；直接開網址、從別的網站來、另開分頁時照 href 連到 index.html。頁首、頁尾、CSS 是從 index.html 複製的，改 index 的共用部分時要同步改這裡；頁面右下角 #helper 的 LINE 連結也要和 index.html 一致
 care-data.js         養鳥知識：鳥種資料（11 組，補資料只改這個檔；內容寫 null 的列不顯示）
 care-topics.js       養鳥知識：共通照顧須知文章資料（5 個主題）
 care-quiz.js         「哪種鳥適合我？」測驗的推薦資料表和計分程式（見下方「第一次養鳥」）
@@ -74,7 +74,7 @@ og-image.jpg         分享預覽圖（1200×630，由 photos/hero.jpg 加店名
   - 右：LINE 圖示（LINE 綠 #04843A，帶 `data-line`，`aria-label="加 LINE 好友"`，圖示取自 Font Awesome）和電話圖示（`tel:0423399125`，`aria-label="打電話 04-2339-9125"`，Feather Icons）。不放會員或網路購物相關的圖示
   - 頁首高度用 CSS 變數 `--head-h`（電腦 64px、手機 56px）。所有有 id 的元素都有 `scroll-margin-top: calc(var(--head-h) + 12px)`，點錨點時不會被頁首擋住；頁首和選單裡的元素設回 0，否則鍵盤 Tab 到頁首按鈕時畫面會跳。改頁首高度只要改 `--head-h`
 - 側邊選單 `#drawer`：從左邊滑出（寬 `min(320px, 86vw)`），後面有深色遮罩 `#drawer-mask`。點選單裡的連結、點遮罩、按「×」或 Esc 都會關；打開時 `<html>` 加 `.menu-open` 鎖住背景捲動（電腦版會補回捲軸寬度避免版面跳動），焦點移到「×」，Tab 只在選單裡移動，關閉後焦點回到選單按鈕。z-index：選單 60、遮罩 55，蓋過頁首 40、手機底部按鈕 35、右下角 LINE 按鈕 30（只有電腦版有）
-- 選單項目：首頁、最新消息、在店鳥類、第一次養鳥（連 `index.html#guide`）、鳥用品、服務項目、養鳥知識、關於本店、店面照片、到店資訊。care.html 的連結前面加 `index.html`，「養鳥知識」標 `aria-current="page"
+- 選單項目：首頁、最新消息、在店鳥類、第一次養鳥（連 `index.html#guide`）、鳥用品、服務項目、養鳥知識、關於本店、到店資訊（2026-12-14 依使用者要求拿掉「店面照片」，首頁的 `#gallery` 區塊還在）。care.html 的連結前面加 `index.html`，「養鳥知識」標 `aria-current="page"
 
 - 圖示全部是內嵌 SVG，沒有載入 Font Awesome。頁尾的 Facebook、Instagram、LINE 圖示取自 Font Awesome Free 6.5.2（CC BY 4.0），程式碼裡留有出處註解，改動時請保留。要新增圖示就直接貼 SVG，不要再引入外部圖示字型
 - 響應式斷點：頁首和選單不分電腦、手機（見上方「頁首版型」）；≤900px 時主視覺改成上圖下字（文字放在深色底，避免壓在鳥臉上），右下角 LINE 按鈕（電腦版）在主視覺還大部分在畫面內時會先收起。調整版面後請在 320、375、414、768、1024、1280、1440 寬度檢查，不能有橫向捲軸，手機上可點的地方至少 44px 高
