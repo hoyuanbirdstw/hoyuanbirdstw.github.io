@@ -40,6 +40,19 @@ create table if not exists public.birds (
   updated_at     timestamptz not null default now()               -- 最後更新時間（下面的觸發器會自動更新）
 );
 
+-- 出生年月、性別、照顧說明、標籤（2026-12 新增；和 add-bird-fields.sql 相同，已經有的欄位會略過）
+alter table public.birds
+  add column if not exists birth_month text                          -- 出生年月，例如 2026-10；不知道就空白
+    constraint birds_birth_month_format check (birth_month ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$'),
+  add column if not exists sex         text                          -- 公、母；空白代表性別未驗
+    constraint birds_sex_value check (sex in ('公', '母')),
+  add column if not exists species_id  text                          -- 照顧說明的鳥種代號（care-data.js 的 id）
+    constraint birds_species_id_format check (species_id ~ '^[a-z0-9-]{1,30}$'),
+  add column if not exists hand_raised boolean not null default false,  -- 手養
+  add column if not exists weaned      boolean not null default false,  -- 已離乳
+  add column if not exists steps_up    boolean not null default false,  -- 會上手
+  add column if not exists leg_ring    boolean not null default false;  -- 有腳環
+
 -- 網站會依 sort_order 由小到大、同數字時新的在前面來排，建索引讓查詢快一點
 create index if not exists birds_sort_idx on public.birds (sort_order, created_at desc);
 
@@ -82,7 +95,8 @@ alter table public.birds enable row level security;
 --   之後新增欄位時，預設訪客讀不到；網站要用到才加進下面這行
 -- 注意：訪客查詢時不能用 select=*（會因為沒有 price 的權限整個被拒絕），要明確列出欄位
 revoke all on public.birds from anon;
-grant select (id, name, description, status, photo_url, sort_order, created_at, updated_at)
+grant select (id, name, description, status, photo_url, sort_order, created_at, updated_at,
+              birth_month, sex, species_id, hand_raised, weaned, steps_up, leg_ring)
   on public.birds to anon;
 
 -- 登入的使用者（authenticated，家人）：整張表都能讀寫，後台才看得到、改得到價格

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VSnbqTrkyDj8GRHCzVV4oniyCaxT1mTxarsvAjxTZ44=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-ai.hoyuanbirds.workers.dev; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AmJXgggUBJA429wsPJlu0ocolgJ8kT7rF2dw5XSfKJc=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-ai.hoyuanbirds.workers.dev; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊後台</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -190,7 +190,6 @@
   .ai legend { font-weight: 700; padding: 0 6px; }
   .ai > .note { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
   .ai .field { margin-bottom: 14px; }
-  .ai-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ai-check { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 12px; font-weight: 700; cursor: pointer; }
   .ai-check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--btn-bg); }
   .ai .msg { margin: 12px 0 0; }
@@ -199,6 +198,10 @@
   .ai-out textarea { min-height: 150px; }
   .ai-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .ai-btns .btn { flex: 1 1 130px; padding: 0 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .checks .ai-check { margin: 0; }
+  select.input { appearance: auto; }
   .del-zone { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); }
 
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
@@ -278,35 +281,50 @@
       <label for="f-name">名稱 <span class="hint">（必填）</span></label>
       <input class="input" id="f-name" maxlength="40" autocomplete="off" required>
     </div>
+    <p class="msg" id="colsNote" hidden>資料庫還沒更新，下面的出生年月、性別、標籤和照顧說明先不會存檔，其他欄位照常可以儲存。</p>
+    <div class="field">
+      <span class="lab" id="birthLab">出生年月 <span class="hint">（不知道就空白，網站不會顯示）</span></span>
+      <div class="two" role="group" aria-labelledby="birthLab">
+        <select class="input" id="f-by" aria-label="出生年"></select>
+        <select class="input" id="f-bm" aria-label="出生月"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-sex">性別</label>
+      <select class="input" id="f-sex"><option value="">性別未驗</option><option value="公">公</option><option value="母">母</option></select>
+    </div>
+    <div class="field">
+      <span class="lab" id="tagLab">標籤 <span class="hint">（有勾的才會顯示）</span></span>
+      <div class="checks" role="group" aria-labelledby="tagLab">
+        <label class="ai-check"><input type="checkbox" id="f-hand_raised"><span>手養</span></label>
+        <label class="ai-check"><input type="checkbox" id="f-weaned"><span>已離乳</span></label>
+        <label class="ai-check"><input type="checkbox" id="f-steps_up"><span>會上手</span></label>
+        <label class="ai-check"><input type="checkbox" id="f-leg_ring"><span>有腳環</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-species">照顧說明 <span class="hint">（網站會連到這種鳥的介紹）</span></label>
+      <select class="input" id="f-species"><option value="">沒有對應的鳥種</option></select>
+    </div>
     <div class="field">
       <label for="f-desc">一句介紹</label>
-      <textarea class="input" id="f-desc" rows="3" maxlength="200" placeholder="例如：8 個月大，個性親人，適合新手"></textarea>
+      <textarea class="input" id="f-desc" rows="3" maxlength="200" placeholder="例如：個性親人、活潑，喜歡被摸頭"></textarea>
     </div>
 
     <fieldset class="ai" id="ai">
       <legend>AI 產生介紹</legend>
-      <p class="note">只會送出下面五欄，沒填的不會寫。請不要填價格和客人資料。</p>
+      <p class="note">會用上面填的名稱、出生年月、性別和標籤，不用重複填。沒填的不會寫。請不要填價格和客人資料。</p>
       <div class="field">
-        <label for="ai-breed">品種 <span class="hint">（產生時必填）</span></label>
+        <label for="ai-breed">品種 <span class="hint">（空白就用上面的名稱）</span></label>
         <input class="input" id="ai-breed" maxlength="60" autocomplete="off" placeholder="例如：小太陽">
-      </div>
-      <div class="ai-two">
-        <div class="field">
-          <label for="ai-age">年紀</label>
-          <input class="input" id="ai-age" maxlength="40" autocomplete="off" placeholder="例如：8 個月">
-        </div>
-        <div class="field">
-          <label for="ai-sex">性別</label>
-          <input class="input" id="ai-sex" maxlength="40" autocomplete="off" placeholder="例如：公">
-        </div>
       </div>
       <div class="field">
         <label for="ai-personality">個性</label>
         <input class="input" id="ai-personality" maxlength="200" autocomplete="off" placeholder="例如：親人、活潑">
       </div>
       <div class="field">
-        <label for="ai-keywords">關鍵字</label>
-        <textarea class="input" id="ai-keywords" rows="2" maxlength="500" placeholder="例如：有腳環、會上手"></textarea>
+        <label for="ai-keywords">其他補充 <span class="hint">（可不填）</span></label>
+        <textarea class="input" id="ai-keywords" rows="2" maxlength="500" placeholder="例如：喜歡被摸頭、愛玩玩具"></textarea>
       </div>
       <label class="ai-check"><input type="checkbox" id="ai-confirm"><span>我已確認這隻鳥的文件</span></label>
       <button class="btn btn-block" id="aiBtn" type="button" disabled>AI 產生介紹</button>
@@ -355,6 +373,7 @@
 </main>
 
 <script src="supabase-config.js"></script>
+<script src="care-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -616,13 +635,51 @@
     });
   }
 
+  /* ---------------- 出生年月、性別、標籤、照顧說明 ----------------
+     資料庫還沒有這些欄位時（還沒執行 supabase/add-bird-fields.sql），表單照常能用，只是這幾欄不存 */
+  var TAGS = [['hand_raised', '手養'], ['weaned', '已離乳'], ['steps_up', '會上手'], ['leg_ring', '有腳環']];
+  var NEW_COLS = ['birth_month', 'sex', 'species_id'].concat(TAGS.map(function (t) { return t[0]; }));
+  function isMissingCol(e) { return !!e && (e.code === '42703' || e.code === 'PGRST204'); }
+
+  // true：有新欄位；false：還沒有。讀不到（例如斷線）會丟出錯誤
+  async function checkCols() {
+    if (S.cols === true) return true;
+    var r = await sb.from(TABLE).select(NEW_COLS.join(',')).limit(1);
+    if (r.error && !isMissingCol(r.error)) throw r.error;
+    S.cols = !r.error;
+    return S.cols;
+  }
+
+  function option(sel, value, text) { var o = el('option', null, text); o.value = value; sel.appendChild(o); }
+  option($('f-by'), '', '年'); option($('f-bm'), '', '月');
+  for (var y = new Date().getFullYear(); y >= 2000; y--) option($('f-by'), String(y), y + ' 年');
+  for (var mo = 1; mo <= 12; mo++) option($('f-bm'), (mo < 10 ? '0' : '') + mo, mo + ' 月');
+  (window.CARE_SPECIES || []).forEach(function (s) { option($('f-species'), s.id, s.name); });
+
+  function setSelect(id, value) {
+    var s = $(id); s.value = value || '';
+    if (value && s.value !== value) { option(s, value, value); s.value = value; }   // 清單裡沒有的舊值也要保留
+  }
+  function fillExtra(b) {
+    var m = /^(\d{4})-(\d\d)$/.exec((b && b.birth_month) || '');
+    setSelect('f-by', m && m[1]); setSelect('f-bm', m && m[2]);
+    setSelect('f-sex', b && b.sex); setSelect('f-species', b && b.species_id);
+    TAGS.forEach(function (t) { $('f-' + t[0]).checked = !!(b && b[t[0]]); });
+  }
+  function extraData() {
+    var y = $('f-by').value, m = $('f-bm').value, d = { birth_month: y && m ? y + '-' + m : null, sex: $('f-sex').value || null, species_id: $('f-species').value || null };
+    TAGS.forEach(function (t) { d[t[0]] = $('f-' + t[0]).checked; });
+    return d;
+  }
+
   /* ---------------- 新增／編輯 ---------------- */
   function formData() {
     return {
       name: $('f-name').value.trim(),
       description: $('f-desc').value.trim(),
       price: $('f-price').value.trim(),
-      status: S.edit ? S.edit.status : '在店'
+      status: S.edit ? S.edit.status : '在店',
+      by: $('f-by').value, bm: $('f-bm').value, extra: extraData()
     };
   }
   function snapshot() { return JSON.stringify(formData()); }
@@ -664,6 +721,9 @@
     $('f-name').value = bird ? bird.name : '';
     $('f-desc').value = (bird && bird.description) || '';
     $('f-price').value = (bird && bird.price) || '';
+    fillExtra(bird);
+    show('colsNote', false);
+    checkCols().then(function (has) { if (route === 'edit') show('colsNote', !has); }, function () {});
     $('photoInput').value = '';
     $('photoNote').textContent = '';
     show('formErr', false);
@@ -683,7 +743,7 @@
     btn.disabled = saving || e.processing;
     btn.textContent = saving ? '上傳中…' : (e.processing ? '處理照片中…' : '儲存');
     ['photoBtn', 'delBtn', 'back', 'logout'].forEach(function (id) { $(id).disabled = saving; });
-    Array.prototype.forEach.call($('form').querySelectorAll('input,textarea'), function (x) { x.disabled = saving; });
+    Array.prototype.forEach.call($('form').querySelectorAll('input,textarea,select'), function (x) { x.disabled = saving; });
     Array.prototype.forEach.call($('seg').children, function (b) { b.disabled = saving; });
   }
 
@@ -774,6 +834,7 @@
     var d = formData(), err = $('formErr');
     err.hidden = true;
     if (!d.name) { err.textContent = '請填寫名稱'; err.hidden = false; $('f-name').focus(); return; }
+    if (!d.by !== !d.bm) { err.textContent = '出生年月要年和月都選，或兩個都空白'; err.hidden = false; $(d.by ? 'f-bm' : 'f-by').focus(); return; }
     setBusy(true);
     var newPath = null;
     try {
@@ -788,6 +849,8 @@
         name: d.name, description: d.description || null, price: d.price || null, status: d.status,
         photo_url: photoUrl || null
       };
+      var hasCols = await checkCols();
+      if (hasCols) Object.assign(payload, d.extra);
       var r;
       if (e.id) {
         r = await sb.from(TABLE).update(payload).eq('id', e.id).select('id');
@@ -807,7 +870,8 @@
       e.saving = false; e.photoBlob = null; e.snap = snapshot();   // 已存檔，離開時不再詢問
       S.loaded = false;
       goList();
-      toast(warn ? '已儲存（舊照片沒刪掉，不影響使用）' : '已儲存');
+      var skipped = !hasCols && (d.by || d.extra.sex || d.extra.species_id || TAGS.some(function (t) { return d.extra[t[0]]; }));
+      toast(skipped ? '已儲存，但出生年月、性別、標籤要等資料庫更新後才能存' : warn ? '已儲存（舊照片沒刪掉，不影響使用）' : '已儲存', skipped);
     } catch (ex) {
       if (newPath) { try { await sb.storage.from(BUCKET).remove([newPath]); } catch (x) {} }   // 清掉剛傳的殘檔
       err.textContent = '沒有儲存成功：' + zhError(ex); err.hidden = false;
@@ -841,9 +905,22 @@
   /* ---------------- AI 產生介紹 ----------------
      獨立的一區：失敗只在這區顯示提示，不影響儲存和上架。草稿不會自動儲存或發布 */
   var AI_URL = 'https://hoyuan-ai.hoyuanbirds.workers.dev/';
-  var AI_FIELDS = ['breed', 'age', 'sex', 'personality', 'keywords'];
+  var AI_FIELDS = ['breed', 'personality', 'keywords'];          // AI 區自己的欄位；其他從上面的表單拿
   var AI_FAIL = 'AI 暫時無法使用，請稍後再試。上架功能不受影響。';
   var aiJob = null, aiDraft = null;
+
+  // 送給 AI 的五欄。出生年月照填的寫，不換算成年紀
+  function aiData() {
+    var x = extraData(), v = function (k) { return $('ai-' + k).value.trim(); };
+    var tags = TAGS.filter(function (t) { return x[t[0]]; }).map(function (t) { return t[1]; });
+    return {
+      breed: v('breed') || $('f-name').value.trim(),
+      age: x.birth_month ? x.birth_month.slice(0, 4) + ' 年 ' + Number(x.birth_month.slice(5)) + ' 月出生' : '',
+      sex: x.sex || '',
+      personality: v('personality'),
+      keywords: tags.concat(v('keywords') || []).join('、')
+    };
+  }
 
   function aiErr(text) { $('aiErr').textContent = text || ''; $('aiErr').hidden = !text; }
   function aiBusy(on) { $('aiBtn').disabled = on || !$('ai-confirm').checked; $('aiBtn').textContent = on ? '產生中…' : (aiDraft ? '重新產生' : 'AI 產生介紹'); }
@@ -860,15 +937,14 @@
 
   $('ai-confirm').addEventListener('change', function () { aiBusy(!!aiJob); });
   // 換了品種就要重新確認
-  $('ai-breed').addEventListener('input', function () { $('ai-confirm').checked = false; aiBusy(!!aiJob); });
+  ['ai-breed', 'f-name'].forEach(function (id) { $(id).addEventListener('input', function () { $('ai-confirm').checked = false; aiBusy(!!aiJob); }); });
 
   $('aiBtn').addEventListener('click', async function () {
     if (aiJob || !S.edit || S.edit.saving || !$('ai-confirm').checked) return;
     aiErr('');
-    var data = {}, total = 0;
-    AI_FIELDS.forEach(function (k) { data[k] = $('ai-' + k).value.trim(); total += Array.from(data[k]).length; });
-    if (!data.breed) { aiErr('請先填寫品種'); $('ai-breed').focus(); return; }
-    if (total > 500) { aiErr('內容太長，五個欄位合計最多 500 字，目前 ' + total + ' 字'); return; }
+    var data = aiData(), total = Array.from(Object.values(data).join('')).length;
+    if (!data.breed) { aiErr('請先填寫名稱或品種'); $('ai-breed').focus(); return; }
+    if (total > 500) { aiErr('內容太長，合計最多 500 字，目前 ' + total + ' 字'); return; }
     if (aiDraft && ($('ai-intro').value !== aiDraft.intro || $('ai-post').value !== aiDraft.post) &&
         !confirm('草稿有改過，重新產生會蓋掉，要繼續嗎？')) return;
 
