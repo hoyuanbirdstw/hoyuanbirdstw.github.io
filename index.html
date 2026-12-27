@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務（圖片、script、API、iframe）要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OW4ZaRzGEjMaAYmCbXqPSnxM5CkxIYYiAyyq1pTz8PM=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oD+NqGdzDN1bjEW3aYYXpnfVvvVUJC1vBfJs21ena8M=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊｜台中在地鳥店</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -808,7 +808,7 @@
 <script>
 /* 在店鳥類卡片的固定文字 */
 var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", ask_price: "價格請加 LINE 詢問", ask_this: "LINE 問這隻還在不在", ask_similar: "LINE 問類似的鳥",
-  no_sex: "性別未驗", care: "看照顧說明 →", care_all: "看各鳥種照顧說明 →" };
+  no_sex: "性別未驗", care: "看照顧說明 →" };
 
 (function () {
   function syncLine() {
@@ -908,9 +908,11 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
       ask.textContent = askText; ask.setAttribute('aria-label', askText + '：' + name);
       cap.appendChild(ask);
       var sp = /^[a-z0-9-]{1,30}$/.test(b.species_id || '') ? b.species_id : '';
-      var care = document.createElement('a'); care.className = 'bird-care'; care.href = 'care.html#species' + (sp ? '/' + sp : '');
-      care.textContent = t(sp ? 'care' : 'care_all'); care.setAttribute('aria-label', care.textContent.replace(' →', '') + '：' + name);
-      cap.appendChild(care);
+      if (sp) {   // 沒有對應的照顧說明就不顯示連結
+        var care = document.createElement('a'); care.className = 'bird-care'; care.href = 'care.html#species/' + sp;
+        care.textContent = t('care'); care.setAttribute('aria-label', care.textContent.replace(' →', '') + '：' + name);
+        cap.appendChild(care);
+      }
       fig.appendChild(photo); fig.appendChild(cap); grid.appendChild(fig);
     });
     document.getElementById('bird-empty').hidden = grid.children.length > 0;

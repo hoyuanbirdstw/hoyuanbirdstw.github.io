@@ -53,6 +53,11 @@ alter table public.birds
   add column if not exists steps_up    boolean not null default false,  -- 會上手
   add column if not exists leg_ring    boolean not null default false;  -- 有腳環
 
+-- 照顧說明選「其他（自己填）」時的鳥種名稱（和 add-species-other.sql 相同）。只有登入後看得到，不給訪客讀
+alter table public.birds
+  add column if not exists species_other text
+    constraint birds_species_other_length check (char_length(species_other) between 1 and 30);
+
 -- 網站會依 sort_order 由小到大、同數字時新的在前面來排，建索引讓查詢快一點
 create index if not exists birds_sort_idx on public.birds (sort_order, created_at desc);
 

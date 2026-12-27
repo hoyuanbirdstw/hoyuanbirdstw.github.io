@@ -19,7 +19,8 @@
     aav: 'AAV',
     avian: 'Avian & Exotic Animal Hospital',
     vetclick: 'VetClick',
-    lafeber: 'LafeberVet'
+    lafeber: 'LafeberVet',
+    vca: 'VCA 動物醫院'
   };
   var AAV_FEED = 'https://static1.squarespace.com/static/5c8fbfe87d0c914f25ad6fa4/t/5cdc54081905f4bfdd4e91e7/1557943306229/Feeding+Birds.pdf';
   // ref(用途, 機構key, 文章標題, 網址, 備註)
@@ -93,7 +94,7 @@
           ] }, { p: '這裡只列出常見的例子，不是完整清單，不確定就先不要給，問鳥醫或我們。' }] },
         { q: '保健砂、墨魚骨、鹽磚、維生素要給嗎？',
           body: [{ ul: [
-            '<b>保健砂</b>：大部分鸚鵡不需要；但金絲雀、文鳥這類雀科小鳥，常會建議提供磨碎的牡蠣殼砂。',
+            '<b>保健砂</b>：大部分鸚鵡不需要。金絲雀、文鳥這類雀科小鳥，獸醫資料的看法不同：AAV 和 MSD 獸醫手冊建議提供磨碎的牡蠣殼砂，補充鈣質，下蛋期間尤其需要；VCA 動物醫院則認為牠們會剝殼吃種子，不需要，吃太多還可能阻塞腸胃。<b>給之前請先問鳥醫</b>。',
             '<b>墨魚骨</b>：可以補充鈣質，正在生蛋的母鳥特別愛吃。',
             '<b>不要給鹽磚</b>。',
             '<b>維生素補充劑</b>：飲食均衡的鳥不需要，除非鳥醫建議，不要自己加。',
@@ -104,7 +105,10 @@
       speciesLink: { q: '依鳥種的飼料建議', hint: '每種鳥的飼料建議，到「依鳥種查詢」看' },
       refs: [
         { plain: '〔本店經驗〕禾園鳥坊的店內經驗，非外部資料' },
-        ref('全篇（本店經驗除外）', 'aav', 'Feeding Birds', AAV_FEED, '（飼主手冊）')
+        ref('全篇（本店經驗除外）', 'aav', 'Feeding Birds', AAV_FEED, '（飼主手冊）'),
+        ref('雀科小鳥提供牡蠣殼砂補鈣', 'msdPro', 'Nutrition in Passerines', 'https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-passerines'),
+        ref('雀科小鳥不需要保健砂', 'vca', 'Feeding Finches', 'https://vcahospitals.com/know-your-pet/finches---feeding'),
+        ref('金絲雀不需要保健砂', 'vca', 'Canaries – Feeding', 'https://vcahospitals.com/know-your-pet/canaries-feeding')
       ]
     },
 

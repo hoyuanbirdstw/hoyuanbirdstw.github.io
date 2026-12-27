@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tunN+O3smSNkLJDQeXVCINwrF33DNp2VfNbpiwJ8OxE=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wCE1Lbf2Ty2FzODPZYb4FUYrUCSwyb73xYxskkD49aI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>養鳥知識｜禾園鳥坊</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="禾園鳥坊的養鳥知識：新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答，以及金剛、錐尾、傘巴、灰鸚鵡等各種鳥的小檔案。">
+<meta name="description" content="禾園鳥坊的養鳥知識：新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答，以及鸚鵡、文鳥、金絲雀等 26 種鳥的小檔案。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="禾園鳥坊">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="養鳥知識｜禾園鳥坊">
-<meta property="og:description" content="禾園鳥坊的養鳥知識：新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答，以及金剛、錐尾、傘巴、灰鸚鵡等各種鳥的小檔案。">
+<meta property="og:description" content="禾園鳥坊的養鳥知識：新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答，以及鸚鵡、文鳥、金絲雀等 26 種鳥的小檔案。">
 <meta property="og:url" content="https://hoyuanbirdstw.github.io/care.html">
 <meta property="og:image" content="https://hoyuanbirdstw.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -398,6 +398,26 @@
   .c-card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; padding: 14px 16px; text-align: left;
     border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
   .c-card:hover { border-color: var(--link); }
+  /* 搜尋、分類、找不到你的鳥 */
+  .sp-find { margin-top: 20px; }
+  .sp-find label, .sp-none label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .sp-in { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 2px solid var(--muted); border-radius: 8px; }
+  .sp-in:focus-visible { outline: 3px solid #F0A624; outline-offset: 2px; }
+  .sp-find .sp-in { max-width: 480px; }
+  .sp-cats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .sp-cat { min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--link); background: var(--bg); border: 2px solid var(--muted); border-radius: 999px; cursor: pointer; }
+  .sp-cat:hover { border-color: var(--link); }
+  .sp-cat[aria-pressed="true"] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+  .sp-count { margin: 14px 0 0; }
+  .c-sub { display: block; font-size: 14px; }
+  .sp-none { margin-top: 32px; padding: 20px; border: 2px dashed var(--muted); border-radius: 12px; }
+  .sp-none h2 { margin: 0 0 8px; }
+  .sp-none p { margin: 0 0 12px; }
+  .sp-none .sp-in { max-width: 480px; }
+  .sp-acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+  .sp-acts .btn { min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; }
+  .sp-copy { background: var(--bg); color: var(--link); border: 2px solid var(--link); }
+  .sp-none .sp-fine { margin: 12px 0 0; font-size: 14px; }
   .c-ico { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--board); display: grid; place-items: center; }
   .c-ico svg { width: 28px; height: 28px; fill: var(--icon-ink); }
   .c-ico.c-photo { width: 64px; height: 64px; background: var(--tint); overflow: hidden; }
@@ -653,8 +673,23 @@
 
   <div id="panel-species" role="tabpanel" aria-labelledby="tab-species" hidden>
     <div id="sp-list">
-      <p class="lead">以下鳥種本店都有販售過，但不一定隨時有貨，請先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>。點選鳥種，看牠的小檔案。</p>
+      <p class="lead">點選鳥種，看牠的小檔案。標示「本店曾販售」的不一定隨時有貨，標示「照顧資料」的是一般照顧說明，想知道店裡有沒有，請先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>。</p>
+      <div class="sp-find">
+        <label for="sp-q">找鳥種</label>
+        <input class="sp-in" id="sp-q" type="search" maxlength="30" autocomplete="off" placeholder="輸入鳥名或俗名，例如：月輪、珍珠鳥">
+        <div class="sp-cats" id="sp-cats" role="group" aria-label="鳥種分類"></div>
+      </div>
+      <p class="sp-count" id="sp-count" role="status"></p>
       <div class="c-grid" id="sp-grid"></div>
+      <div class="sp-none">
+        <h2>找不到你的鳥？</h2>
+        <p>告訴我們是哪一種鳥，用 LINE 問怎麼照顧。</p>
+        <label for="sp-other">鳥的名稱</label>
+        <input class="sp-in" id="sp-other" type="text" maxlength="30" autocomplete="off" placeholder="例如：黑頭牡丹">
+        <div class="sp-acts" id="sp-acts"></div>
+        <p class="sp-fine" id="sp-msg" role="status"></p>
+        <p class="sp-fine">這裡輸入的內容不會儲存。</p>
+      </div>
     </div>
     <div id="sp-detail" class="c-d" hidden></div>
   </div>
@@ -697,6 +732,19 @@ var T = {
   back: '← 回到鳥種列表',
   sold: '本店曾販售',
   soldNote: '不一定隨時有貨，請先<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>',
+  info: '照顧資料',
+  infoNote: '一般照顧說明，想知道店裡有沒有這種鳥，請<a href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>',
+  all: '全部',
+  found: function (n) { return '找到 ' + n + ' 種'; },
+  notFound: '沒有找到這種鳥，可以在下面用 LINE 問我們。',
+  askMsg: function (n) { return n ? '您好，想請問「' + n + '」怎麼照顧？' : '您好，想請問一種鳥怎麼照顧？'; },
+  askOpen: '用 LINE 問我們',
+  askOpenNote: '會開啟 LINE 並帶入這句話，按傳送才會送出。',
+  askCopy: '複製這句話',
+  askAdd: '加 LINE 好友',
+  askAddNote: '先複製文字，再到 LINE 貼上傳給我們。',
+  copied: '已複製：',
+  copyFail: '沒有複製成功，請自己選取這句話：',
   basic: '基本資料',
   feed: '飼料建議',
   sources: '來源',
@@ -857,15 +905,49 @@ var T = {
     return '<figure class="c-fig">' + speciesImg(p, 'width="' + p.w + '" height="' + p.h + '"', true) + '<figcaption>' + cap + '</figcaption></figure>';
   }
 
+  /* ---------- 搜尋和分類（只放在記憶體，不儲存） ---------- */
+  var groups = window.CARE_GROUPS || [], cat = '';
+  function norm(s) { return String(s).replace(/<[^>]+>/g, '').toLowerCase().replace(/[’‘`]/g, "'").replace(/臺/g, '台').replace(/[\s・、，]/g, ''); }
+  species.forEach(function (s) { s.key = norm([s.name, s.members, s.names, s.alias || ''].join('|')); });
+  function findSpecies(text) {
+    var q = norm(text); if (!q) return species;
+    var g = groups.filter(function (x) { return x.alias.some(function (a) { return norm(a) === q; }); })[0];
+    if (g) return species.filter(function (s) { return s.group === g.id; });
+    var hit = function (k) { return species.filter(function (s) { return s.key.indexOf(k) >= 0; }); };
+    var r = hit(q), short = q.replace(/(鸚鵡|鳥)$/, '');       // 「月輪鸚鵡」也找得到「月輪」
+    return r.length || short.length < 2 ? r : hit(short);
+  }
+  function renderCats() {
+    $('sp-cats').innerHTML = [{ id: '', name: T.all }].concat(groups).map(function (g) {
+      return '<button type="button" class="sp-cat" data-cat="' + g.id + '" aria-pressed="' + (g.id === cat) + '">' + g.name + '</button>';
+    }).join('');
+  }
+
   function renderList() {
     $('sp-list').hidden = false; $('sp-detail').hidden = true;
-    $('sp-grid').innerHTML = species.map(function (s) {
+    renderCats();
+    var q = $('sp-q').value.trim(), list = findSpecies(q).filter(function (s) { return !cat || s.group === cat; });
+    $('sp-count').textContent = list.length ? (q || cat ? T.found(list.length) : '') : T.notFound;
+    $('sp-grid').innerHTML = list.map(function (s) {
       return '<button type="button" class="c-card" data-id="' + s.id + '">' +
         iconHTML(s) +
         '<span class="c-card-t"><span class="c-name">' + s.name + '</span><span class="c-mem">' + s.members + '</span>' +
+        '<span class="c-sub">' + (s.sold ? T.sold : T.info) + '</span>' +
         (s.cites.level === 'I' ? '<span class="c-pill i">' + T.citesTag + s.cites.badge + '</span>' : '') +
         '</span></button>';
     }).join('');
+  }
+
+  /* 找不到你的鳥：手機開 LINE 帶入文字；電腦版 LINE 不支援帶入，改用複製 */
+  var LINE_ID = '@960mwkqq', isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function askText() { return T.askMsg($('sp-other').value.replace(/\s+/g, ' ').trim()); }
+  function setAskHref() { if (isPhone) $('sp-line').href = 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_ID) + '/?' + encodeURIComponent(askText()); }
+  function renderAsk() {
+    var line = isPhone ? '<a class="btn btn-line" id="sp-line" href="#" target="_blank" rel="noopener">' + T.askOpen + '</a>' : '';
+    var add = isPhone ? '' : '<a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>' + T.askAdd + '</a>';
+    $('sp-acts').innerHTML = line + '<button type="button" class="btn sp-copy" id="sp-copy">' + T.askCopy + '</button>' + add;
+    $('sp-msg').textContent = isPhone ? T.askOpenNote : T.askAddNote;
+    setAskHref();
   }
 
   function rowsHTML(rows) {
@@ -899,7 +981,7 @@ var T = {
       (c.level === 'I' ? '<p style="margin:0 0 8px"><span class="c-pill i">' + T.citesTag + c.badge + '</span></p>' : '') +
       figHTML(s) +
       '<p class="c-names">' + T.names + s.names + '</p>' +
-      '<p class="c-sold"><span class="c-tag">' + T.sold + '</span><span>' + T.soldNote + '</span></p>' +
+      '<p class="c-sold"><span class="c-tag">' + (s.sold ? T.sold : T.info) + '</span><span>' + (s.sold ? T.soldNote : T.infoNote) + '</span></p>' +
       '<h3>' + T.basic + '</h3><div class="c-tablewrap"><table class="c-table"><tbody>' + rowsHTML(s.profile) + citesRow + '</tbody></table></div>' +
       '<h3>' + T.feed + '</h3><div class="c-tablewrap"><table class="c-table"><tbody>' + rowsHTML(s.feed) + '</tbody></table></div>' +
       '<h3>' + T.sources + '</h3>' +
@@ -1051,6 +1133,24 @@ var T = {
   $('sp-grid').addEventListener('click', function (e) {
     var b = e.target.closest('.c-card'); if (b) go('species/' + b.dataset.id);
   });
+  $('sp-cats').addEventListener('click', function (e) {
+    var b = e.target.closest('.sp-cat'); if (!b) return;
+    cat = b.dataset.cat; renderList();
+    $('sp-cats').querySelector('[data-cat="' + cat + '"]').focus();
+  });
+  $('sp-q').addEventListener('input', function () {
+    if (cat) cat = '';                                       // 打字搜尋時找全部鳥種
+    renderList();
+    var q = $('sp-q').value.trim();
+    if (!$('sp-grid').children.length) { $('sp-other').value = q; setAskHref(); }
+  });
+  $('sp-other').addEventListener('input', setAskHref);
+  $('sp-acts').addEventListener('click', function (e) {
+    if (!e.target.closest('#sp-copy')) return;
+    var text = askText(), done = function (ok) { $('sp-msg').textContent = (ok ? T.copied : T.copyFail) + text; };
+    if (!navigator.clipboard) { done(false); return; }
+    navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+  });
   $('sp-detail').addEventListener('click', function (e) {
     if (e.target.closest('[data-back]')) go('species');
   });
@@ -1081,6 +1181,7 @@ var T = {
     history.go(-(depth + 1));
   });
 
+  renderAsk();
   render(true);
   // 從首頁的卡片進來時（#quiz #before #choose #species、#beginner 這類文章），直接捲到標題，停在頁首下方 12px（靠 scroll-margin-top）
   // #species/<id> 不在這裡處理；重新整理（已有 history.state）時不捲，保留原本的位置

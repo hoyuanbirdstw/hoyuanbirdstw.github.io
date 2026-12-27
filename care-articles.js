@@ -18,7 +18,7 @@ window.CARE_ARTICLES = [
   { slug: 'pellets', cat: 'feed', title: '滋養丸是什麼？怎麼幫鳥換飼料？', from: ['feed/2'], refs: ['feed/1'], icon: 'bowl', updated: '2026-12-13' },
   { slug: 'vegetables', cat: 'feed', title: '鳥可以吃哪些蔬菜水果？', from: ['feed/3'], refs: ['feed/1'], icon: 'leaf', updated: '2026-12-13' },
   { slug: 'unsafe-food', cat: 'feed', title: '鳥不能吃什麼？', from: ['feed/4'], refs: ['feed/1'], icon: 'ban', updated: '2026-12-27' },
-  { slug: 'supplements', cat: 'feed', title: '保健砂、墨魚骨、鹽磚、維生素要給嗎？', from: ['feed/5'], refs: ['feed/1'], icon: 'jar', updated: '2026-12-13' },
+  { slug: 'supplements', cat: 'feed', title: '保健砂、墨魚骨、鹽磚、維生素要給嗎？', from: ['feed/5'], refs: ['feed/1', 'feed/2', 'feed/3', 'feed/4'], icon: 'jar', updated: '2026-12-27' },
 
   { slug: 'daily-care', cat: 'daily', title: '每天要幫鳥做哪些事？', from: ['daily/0'], refs: ['daily/0'], icon: 'check', updated: '2026-12-13' },
   { slug: 'play', cat: 'daily', title: '鳥在家很無聊怎麼辦？要怎麼運動？', from: ['daily/2', 'daily/1'], refs: ['daily/2', 'daily/1', 'daily/3'], photo: { file: 'photos/shop/supplies/toys', w: 798, h: 722, alt: '洞洞板牆上掛滿鳥玩具、啃咬玩具和鞦韆' }, updated: '2026-12-13' },

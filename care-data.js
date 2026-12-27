@@ -7,7 +7,9 @@
    - 內容寫 null 的列（「待店家補充」）網頁上不會顯示。之後補好資料，把 null 換成文字就會出現
    - 本店經驗：第 4 個參數放文字，網頁會在該格加上〔本店經驗〕標記，接在原本有來源的內容後面（沒有來源的格子就只顯示本店經驗）。
      本店經驗不能改寫或刪掉原本的獸醫／文獻內容，兩者並列。常用的句子放在下面的 MINE
-   - 新增一組鳥種：複製一整組 { ... } 加進 window.CARE_SPECIES
+   - 新增一組鳥種：複製一整組 { ... } 加進 window.CARE_SPECIES。group 是分類（small／large／finch）
+   - sold: true 才會標「本店曾販售」；沒有寫的標「照顧資料」。店家確認賣過才加
+   - 搜尋會比對 name、members、names、alias（alias 只用來搜尋，不顯示）
    - 內文可以用 <b>粗體</b>、<i>學名</i>
    ========================================================= */
 (function () {
@@ -20,7 +22,7 @@
     temp: '溫度', health: '健康注意', trait: '特色',
     quirk: '特殊行為', others: '和其他鳥',
     wild: '野外吃什麼', staple: '主食比例',
-    extra: '要特別補充', avoid: '要少給或避免',
+    extra: '要特別補充', avoid: '要少給或避免', grit: '保健砂',
     issue: '常見飲食問題', tip: '換新食物的訣竅',
     watch: '要特別注意', vet: '獸醫經驗分享',
     other: '其他', habit: '飲食習慣'
@@ -57,15 +59,61 @@
     caique: { org: 'Lafeber', orgZh: 'Lafeber 飼主版', title: 'Caique', url: 'https://lafeber.com/pet-birds/species/caique/' },
     senegal: { org: 'Lafeber', orgZh: 'Lafeber 飼主版', title: 'Senegal Parrot', url: 'https://lafeber.com/pet-birds/species/senegal-parrot/' },
     quaker: { org: 'Lafeber', orgZh: 'Lafeber 飼主版', title: 'Quaker Parakeet', url: 'https://lafeber.com/pet-birds/species/quaker-parakeet/' },
-    hawk: { org: 'Lafeber', orgZh: 'Lafeber 飼主版', title: 'Hawk-Headed Parrot', url: 'https://lafeber.com/pet-birds/species/hawk-headed-parrot/' }
+    hawk: { org: 'Lafeber', orgZh: 'Lafeber 飼主版', title: 'Hawk-Headed Parrot', url: 'https://lafeber.com/pet-birds/species/hawk-headed-parrot/' },
+    /* 2026-12-27 新增的 15 種 */
+    v_tiel: { org: 'VCA Animal Hospitals', title: 'Cockatiels – General Information', url: 'https://vcahospitals.com/know-your-pet/cockatiels-general' },
+    p_tiel: { org: 'PetMD', title: 'Cockatiel Care Sheet', url: 'https://www.petmd.com/bird/cockatiel-care-sheet' },
+    vf_tiel: { org: 'VCA Animal Hospitals', title: 'Cockatiels – Feeding', url: 'https://vcahospitals.com/know-your-pet/cockatiels-feeding' },
+    v_bud: { org: 'VCA Animal Hospitals', title: 'Budgies – General', url: 'https://vcahospitals.com/know-your-pet/budgies-general' },
+    p_bud: { org: 'PetMD', title: 'Parakeet Care Sheet', url: 'https://www.petmd.com/bird/parakeet-care-sheet' },
+    v_love: { org: 'VCA Animal Hospitals', title: 'Lovebirds – General', url: 'https://vcahospitals.com/know-your-pet/lovebirds-general' },
+    vf_love: { org: 'VCA Animal Hospitals', title: 'Lovebirds – Feeding', url: 'https://vcahospitals.com/know-your-pet/lovebirds-feeding' },
+    w_let: { org: 'WebMD', title: 'What to Know About Pacific Parrotlets', url: 'https://www.webmd.com/pets/what-to-know-about-pacific-parrotlet' },
+    p_let: { org: 'PetMD', title: 'Parrotlets – Large Personality Packed in a Mini Body', url: 'https://www.petmd.com/bird/care/meet-parrotlets-large-parrot-packed-mini-body' },
+    t_lin: { org: 'World Parrot Trust', title: 'Barred Parakeet', url: 'https://parrots.org/encyclopedia/barred-parakeet/' },
+    a_bou: { org: '密西根大學 Animal Diversity Web', title: 'Neopsephotus bourkii', url: 'https://animaldiversity.org/accounts/Neopsephotus_bourkii/' },
+    t_bou: { org: 'World Parrot Trust', title: 'Bourke’s Parrot', url: 'https://parrots.org/encyclopedia/bourkes-parrot/' },
+    c_ring: { org: 'Currumbin Valley Vet Services', title: 'Keeping Indian Ringnecks as Pets', url: 'https://currumbinvetservices.com.au/exotic-animal-spotlight-indian-ringnecks-as-pets/' },
+    s_ring: { org: 'SPCA New Zealand', title: 'Caring for Ring-necked Parakeets', url: 'https://www.spca.nz/advice-and-welfare/article/caring-for-ring-necked-parakeets' },
+    t_blue: { org: 'World Parrot Trust', title: 'Blue-eyed Cockatoo', url: 'https://parrots.org/encyclopedia/blue-eyed-cockatoo/' },
+    v_too: { org: 'VCA Animal Hospitals', title: 'Cockatoos – General Information', url: 'https://vcahospitals.com/know-your-pet/cockatoos-general' },
+    vf_too: { org: 'VCA Animal Hospitals', title: 'Cockatoos – Feeding', url: 'https://vcahospitals.com/know-your-pet/cockatoos-feeding' },
+    t_mol: { org: 'World Parrot Trust', title: 'Salmon-crested Cockatoo', url: 'https://parrots.org/encyclopedia/salmon-crested-cockatoo/' },
+    t_sul: { org: 'World Parrot Trust', title: 'Yellow-crested Cockatoo', url: 'https://parrots.org/encyclopedia/yellow-crested-cockatoo/' },
+    t_gof: { org: 'World Parrot Trust', title: 'Tanimbar Corella', url: 'https://parrots.org/encyclopedia/tanimbar-corella/' },
+    c_java: { org: '康乃爾大學鳥類學研究室 All About Birds', title: 'Java Sparrow Identification', url: 'https://www.allaboutbirds.org/guide/Java_Sparrow/id' },
+    b_java: { org: 'BIOPARC Fuengirola 動物園', title: 'Java Sparrow', url: 'https://www.bioparcfuengirola.es/en/welfare/java-sparrow/' },
+    k_java: { org: '維基百科（英文）', title: 'Java sparrow', by: '維基百科，非獸醫或學術單位撰寫', url: 'https://en.wikipedia.org/wiki/Java_sparrow' },
+    h_java: { org: '北海道大學', title: 'Vocalization can mediate male-male sexual interactions in Java sparrows', url: 'https://hdl.handle.net/2115/76434' },
+    e_java: { org: '恩荷芬動物園', title: 'Java sparrow', url: 'https://www.eindhovenzoo.nl/en/animals/java-sparrow' },
+    v_fin: { org: 'VCA Animal Hospitals', title: 'Finches – General', url: 'https://vcahospitals.com/know-your-pet/finches---general' },
+    vf_fin: { org: 'VCA Animal Hospitals', title: 'Feeding Finches', url: 'https://vcahospitals.com/know-your-pet/finches---feeding' },
+    p_fin: { org: 'PetMD', title: 'Finch Care Sheet', url: 'https://www.petmd.com/bird/finch-care-sheet' },
+    msd: { org: 'MSD 獸醫手冊（專業版）', title: 'Nutrition in Passerines', url: 'https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-passerines' },
+    v_can: { org: 'VCA Animal Hospitals', title: 'Canaries – General', url: 'https://vcahospitals.com/know-your-pet/canaries-general' },
+    p_can: { org: 'PetMD', title: 'Canary Care Sheet', url: 'https://www.petmd.com/bird/canary-care-sheet' },
+    vf_can: { org: 'VCA Animal Hospitals', title: 'Canaries – Feeding', url: 'https://vcahospitals.com/know-your-pet/canaries-feeding' },
+    s_gou: { org: '聖地牙哥動物園', title: 'Gouldian Finch', url: 'https://animals.sandiegozoo.org/animals/gouldian-finch' },
+    w_gou: { org: '澳洲野生動物保育協會 AWC', title: 'Gouldian Finch', url: 'https://www.australianwildlife.org/animals/gouldian-finch' },
+    a_zeb: { org: '密西根大學 Animal Diversity Web', title: 'Taeniopygia guttata', url: 'https://animaldiversity.org/accounts/Taeniopygia_guttata/' }
   };
 
-  window.CARE_CITES_SRC = { org: 'CITES', title: 'Appendices I, II and III', note: '2026 年 3 月 5 日起生效版本，2026/11/12 查證', url: 'https://cites.org/eng/app/appendices.php' };
+  // CITES 官方網站的附錄頁 2026-12-27 讀不到，改用 CITES 秘書處和 UNEP-WCMC 共同維護的 Species+ 逐種核對（包含原本的 11 種）
+  window.CARE_CITES_SRC = { org: 'CITES', title: 'Species+（CITES 秘書處與 UNEP-WCMC 的物種名錄資料庫）', note: '2026/12/27 逐種查證', url: 'https://www.speciesplus.net/' };
+
+  // 依鳥種查詢的分類按鈕。alias：搜尋這些字時，直接顯示整個分類
+  window.CARE_GROUPS = [
+    { id: 'small', name: '小型鸚鵡', alias: ['小鸚', '小鸚鵡', '小型鸚鵡'] },
+    { id: 'large', name: '中大型鸚鵡', alias: ['中鸚', '大鸚', '中型鸚鵡', '大型鸚鵡', '中大型鸚鵡'] },
+    { id: 'finch', name: '雀科小鳥', alias: ['雀科', '小鳥', '雀鳥', '雀科小鳥'] }
+  ];
 
   window.CARE_SPECIES = [
     /* ---------------- 金剛鸚鵡 ---------------- */
     {
       id: 'macaw',
+      group: 'large',
+      sold: true,
       name: '金剛鸚鵡',
       members: '琉璃・紅肩・栗額',
       names: 'Blue-and-gold Macaw（<i>Ara ararauna</i>，琉璃金剛）、Red-shouldered／Hahn’s Macaw（<i>Diopsittaca nobilis</i>，紅肩金剛）、Chestnut-fronted／Severe Macaw（<i>Ara severus</i>，栗額金剛）',
@@ -97,6 +145,8 @@
     /* ---------------- 錐尾鸚鵡 ---------------- */
     {
       id: 'conure',
+      group: 'small',
+      sold: true,
       name: '錐尾鸚鵡',
       members: '金太陽・小太陽（香吉士、月亮）',
       names: 'Sun Conure（<i>Aratinga solstitialis</i>，金太陽）、Green-cheeked Conure（<i>Pyrrhura molinae</i>，小太陽；香吉士、月亮為顏色變異）',
@@ -128,6 +178,8 @@
     /* ---------------- 傘巴 ---------------- */
     {
       id: 'cockatoo',
+      group: 'large',
+      sold: true,
       name: '傘巴',
       members: '雨傘巴丹',
       names: 'Umbrella Cockatoo（<i>Cacatua alba</i>，雨傘巴丹）',
@@ -158,8 +210,11 @@
     /* ---------------- 灰鸚鵡 ---------------- */
     {
       id: 'grey',
+      group: 'large',
+      sold: true,
       name: '灰鸚鵡',
       members: '剛果灰・提姆尼灰',
+      alias: '非洲灰鸚鵡',
       names: 'African Grey Parrot（<i>Psittacus erithacus</i>）',
       lowSource: false,
       cites: { badge: '附錄一', level: 'I',
@@ -188,6 +243,8 @@
     /* ---------------- 小黃帽（亞馬遜） ---------------- */
     {
       id: 'amazon',
+      group: 'large',
+      sold: true,
       name: '小黃帽（亞馬遜）',
       members: '亞馬遜鸚鵡（整體介紹）',
       names: 'Amazon Parrot（<i>Amazona</i> spp.，以亞馬遜鸚鵡整體介紹）',
@@ -216,6 +273,8 @@
     /* ---------------- 折衷鸚鵡 ---------------- */
     {
       id: 'eclectus',
+      group: 'large',
+      sold: true,
       name: '折衷鸚鵡',
       members: '公鳥綠色・母鳥紅色',
       names: 'Eclectus Parrot（<i>Eclectus roratus</i>）',
@@ -244,6 +303,8 @@
     /* ---------------- 紅色系吸蜜 ---------------- */
     {
       id: 'lory',
+      group: 'small',
+      sold: true,
       name: '紅色系吸蜜',
       members: '紅色吸蜜等吸蜜鸚鵡',
       names: 'Lory／Lorikeet（以吸蜜鸚鵡整體介紹；最常見的寵物種是紅色吸蜜 <i>Eos bornea</i>）',
@@ -275,6 +336,8 @@
     /* ---------------- 凱克（飼料公司資料） ---------------- */
     {
       id: 'caique',
+      group: 'large',
+      sold: true,
       name: '凱克',
       members: '綠腿・金凱・黑凱',
       names: 'Black-headed Caique（<i>Pionites melanocephalus</i>，黑凱）、White-bellied Caique（<i>Pionites leucogaster</i>，金凱；綠腿為白腹凱克的亞種類型）',
@@ -302,6 +365,8 @@
     /* ---------------- 非洲鸚鵡（飼料公司資料） ---------------- */
     {
       id: 'african',
+      group: 'small',
+      sold: true,
       name: '非洲鸚鵡',
       members: '塞內加爾・麥耶氏・紅腹・賈丁氏・魯佩氏・好望角',
       names: '<i>Poicephalus</i> 屬。以下以最常見的<b>塞內加爾</b>（Senegal Parrot，<i>Poicephalus senegalus</i>）為代表；麥耶氏、紅腹、賈丁氏、魯佩氏、好望角同屬',
@@ -329,6 +394,8 @@
     /* ---------------- 各色和尚（飼料公司資料） ---------------- */
     {
       id: 'monk',
+      group: 'small',
+      sold: true,
       name: '各色和尚',
       members: '藍綠・黃・白銀・黃臉派洛・肉桂',
       names: 'Monk／Quaker Parakeet（<i>Myiopsitta monachus</i>，各色為顏色變異）',
@@ -357,6 +424,8 @@
     /* ---------------- 鷹頭鸚鵡（飼料公司資料） ---------------- */
     {
       id: 'hawk',
+      group: 'large',
+      sold: true,
       name: '鷹頭鸚鵡',
       members: '紅扇鸚鵡',
       names: 'Hawk-headed Parrot（<i>Deroptyus accipitrinus</i>），又稱紅扇鸚鵡',
@@ -378,6 +447,413 @@
         r('issue', '飲食不均衡時容易缺乏維生素，特別是維生素 A，可能影響呼吸道或免疫系統', '1')
       ],
       sources: [S.hawk, S.aav]
+    },
+
+    /* ================= 2026-12-27 新增：還沒確認店裡賣過，標「照顧資料」。確認後在該鳥種加 sold: true ================= */
+    {
+      id: 'cockatiel',
+      group: 'small',
+      name: '玄鳳鸚鵡',
+      members: '雞尾鸚鵡',
+      names: 'Cockatiel（<i>Nymphicus hollandicus</i>）',
+      lowSource: false,
+      cites: { badge: '未列入', level: '',
+        note: '玄鳳鸚鵡沒有列入 CITES 附錄（鸚鵡目的四種例外之一）。' },
+      profile: [
+        r('size', '全長約 32 公分，體重約 80～95 公克', '1'),
+        r('look', '頭上有冠羽、尾巴長；原生色是灰身、黃臉、橘色腮紅，另有黃化、珍珠、派特、肉桂等顏色', '1'),
+        r('sex', '原生色成鳥：公鳥臉部鮮黃、腮紅鮮橘，尾羽下面是素灰色；母鳥顏色較淡，尾羽下面有細橫紋。幼鳥都像母鳥，約 9～12 個月換羽後才分得出來', '1'),
+        r('life', '約 10～14 年，最長紀錄 24 年', '1'),
+        r('pers', '溫和、親人；喜歡站在人身上，多半不喜歡被整隻握住', '1,2'),
+        r('voice', '大致安靜，很會吹口哨；說話能力有限，公鳥通常比母鳥會說', '1'),
+        r('newbie', '很適合當家裡的第一隻鳥', '1'),
+        r('care', '每隻至少 60×60×90 公分的籠子，欄杆間距約 1.3 公分以下；每天出籠，給可以啃的安全玩具', '1,2'),
+        r('health', '母鳥容易一直下蛋，會消耗鈣質，也可能卡蛋，卡蛋要馬上看獸醫；呼吸道敏感，遠離不沾鍋、蠟燭、芳香劑和噴霧', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，蔬菜水果不超過 20～25%，種子當零食', '3,1'),
+        r('avoid', '酪梨、洋蔥、大蒜、巧克力、咖啡因、酒精；不需要保健砂', '2,3')
+      ],
+      sources: [S.v_tiel, S.p_tiel, S.vf_tiel]
+    },
+
+    {
+      id: 'budgie',
+      group: 'small',
+      name: '虎皮鸚鵡',
+      members: '嬌鳳',
+      names: 'Budgie／Budgerigar（<i>Melopsittacus undulatus</i>）',
+      lowSource: false,
+      cites: { badge: '未列入', level: '',
+        note: '虎皮鸚鵡沒有列入 CITES 附錄（鸚鵡目的四種例外之一）。' },
+      profile: [
+        r('size', '全長約 18～19 公分，體重約 28～34 公克，大型品系 34～45 公克', '1'),
+        r('look', '原生色是綠身黃臉、黑黃相間的條紋；人工培育有黃、藍、灰、白等很多顏色', '1'),
+        r('sex', '看鼻孔周圍的蠟膜：成熟公鳥通常是藍色，母鳥是粉紅或棕色；有些顏色品系不準，幼鳥也很難分', '1'),
+        r('life', '約 6～10 年，也有資料寫照顧得好可以到 10～12 年', '1,2'),
+        r('pers', '活潑好奇、溫和親人，很喜歡同伴', '1'),
+        r('voice', '愛吹口哨、嘰嘰喳喳；可以學很多字，但咬字沒有大型鸚鵡清楚，公鳥通常比較會說', '1'),
+        r('newbie', '很適合有小孩的家庭，也容易手養馴熟', '2'),
+        r('care', '每隻至少約 31×61×61 公分的籠子，越大越好；欄杆間距約 1.3 公分以下', '1,2'),
+        r('others', '可以單養、成對或成群；新鳥要先慢慢認識，不要直接放進同一籠', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸至少三分之二，其餘是蔬菜、水果和很少量的種子', '1'),
+        r('avoid', '酪梨、水果籽、巧克力、咖啡因、酒精、太鹹或太油的零食；不需要保健砂', '2')
+      ],
+      sources: [S.v_bud, S.p_bud]
+    },
+
+    {
+      id: 'lovebird',
+      group: 'small',
+      name: '牡丹鸚鵡',
+      members: '愛情鳥',
+      names: 'Lovebird（<i>Agapornis</i> 屬，最常見的是桃面牡丹 <i>Agapornis roseicollis</i>）',
+      lowSource: false,
+      cites: { badge: '桃面未列入，其他附錄二', level: 'mix',
+        note: '桃面牡丹沒有列入 CITES 附錄（鸚鵡目的四種例外之一）；其他種類的牡丹是附錄二。' },
+      profile: [
+        r('size', '全長約 13～16.5 公分，體重約 40～60 公克，依種類不同', '1'),
+        r('look', '多半是綠色為主；桃面、費氏、黃領黑頭等種類的頭部顏色不同，也有很多人工培育的顏色', '1'),
+        r('sex', '外表看不出公母，要驗血才能確定', '1'),
+        r('life', '約 10～15 年，最長約 20 年', '1'),
+        r('pers', '好奇、愛玩，喜歡躲在紙張下面或口袋裡；害怕或受威脅時會很有地盤性、會攻擊', '1'),
+        r('voice', '常常嘰嘰喳喳，不太會說話', '1'),
+        r('others', '兩隻一起養時，常常彼此感情比跟人更好；會追比牠大的鳥，甚至貓狗，要分開', '1'),
+        r('care', '至少約 60×60×90 公分的籠子；給紙張、軟木和安全玩具啃', '1')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，其餘是蔬菜和少量水果', '2'),
+        r('avoid', '酪梨、洋蔥；不需要保健砂', '2')
+      ],
+      sources: [S.v_love, S.vf_love]
+    },
+
+    {
+      id: 'parrotlet',
+      group: 'small',
+      name: '太平洋鸚鵡',
+      members: '口袋鸚鵡',
+      names: 'Pacific Parrotlet（<i>Forpus coelestis</i>）',
+      lowSource: false,
+      cites: { badge: '附錄二', level: 'II',
+        note: '太平洋鸚鵡是 CITES 附錄二。' },
+      profile: [
+        r('size', '全長約 13 公分，體重約 30 公克，是最小的寵物鸚鵡', '1'),
+        r('look', '原生色是綠色、尾巴短；另有藍、黃、白等顏色', '2'),
+        r('sex', '公鳥眼睛後面、背和翅膀有深藍色；母鳥沒有藍色，或只有較淡的顏色', '2'),
+        r('life', '平均約 8～12 年，也有活到二十幾年的；另一份資料寫 15～20 年', '2,1'),
+        r('pers', '體型小但個性像大型鸚鵡，好奇、膽大、有主見；常常互動會很親人，互動不夠可能會咬人、脾氣不好', '2'),
+        r('voice', '不會太吵，住公寓也可以；能學幾個字', '2'),
+        r('newbie', '可以當第一隻鳥，適合家裡小孩已上小學或更大的家庭', '2'),
+        r('others', '有地盤性，不要和其他種類的鳥同籠；對貓狗也可能有攻擊性，要隔開', '2,1'),
+        r('care', '欄杆間距約 0.6 公分；體型小，出籠時要全程看著，以免被踩到或卡住', '2')
+      ],
+      feed: [
+        r('staple', '適合大小的滋養丸為主，加少量切碎的蔬菜水果；種子只能偶爾給', '2'),
+        r('avoid', '含糖、油炸食物、垃圾食物、巧克力', '1')
+      ],
+      sources: [S.w_let, S.p_let]
+    },
+
+    {
+      id: 'linnie',
+      group: 'small',
+      name: '橫斑鸚鵡',
+      members: 'Lineolated Parakeet',
+      names: 'Lineolated Parakeet／Barred Parakeet／Linnie（<i>Bolborhynchus lineola</i>）',
+      lowSource: false,
+      cites: { badge: '附錄二', level: 'II',
+        note: '橫斑鸚鵡是 CITES 附錄二。' },
+      profile: [
+        r('size', '全長約 16 公分，體重約 42～52 公克', '1'),
+        r('look', '綠色為主，背上有黑色橫紋；人工培育有很多顏色', '1'),
+        r('sex', '母鳥背上的黑色橫紋比公鳥細', '1'),
+        r('life', '15 年以上', '1'),
+        r('voice', '叫聲輕柔，但傳得遠', '1'),
+        r('care', '喜歡攀爬，多放站架、鞦韆、繩子和梯子；給淺水盆洗澡；飼養空間長度至少約 1.2 公尺', '1')
+      ],
+      feed: [
+        r('staple', '小型種子、綠葉菜、結穗的草、蛋類副食和完整滋養丸（來源未給具體百分比）', '1'),
+        r('avoid', '葵花子要限量', '1')
+      ],
+      sources: [S.t_lin]
+    },
+
+    {
+      id: 'bourke',
+      group: 'small',
+      name: '秋草鸚鵡',
+      members: '伯克氏鸚鵡',
+      names: 'Bourke’s Parakeet（<i>Neopsephotus bourkii</i>）',
+      lowSource: false,
+      cites: { badge: '附錄二', level: 'II',
+        note: '秋草鸚鵡是 CITES 附錄二。' },
+      profile: [
+        r('size', '全長約 18～23 公分，體重約 42～49 公克', '1'),
+        r('look', '背部棕色，胸腹粉紅色，翅膀和尾巴有藍色', '1,2'),
+        r('sex', '公鳥額頭有藍色；母鳥整體顏色較淡', '2'),
+        r('life', '約 12 年；也有資料寫人工飼養約 5～8 年', '2,1'),
+        r('pers', '安靜、溫馴', '1'),
+        r('voice', '輕柔的啾啾聲，比虎皮更小聲', '1,2'),
+        r('care', '喜歡飛，飼養空間要長，室內吊籠長度建議至少約 1.8 公尺；給樹枝和洗澡的地方', '2')
+      ],
+      feed: [
+        r('wild', '草籽、野草和相思樹的種子、嫩芽；清晨和黃昏覓食', '1'),
+        r('staple', '小型種子、綠葉菜、結穗的草、水果、蛋類副食和完整飼料（來源未給具體百分比）', '2'),
+        r('avoid', '葵花子要限量', '2')
+      ],
+      sources: [S.a_bou, S.t_bou]
+    },
+
+    {
+      id: 'ringneck',
+      group: 'large',
+      name: '環頸鸚鵡',
+      members: '月輪',
+      names: 'Indian Ringneck／Rose-ringed Parakeet（<i>Psittacula krameri</i>）',
+      lowSource: false,
+      cites: { badge: '未列入', level: '',
+        note: '環頸鸚鵡沒有列入 CITES 附錄（鸚鵡目的四種例外之一）。' },
+      profile: [
+        r('size', '全長約 40 公分，包含很長的尾巴', '1'),
+        r('sex', '多數公鳥脖子上有一圈黑線', '2'),
+        r('life', '約 25～30 年', '1,2'),
+        r('pers', '聰明、活潑、需要同伴；也比較獨立，不一定隨時想和人互動', '2,1'),
+        r('voice', '很會說話，但可能相當吵，養之前要想一下家裡適不適合', '2'),
+        r('care', '尾巴長，籠子要比同體型的鳥更大，至少約 61×61×91 公分，欄杆間距約 1.9 公分以下；每天要有人看著出籠活動', '1,2'),
+        r('mood', '可能會咬人，平常要每天溫和地互動；給覓食玩具，避免無聊', '2'),
+        r('health', '什麼都愛啃，要避開含鉛、鋅的金屬，以免中毒', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸約 60～70%，每天給蔬菜水果，種子當零食', '1'),
+        r('avoid', '酪梨、巧克力、洋蔥、大蒜、大黃', '2')
+      ],
+      sources: [S.c_ring, S.s_ring]
+    },
+
+    {
+      id: 'cockatoo-blue-eyed',
+      group: 'large',
+      name: '藍眼巴丹',
+      members: 'Blue-eyed Cockatoo',
+      names: 'Blue-eyed Cockatoo（<i>Cacatua ophthalmica</i>）',
+      lowSource: false,
+      cites: { badge: '附錄二', level: 'II',
+        note: '藍眼巴丹是 CITES 附錄二。' },
+      profile: [
+        r('size', '全長約 50 公分，體重約 500～570 公克', '1'),
+        r('look', '白色，冠羽往後彎、帶一些黃色；眼睛周圍一圈亮藍色', '1'),
+        r('sex', '公鳥眼睛深棕色，母鳥紅棕色；幼鳥是灰色', '1'),
+        r('life', '約 40～50 年', '1'),
+        r('voice', '叫聲大、帶鼻音', '1'),
+        r('newbie', '巴丹類需要大量照顧和陪伴，咬力強，不適合有幼兒的家庭', '2'),
+        r('care', '需要很多陪伴和籠外時間；愛啃，要一直有安全的木頭、紙板玩具，不然會咬家具', '2'),
+        r('health', '羽粉很多，不建議呼吸道過敏的人養；每天噴水或淋浴可以減少粉塵', '2'),
+        r('mood', '缺少關注時容易大叫、破壞東西，也可能啄自己的羽毛；摸頭就好，不要摸身體，以免刺激發情', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，每天給適量蔬菜，水果和種子當零食', '3,2'),
+        r('avoid', '酪梨、洋蔥不能給；不需要保健砂', '3')
+      ],
+      sources: [S.t_blue, S.v_too, S.vf_too]
+    },
+
+    {
+      id: 'cockatoo-moluccan',
+      group: 'large',
+      name: '朱冠巴丹',
+      members: '摩鹿加巴丹・鮭色鳳頭鸚鵡',
+      names: 'Moluccan／Salmon-crested Cockatoo（<i>Cacatua moluccensis</i>）',
+      lowSource: false,
+      cites: { badge: '附錄一', level: 'I',
+        note: '朱冠巴丹（<i>Cacatua moluccensis</i>）是 CITES 附錄一，也就是管制最嚴格的等級。' },
+      profile: [
+        r('size', '全長約 40～50 公分，體重約 775～935 公克', '1'),
+        r('look', '柔和的淺桃色，冠羽是深桃紅色', '1'),
+        r('sex', '公鳥眼睛黑色，母鳥深棕色', '1'),
+        r('life', '約 40～60 年', '1'),
+        r('pers', '通常溫和黏人，會特別親近一兩位家人', '2'),
+        r('voice', '可能非常大聲，傍晚最愛叫', '2,1'),
+        r('newbie', '巴丹類需要大量照顧和陪伴，咬力強，不適合有幼兒的家庭', '2'),
+        r('care', '需要很多陪伴和籠外時間；愛啃，要一直有安全的木頭、紙板玩具，不然會咬家具', '2'),
+        r('health', '羽粉很多，不建議呼吸道過敏的人養；每天噴水或淋浴可以減少粉塵', '2'),
+        r('mood', '缺少關注時容易大叫、破壞東西，也可能啄自己的羽毛；摸頭就好，不要摸身體，以免刺激發情', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，每天給適量蔬菜，水果和種子當零食', '3,2'),
+        r('avoid', '酪梨、洋蔥不能給；不需要保健砂', '3')
+      ],
+      sources: [S.t_mol, S.v_too, S.vf_too]
+    },
+
+    {
+      id: 'cockatoo-lesser-sulphur',
+      group: 'large',
+      name: '小葵花巴丹',
+      members: '小葵',
+      names: 'Lesser Sulphur-crested／Yellow-crested Cockatoo（<i>Cacatua sulphurea</i>）',
+      lowSource: false,
+      cites: { badge: '附錄一', level: 'I',
+        note: '小葵花巴丹（<i>Cacatua sulphurea</i>）是 CITES 附錄一，也就是管制最嚴格的等級。' },
+      profile: [
+        r('size', '全長約 33 公分，體重約 308～380 公克', '1'),
+        r('look', '白色，冠羽和耳羽是黃色', '1'),
+        r('sex', '公鳥眼睛深棕色，母鳥紅棕色；幼鳥是淺灰色', '1'),
+        r('life', '約 40～60 年', '1'),
+        r('pers', '比較容易緊張，非常好動', '2'),
+        r('voice', '叫聲刺耳，但比大葵花小一些', '1'),
+        r('newbie', '巴丹類需要大量照顧和陪伴，咬力強，不適合有幼兒的家庭', '2'),
+        r('care', '需要很多陪伴和籠外時間；愛啃，要一直有安全的木頭、紙板玩具，不然會咬家具', '2'),
+        r('health', '羽粉很多，不建議呼吸道過敏的人養；每天噴水或淋浴可以減少粉塵', '2'),
+        r('mood', '缺少關注時容易大叫、破壞東西，也可能啄自己的羽毛；摸頭就好，不要摸身體，以免刺激發情', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，每天給適量蔬菜，水果和種子當零食', '3,2'),
+        r('avoid', '酪梨、洋蔥不能給；不需要保健砂', '3')
+      ],
+      sources: [S.t_sul, S.v_too, S.vf_too]
+    },
+
+    {
+      id: 'cockatoo-goffin',
+      group: 'large',
+      name: '戈芬巴丹',
+      members: '戈芬氏鳳頭鸚鵡',
+      names: 'Goffin’s Cockatoo／Tanimbar Corella（<i>Cacatua goffiniana</i>）',
+      lowSource: false,
+      cites: { badge: '附錄一', level: 'I',
+        note: '戈芬巴丹（<i>Cacatua goffiniana</i>）是 CITES 附錄一，也就是管制最嚴格的等級。' },
+      profile: [
+        r('size', '全長約 32 公分，體重約 300 公克', '1'),
+        r('look', '小型白色巴丹，嘴巴和眼睛之間帶粉紅色', '1'),
+        r('sex', '公鳥眼睛棕黑色，母鳥偏紅色', '1'),
+        r('life', '40 年以上', '1'),
+        r('pers', '比較容易緊張，非常好動', '2'),
+        r('voice', '叫聲大而尖', '1'),
+        r('newbie', '巴丹類需要大量照顧和陪伴，咬力強，不適合有幼兒的家庭', '2'),
+        r('care', '需要很多陪伴和籠外時間；愛啃，要一直有安全的木頭、紙板玩具，不然會咬家具', '2'),
+        r('health', '羽粉很多，不建議呼吸道過敏的人養；每天噴水或淋浴可以減少粉塵', '2'),
+        r('mood', '缺少關注時容易大叫、破壞東西，也可能啄自己的羽毛；摸頭就好，不要摸身體，以免刺激發情', '2')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，每天給適量蔬菜，水果和種子當零食', '3,2'),
+        r('avoid', '酪梨、洋蔥不能給；不需要保健砂', '3')
+      ],
+      sources: [S.t_gof, S.v_too, S.vf_too]
+    },
+
+    {
+      id: 'java',
+      group: 'finch',
+      name: '文鳥',
+      members: '爪哇禾雀',
+      names: 'Java Sparrow／Java Finch（<i>Padda oryzivora</i>，也寫作 <i>Lonchura oryzivora</i>）',
+      lowSource: false,
+      cites: { badge: '附錄二', level: 'II',
+        note: '文鳥是 CITES 附錄二。' },
+      profile: [
+        r('size', '全長約 14～17 公分，體重約 22～28 公克', '1'),
+        r('look', '灰身、黑頭、白頰、粉紅腹部，嘴巴偏紅；人工培育有白、銀、淺褐等顏色', '2,3'),
+        r('sex', '公母外表很像，體型、眼圈和嘴巴只有些微差異，不容易分辨；只有公鳥會唱歌', '4'),
+        r('life', '約 8～10 年，也有動物園寫 15 年', '2,5'),
+        r('pers', '喜歡群居；從小由人手養的文鳥可以很親人', '2,4,3'),
+        r('voice', '雀鳥平常安靜，叫聲悅耳', '6'),
+        r('care', '兩隻以上一起養比較好；籠子要長不要高，一對至少約 61×36×46 公分，欄杆間距約 1 公分以下；放在安靜的地方；不要剪羽', '7')
+      ],
+      feed: [
+        r('wild', '主要吃米和其他種子，偶爾吃昆蟲', '2'),
+        r('staple', '滋養丸至少 70%，蔬菜水果約 20%，種子只佔一小部分；每隻每天的種子以 1 平茶匙為上限', '8'),
+        r('extra', '繁殖和下蛋期間需要較多蛋白質，可以少量給蛋粉或熟蛋；下蛋時要補鈣', '7,8'),
+        r('avoid', '酪梨、洋蔥、巧克力、咖啡因、酒精、太鹹的食物', '8'),
+        r('grit', '獸醫資料的看法不同。一種認為牠們會剝殼吃種子，不需要保健砂，吃太多可能阻塞腸胃；另一種建議提供磨碎的牡蠣殼砂補充鈣質，下蛋期間尤其需要。給之前請先問鳥醫', '8,7,9,10')
+      ],
+      sources: [S.c_java, S.b_java, S.k_java, S.h_java, S.e_java, S.v_fin, S.p_fin, S.vf_fin, S.aav, S.msd]
+    },
+
+    {
+      id: 'canary',
+      group: 'finch',
+      name: '金絲雀',
+      members: 'Canary',
+      names: 'Canary（<i>Serinus canaria</i>）',
+      lowSource: false,
+      cites: { badge: '未列入', level: '',
+        note: '金絲雀沒有列入 CITES 附錄。' },
+      profile: [
+        r('size', '全長約 13～14 公分，體重約 20～23 公克', '1'),
+        r('look', '有黃、橘、紅、白、棕等五十多種顏色組合', '1'),
+        r('sex', '外表很像，公鳥通常比較會唱；要確定可以請獸醫驗血', '1'),
+        r('life', '約 6～10 年，最長紀錄 20 年', '1'),
+        r('voice', '以歌聲出名，不會太大聲；換羽、有壓力、生病或剛換環境時可能不唱', '1,2'),
+        r('pers', '個性溫和，喜歡自己的空間，不喜歡被握在手裡', '1,2'),
+        r('newbie', '適合剛開始養鳥的人', '2'),
+        r('others', '建議一隻一籠；公鳥不要放一起，會打架', '2'),
+        r('care', '單隻至少約 31×31×61 公分的籠子，長一點比較好飛；要定期剪趾甲，不要剪羽', '1,2'),
+        r('health', '很會隱藏不舒服，叫聲、糞便或活動力改變就要儘快看獸醫', '1')
+      ],
+      feed: [
+        r('staple', '滋養丸約 75～80%，切碎的蔬菜水果約 20～25%，種子很少量', '3,1'),
+        r('avoid', '酪梨、水果籽、巧克力、咖啡因、酒精', '2'),
+        r('grit', '獸醫資料的看法不同。一種認為牠們會剝殼吃種子，不需要保健砂，吃太多可能阻塞腸胃；另一種建議提供磨碎的牡蠣殼砂補充鈣質，下蛋期間尤其需要。給之前請先問鳥醫', '3,2,4,5')
+      ],
+      sources: [S.v_can, S.p_can, S.vf_can, S.aav, S.msd]
+    },
+
+    {
+      id: 'gouldian',
+      group: 'finch',
+      name: '胡錦鳥',
+      members: '七彩文鳥',
+      names: 'Gouldian Finch（<i>Chloebia gouldiae</i>，也寫作 <i>Erythrura gouldiae</i>）',
+      lowSource: false,
+      cites: { badge: '未列入', level: '',
+        note: '胡錦鳥沒有列入 CITES 附錄。' },
+      profile: [
+        r('size', '全長約 14～15 公分，體重約 14 公克', '1,2'),
+        r('look', '背部綠色、胸部紫色、腹部黃色；頭部有黑、紅、黃三種，黑頭最常見、黃頭最少', '2,1'),
+        r('sex', '公鳥胸部是鮮豔的紫色，母鳥較淡；幼鳥是灰綠色，換上成鳥羽毛後就看得出來', '1'),
+        r('life', '約 5 年；雀鳥一般約 5～10 年，依種類不同', '1,3'),
+        r('pers', '很喜歡群居；雀鳥多半膽小，不喜歡被抓', '1,4,3'),
+        r('voice', '只有公鳥會唱歌；雀鳥平常安靜，叫聲悅耳', '1,4'),
+        r('care', '兩隻以上一起養比較好；籠子要長不要高，一對至少約 61×36×46 公分，欄杆間距約 1 公分以下；放在安靜的地方；不要剪羽', '3')
+      ],
+      feed: [
+        r('wild', '以草籽為主，雨季時高粱屬的種子很重要', '1'),
+        r('staple', '滋養丸至少 70%，蔬菜水果約 20%，種子只佔一小部分；每隻每天的種子以 1 平茶匙為上限', '5'),
+        r('extra', '繁殖和下蛋期間需要較多蛋白質，可以少量給蛋粉或熟蛋；下蛋時要補鈣', '3,5'),
+        r('avoid', '酪梨、洋蔥、巧克力、咖啡因、酒精、太鹹的食物', '5'),
+        r('grit', '獸醫資料的看法不同。一種認為牠們會剝殼吃種子，不需要保健砂，吃太多可能阻塞腸胃；另一種建議提供磨碎的牡蠣殼砂補充鈣質，下蛋期間尤其需要。給之前請先問鳥醫', '5,3,6,7')
+      ],
+      sources: [S.s_gou, S.w_gou, S.p_fin, S.v_fin, S.vf_fin, S.aav, S.msd]
+    },
+
+    {
+      id: 'zebra-finch',
+      group: 'finch',
+      name: '斑胸草雀',
+      members: '珍珠鳥・錦花鳥',
+      names: 'Zebra Finch（<i>Taeniopygia guttata</i>）',
+      lowSource: false,
+      cites: { badge: '未列入', level: '',
+        note: '斑胸草雀沒有列入 CITES 附錄。' },
+      profile: [
+        r('size', '全長約 10～11 公分，體重約 12 公克', '1'),
+        r('sex', '公鳥臉頰有橘色斑、嘴巴紅色；母鳥大致是灰色、嘴巴橘色；幼鳥嘴巴是黑色', '1'),
+        r('life', '圈養約 5～7 年', '1'),
+        r('pers', '很喜歡群居；手養的可以學會站在手指上，但不喜歡被握住', '1,2'),
+        r('voice', '只有公鳥會唱歌，每隻的歌聲都不同；母鳥也會叫', '1'),
+        r('care', '兩隻以上一起養比較好；籠子要長不要高，一對至少約 61×36×46 公分，欄杆間距約 1 公分以下；放在安靜的地方；不要剪羽', '2')
+      ],
+      feed: [
+        r('wild', '以種子為主，也吃水果、蔬菜和昆蟲', '1'),
+        r('staple', '滋養丸至少 70%，蔬菜水果約 20%，種子只佔一小部分；每隻每天的種子以 1 平茶匙為上限', '3'),
+        r('extra', '繁殖和下蛋期間需要較多蛋白質，可以少量給蛋粉或熟蛋；下蛋時要補鈣', '2,3'),
+        r('avoid', '酪梨、洋蔥、巧克力、咖啡因、酒精、太鹹的食物', '3'),
+        r('grit', '獸醫資料的看法不同。一種認為牠們會剝殼吃種子，不需要保健砂，吃太多可能阻塞腸胃；另一種建議提供磨碎的牡蠣殼砂補充鈣質，下蛋期間尤其需要。給之前請先問鳥醫', '3,2,4,5')
+      ],
+      sources: [S.a_zeb, S.p_fin, S.vf_fin, S.aav, S.msd]
     }
   ];
 })();
@@ -395,5 +871,20 @@ window.CARE_PHOTOS = {
   caique: { file: 'caique.jpg', pos: 'center', w: 600, h: 450, alt: "兩隻金凱（白腹凱克）", author: "TJ Lin", license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0', page: 'https://commons.wikimedia.org/wiki/File:Pionites_leucogaster_-two_perching-8a.jpg' },
   african: { file: 'african.jpg', pos: 'center', w: 600, h: 548, alt: "塞內加爾鸚鵡", author: "Arne Müseler", license: 'CC BY-SA 3.0 DE', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/de/deed.en', page: 'https://commons.wikimedia.org/wiki/File:Mohrenkopfpapagei1.jpg' },
   monk: { file: 'monk.jpg', pos: 'center', w: 600, h: 600, alt: "站在枝頭的和尚鸚鵡", author: "Charles J. Sharp", license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Monk_parakeet_(Myiopsitta_monachus)_Santiago.jpg' },
-  hawk: { file: 'hawk.jpg', pos: 'center', w: 600, h: 450, alt: "豎起扇形羽毛的鷹頭鸚鵡", author: "frank wouters", license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Deroptyus_accipitrinus_-head-3.jpg' }
+  hawk: { file: 'hawk.jpg', pos: 'center', w: 600, h: 450, alt: "豎起扇形羽毛的鷹頭鸚鵡", author: "frank wouters", license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Deroptyus_accipitrinus_-head-3.jpg' },
+  'cockatiel': { file: 'cockatiel.jpg', pos: 'center', w: 600, h: 450, alt: "站在枝頭的公玄鳳鸚鵡", author: "Ganatron – paulweberphoto.com", license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Cockatiel_3.jpg' },
+  'budgie': { file: 'budgie.jpg', pos: 'center', w: 600, h: 413, alt: "兩隻綠身黃臉的虎皮鸚鵡", author: "H. Zell", license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0', page: 'https://commons.wikimedia.org/wiki/File:Melopsittacus_undulatus_-_Vogelpark_Steinen_02.jpg' },
+  'lovebird': { file: 'lovebird.jpg', pos: 'center', w: 600, h: 450, alt: "桃面牡丹鸚鵡", author: "Charles J. Sharp", license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Rosy-faced_lovebird_(Agapornis_roseicollis_roseicollis).jpg' },
+  'parrotlet': { file: 'parrotlet.jpg', pos: 'center', w: 600, h: 450, alt: "公的太平洋鸚鵡，翅膀有深藍色", author: "Jhwodchuck at English Wikipedia", license: '公有領域', licenseUrl: 'https://commons.wikimedia.org/wiki/File:Forpus_coelestis_-_male_pet.jpg', page: 'https://commons.wikimedia.org/wiki/File:Forpus_coelestis_-_male_pet.jpg' },
+  'linnie': { file: 'linnie.jpg', pos: 'center', w: 600, h: 388, alt: "橫斑鸚鵡", author: "Timo Helgert", license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Bolborhynchus_lineola_-captive-8a.jpg' },
+  'bourke': { file: 'bourke.jpg', pos: 'center', w: 600, h: 452, alt: "站在樹枝上的秋草鸚鵡", author: "Dan Armbrust", license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Neopsephotus_bourkii_6383.jpg' },
+  'ringneck': { file: 'ringneck.jpg', pos: 'center', w: 600, h: 450, alt: "脖子有一圈線的公環頸鸚鵡", author: "Charles J. Sharp", license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Rose-ringed_parakeet_(Psittacula_krameri_borealis)_male_Jaipur_2.jpg' },
+  'cockatoo-blue-eyed': { file: 'cockatoo-blue-eyed.jpg', pos: 'center', w: 600, h: 402, alt: "藍眼巴丹，眼睛周圍一圈藍色", author: "Tobias", license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0', page: 'https://commons.wikimedia.org/wiki/File:Cacatua_ophthalmica_-Vogelpark_Walsrode_-upper_body-8a.jpg' },
+  'cockatoo-moluccan': { file: 'cockatoo-moluccan.jpg', pos: 'center', w: 600, h: 434, alt: "豎起桃紅色冠羽、張開翅膀的朱冠巴丹", author: "Len Charnoff from Sherwood, Oregon, US", license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Cacatua_moluccensis_excited.jpg' },
+  'cockatoo-lesser-sulphur': { file: 'cockatoo-lesser-sulphur.jpg', pos: 'center', w: 600, h: 455, alt: "站在枝頭的小葵花巴丹", author: "Christoph Moning", license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0', page: 'https://commons.wikimedia.org/wiki/File:Cacatua_sulphurea_107996448.jpg' },
+  'cockatoo-goffin': { file: 'cockatoo-goffin.jpg', pos: 'center', w: 600, h: 452, alt: "戈芬巴丹正面半身照", author: "Lee from Washington State, USA", license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0', page: 'https://commons.wikimedia.org/wiki/File:Cacatua_goffiniana_-pet_-upper_body-8a.jpg' },
+  'java': { file: 'java.jpg', pos: 'center', w: 600, h: 450, alt: "站在樹枝上的文鳥", author: "lwolfartist", license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Java_sparrow_condo_in_kihei_7.10.24_DSC_7839-topaz-denoiseraw.jpg' },
+  'canary': { file: 'canary.jpg', pos: 'center', w: 600, h: 450, alt: "橘黃色的金絲雀", author: "Yavor Momchilov Uzunov", license: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', page: 'https://commons.wikimedia.org/wiki/File:2_canaries_(serinus_canaria).jpg' },
+  'gouldian': { file: 'gouldian.jpg', pos: 'center', w: 600, h: 450, alt: "紅頭的胡錦鳥", author: "Nick Hobgood", license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0', page: 'https://commons.wikimedia.org/wiki/File:Erythrura_gouldiae.jpg' },
+  'zebra-finch': { file: 'zebra-finch.jpg', pos: 'center', w: 600, h: 455, alt: "公的斑胸草雀，臉頰有橘色斑", author: "Peripitus", license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', page: 'https://commons.wikimedia.org/wiki/File:Taeniopygia_guttata_-_profile_-_dundee_wildlife_park.jpg' }
 };

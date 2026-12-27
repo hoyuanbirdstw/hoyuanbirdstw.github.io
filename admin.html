@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AmJXgggUBJA429wsPJlu0ocolgJ8kT7rF2dw5XSfKJc=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-ai.hoyuanbirds.workers.dev; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ToAOPv4jYM8WmubE6xCRrxWpPCsFVyYH22+SDWEyDRI=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-ai.hoyuanbirds.workers.dev; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊後台</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -305,6 +305,11 @@
     <div class="field">
       <label for="f-species">照顧說明 <span class="hint">（網站會連到這種鳥的介紹）</span></label>
       <select class="input" id="f-species"><option value="">沒有對應的鳥種</option></select>
+    </div>
+    <div class="field" id="otherField" hidden>
+      <label for="f-species-other">鳥種名稱 <span class="hint">（只有後台看得到，網站不會顯示照顧說明的連結）</span></label>
+      <input class="input" id="f-species-other" maxlength="30" autocomplete="off" placeholder="例如：黑頭牡丹">
+      <p class="note" id="otherNote" hidden>資料庫還沒更新，這一格先不會存檔，其他欄位照常可以儲存。</p>
     </div>
     <div class="field">
       <label for="f-desc">一句介紹</label>
@@ -650,11 +655,31 @@
     return S.cols;
   }
 
+  // 「其他（自己填）」存在 species_other，要另外執行 supabase/add-species-other.sql 才有這一欄
+  var OTHER = '__other';
+  async function checkOther() {
+    if (S.otherCol === true) return true;
+    var r = await sb.from(TABLE).select('species_other').limit(1);
+    if (r.error && !isMissingCol(r.error)) throw r.error;
+    S.otherCol = !r.error;
+    return S.otherCol;
+  }
+  function showOther() {
+    var on = $('f-species').value === OTHER;
+    show('otherField', on);
+    if (on) checkOther().then(function (has) { show('otherNote', !has); }, function () {});
+  }
+  $('f-species').addEventListener('change', showOther);
+
   function option(sel, value, text) { var o = el('option', null, text); o.value = value; sel.appendChild(o); }
   option($('f-by'), '', '年'); option($('f-bm'), '', '月');
   for (var y = new Date().getFullYear(); y >= 2000; y--) option($('f-by'), String(y), y + ' 年');
   for (var mo = 1; mo <= 12; mo++) option($('f-bm'), (mo < 10 ? '0' : '') + mo, mo + ' 月');
-  (window.CARE_SPECIES || []).forEach(function (s) { option($('f-species'), s.id, s.name); });
+  (window.CARE_GROUPS || []).forEach(function (g) {
+    var og = el('optgroup'); og.label = g.name; $('f-species').appendChild(og);
+    (window.CARE_SPECIES || []).forEach(function (s) { if (s.group === g.id) option(og, s.id, s.name); });
+  });
+  option($('f-species'), OTHER, '其他（自己填）');
 
   function setSelect(id, value) {
     var s = $(id); s.value = value || '';
@@ -663,11 +688,12 @@
   function fillExtra(b) {
     var m = /^(\d{4})-(\d\d)$/.exec((b && b.birth_month) || '');
     setSelect('f-by', m && m[1]); setSelect('f-bm', m && m[2]);
-    setSelect('f-sex', b && b.sex); setSelect('f-species', b && b.species_id);
+    setSelect('f-sex', b && b.sex); setSelect('f-species', b && (b.species_id || (b.species_other ? OTHER : '')));
+    $('f-species-other').value = (b && b.species_other) || ''; showOther();
     TAGS.forEach(function (t) { $('f-' + t[0]).checked = !!(b && b[t[0]]); });
   }
   function extraData() {
-    var y = $('f-by').value, m = $('f-bm').value, d = { birth_month: y && m ? y + '-' + m : null, sex: $('f-sex').value || null, species_id: $('f-species').value || null };
+    var y = $('f-by').value, m = $('f-bm').value, d = { birth_month: y && m ? y + '-' + m : null, sex: $('f-sex').value || null, species_id: $('f-species').value === OTHER ? null : $('f-species').value || null };
     TAGS.forEach(function (t) { d[t[0]] = $('f-' + t[0]).checked; });
     return d;
   }
@@ -679,7 +705,8 @@
       description: $('f-desc').value.trim(),
       price: $('f-price').value.trim(),
       status: S.edit ? S.edit.status : '在店',
-      by: $('f-by').value, bm: $('f-bm').value, extra: extraData()
+      by: $('f-by').value, bm: $('f-bm').value, extra: extraData(),
+      other: $('f-species').value === OTHER ? $('f-species-other').value.trim() : ''
     };
   }
   function snapshot() { return JSON.stringify(formData()); }
@@ -851,6 +878,8 @@
       };
       var hasCols = await checkCols();
       if (hasCols) Object.assign(payload, d.extra);
+      var hasOther = await checkOther();
+      if (hasOther) payload.species_other = d.other || null;
       var r;
       if (e.id) {
         r = await sb.from(TABLE).update(payload).eq('id', e.id).select('id');
@@ -871,7 +900,8 @@
       S.loaded = false;
       goList();
       var skipped = !hasCols && (d.by || d.extra.sex || d.extra.species_id || TAGS.some(function (t) { return d.extra[t[0]]; }));
-      toast(skipped ? '已儲存，但出生年月、性別、標籤要等資料庫更新後才能存' : warn ? '已儲存（舊照片沒刪掉，不影響使用）' : '已儲存', skipped);
+      var noOther = !hasOther && !!d.other;
+      toast(skipped ? '已儲存，但出生年月、性別、標籤要等資料庫更新後才能存' : noOther ? '已儲存，但自己填的鳥種名稱要等資料庫更新後才能存' : warn ? '已儲存（舊照片沒刪掉，不影響使用）' : '已儲存', skipped || noOther);
     } catch (ex) {
       if (newPath) { try { await sb.storage.from(BUCKET).remove([newPath]); } catch (x) {} }   // 清掉剛傳的殘檔
       err.textContent = '沒有儲存成功：' + zhError(ex); err.hidden = false;
