@@ -33,7 +33,7 @@ function up(html) {
 const css = between('<style>\n', '</style>').slice(8).replace(/url\("(?!data:|\.\.\/)/g, 'url("../');
 const fontLink = (/<link rel="preload" as="font"[^>]*>\n/.exec(care) || [''])[0];
 const top = up(between('<!-- 公告列', '<main '));
-const bottom = up(between('<footer>', '<script src="announce.js">'));
+const bottom = up(between('<footer>', '<script src="line-config.js">'));
 const beacon = between('<!-- Cloudflare Web Analytics -->', '</body>');
 
 function pick(id) { // '主題/第幾個' → 內容
@@ -113,7 +113,7 @@ function page(a) {
 <!-- 由 tools/build-articles.js 產生，不要手動改 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(a.title)}｜禾園鳥坊</title>
 <link rel="icon" href="../favicon.ico" sizes="32x32">
@@ -156,8 +156,8 @@ ${refs.map(function (r) { return refLine(r, letter, body.includes('〔本店經�
 <p class="c-disc">本文為一般照顧資訊，不能取代獸醫診斷。${cat.extraDisclaimer ? ' ' + cat.extraDisclaimer : ''}</p>
 </article>
 <div class="g-close">
-<p>還有問題？傳 LINE 問我們</p>
-<a class="btn btn-line g-big" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>
+<p>還有問題嗎？</p>
+<a class="btn btn-main g-big" href="../ask.html">問小幫手</a>
 </div>
 <nav class="a-more" aria-label="同類文章">
 <h2>${cat.title}的其他文章</h2>
@@ -167,7 +167,9 @@ ${more.map(function (x) { return '<li><a href="' + x.slug + '.html">' + x.title 
 </nav>
 </main>
 
-${bottom}<script src="../announce.js"></script>
+${bottom}<script src="../line-config.js"></script>
+<script src="../ask-open.js"></script>
+<script src="../announce.js"></script>
 <script src="page.js"></script>
 ${beacon}</body>
 </html>
@@ -186,11 +188,11 @@ function askPage() {
   const url = SITE + 'ask.html', title = '常見問題小幫手｜禾園鳥坊', desc = '營業時間、地址、停車、寄宿費試算，還有養鳥的問題，先問問看小幫手。答不出來的，加 LINE 直接問老闆。';
   const head = between('<!-- 公告列', '<main ').replace(/ class="current" aria-current="page"/, '').replace('<a href="ask.html">', '<a href="ask.html" class="current" aria-current="page">');
   return `<!DOCTYPE html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" class="ak-full">
 <head>
 <!-- 由 tools/build-articles.js 產生，不要手動改 -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${title}</title>
@@ -217,55 +219,17 @@ ${fontLink}<link rel="stylesheet" href="care/page.css">
 </head>
 <body id="top">
 
-${head}<main class="wrap c-main k-main">
+${head}<main class="wrap c-main ak-main">
+<div class="ak-intro">
 <a class="c-home" href="index.html">← 回首頁</a>
 <h1>常見問題小幫手</h1>
-<p class="lead">先點下面的按鈕，或自己輸入問題。價格、有沒有某隻鳥，請直接加 LINE 問老闆。</p>
-
-<section class="k-sec" aria-label="常見問題" style="padding:0;border:0">
-<div class="k-quick" id="k-quick">
-<button type="button" data-k="hours" aria-pressed="false">營業時間</button>
-<button type="button" data-k="address" aria-pressed="false">地址</button>
-<button type="button" data-k="parking" aria-pressed="false">停車</button>
-<button type="button" data-k="boarding">寄宿費</button>
 </div>
-<div class="k-ans" id="k-fixed" role="status" hidden></div>
-</section>
-
-<section class="k-sec" id="ask" style="padding:0;border:0">
-<h2>自己輸入問題</h2>
-<form class="k-box" id="k-form">
-<p class="k-warn">由 AI 回覆，可能有誤，請勿輸入個人資料。</p>
-<label for="k-q">想問什麼？</label>
-<textarea class="sp-in" id="k-q" maxlength="100" rows="3" autocomplete="off" placeholder="例如：玄鳳可以活多久？"></textarea>
-<div class="k-row"><button class="btn btn-main" id="k-send" type="submit">送出</button><span class="k-n" id="k-n">0／100</span></div>
-<div id="k-ts"></div>
-<p class="k-fine">只根據這個網站的內容回答，每題分開回答，不會記得上一題，問題和回答都不儲存。鳥不舒服請直接看鳥科獸醫。</p>
-</form>
-<div class="k-ans" id="k-ans" role="status" hidden></div>
-</section>
-
-<section class="k-sec" id="boarding" style="padding:0;border:0">
-<h2>寄宿費試算</h2>
-<div class="k-box">
-<div class="k-fields">
-<div><label for="k-size">體型</label><select class="sp-in" id="k-size"><option value="small">中小型鳥</option><option value="big">大型鳥</option></select></div>
-<div><label for="k-days">天數</label><input class="sp-in" id="k-days" type="number" inputmode="numeric" min="1" max="90" step="1" value="1"></div>
-<div><label for="k-count">隻數</label><input class="sp-in" id="k-count" type="number" inputmode="numeric" min="1" max="30" step="1" value="1"></div>
-</div>
-<p class="k-sum" id="k-sum" role="status"></p>
-<p class="k-fine" id="k-each"></p>
-<p class="k-fine">天數算法和費用以店家確認為準。只收健康的成鳥，過年期間名額有限，請提早用電話或 LINE 預約。</p>
-</div>
-</section>
-
-<div class="g-close">
-<p>還是想直接問老闆？</p>
-<a class="btn btn-line g-big" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>
-</div>
+<div id="ask-root"></div>
+<noscript><p class="lead">小幫手需要開啟 JavaScript。您也可以<a href="https://lin.ee/Vwu8NPG">加 LINE</a> 或打電話 <a href="tel:+886423399125">04-2339-9125</a> 問我們。</p></noscript>
 </main>
 
-${between('<footer>', '<script src="announce.js">')}<script src="announce.js"></script>
+${between('<footer>', '<!-- 右下角「問小幫手」')}<script src="line-config.js"></script>
+<script src="announce.js"></script>
 <script src="care/page.js"></script>
 <script src="ask-config.js"></script>
 <script src="ask-rules.js"></script>

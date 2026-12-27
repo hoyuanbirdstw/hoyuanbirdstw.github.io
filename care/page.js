@@ -5,8 +5,8 @@
   var annc = document.getElementById('annc'), to = annc && annc.getAttribute('href');
   if (to && /\/care\//.test(location.pathname) && /^[a-z-]+\.html/.test(to)) annc.setAttribute('href', '../' + to);
 
-  var line = document.getElementById('helper').getAttribute('href');
-  document.querySelectorAll('[data-line]').forEach(function (a) { a.href = line; a.target = '_blank'; a.rel = 'noopener'; });
+  var line = window.LINE_URL; // 來源在 line-config.js；沒載入時照 HTML 裡寫的網址
+  if (line) document.querySelectorAll('[data-line]').forEach(function (a) { a.href = line; a.target = '_blank'; a.rel = 'noopener'; });
 
   var root = document.documentElement, menuBtn = document.getElementById('menu-btn'), drawer = document.getElementById('drawer');
   function setMenu(open, backFocus) {

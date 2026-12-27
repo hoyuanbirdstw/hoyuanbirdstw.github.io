@@ -1,0 +1,41 @@
+/* 「問小幫手」的入口。電腦：在目前頁面打開小視窗；手機、沒有 JavaScript 或載入失敗：照連結到 ask.html。
+   聊天視窗的程式和樣式在第一次按下時才載入，不影響網頁開啟速度。 */
+(function () {
+  'use strict';
+  var base = document.currentScript.src.replace(/ask-open\.js.*$/, ''), fab = document.getElementById('ask-fab'), loading = null;
+  function add(tag, attrs) {
+    return new Promise(function (yes, no) {
+      var e = document.createElement(tag); e.onload = yes; e.onerror = function () { e.remove(); no(new Error('load')); };
+      Object.keys(attrs).forEach(function (k) { e[k] = attrs[k]; }); document.head.appendChild(e);
+    });
+  }
+  function load() {
+    if (!loading) {
+      loading = Promise.all([add('link', { rel: 'stylesheet', href: base + 'ask.css' }), window.ASK_CONFIG || add('script', { src: base + 'ask-config.js' }), window.ASK_RULES || add('script', { src: base + 'ask-rules.js' })])
+        .then(function () { return add('script', { src: base + 'ask.js' }); });
+      loading.catch(function () { loading = null; });
+    }
+    return loading;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href$="ask.html"]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !matchMedia('(min-width: 761px)').matches) return;
+    e.preventDefault();
+    // 從選單打開時，選單會關起來，關閉視窗後焦點回到右下角按鈕
+    var from = a.closest('.drawer') ? fab : a;
+    load().then(function () { window.ASK_CHAT.open(from, fab); }).catch(function () { location.href = a.href; });
+  });
+  // 畫面上已經有「問小幫手」按鈕時，右下角的先收起來，不重複（養鳥知識頁的按鈕是程式產生的，所以每次重新找）
+  var tick = 0;
+  function near() {
+    tick = 0;
+    var hit = Array.prototype.some.call(document.querySelectorAll('main .btn[href$="ask.html"], section .btn[href$="ask.html"]'), function (b) { var r = b.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; });
+    fab.classList.toggle('near', hit);
+  }
+  function soon() { if (!tick) tick = requestAnimationFrame(near); }
+  if (fab) {
+    addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon); addEventListener('load', soon);
+    if (window.ResizeObserver) new ResizeObserver(soon).observe(document.body);
+    soon();
+  }
+})();

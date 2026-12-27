@@ -1,36 +1,75 @@
-/* 小幫手頁 ask.html 專用的樣式，其他共用樣式在 care/page.css */
-.k-main { max-width: 760px; }
-.k-main h1 { margin: 24px 0 6px; font-size: 32px; }
-.k-main h2 { margin: 0 0 10px; font-size: 24px; }
-.k-sec { margin-top: 32px; }
-.k-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.k-quick button { min-height: 52px; padding: 10px; font: inherit; font-weight: 700; color: var(--link); background: var(--bg); border: 2px solid var(--link); border-radius: 8px; cursor: pointer; }
-.k-quick button:hover, .k-quick button[aria-pressed="true"] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
-.k-ans { margin-top: 16px; padding: 18px 20px; background: var(--shop-bg); border: 1.5px solid var(--link); border-radius: 8px; scroll-margin-top: calc(var(--head-h) + 12px); }
-.k-ans[hidden] { display: none; }
-.k-ans .k-q { margin: 0 0 8px; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
-.k-ans .k-tag { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border: 1.5px solid var(--link); border-radius: 999px; color: var(--link); font-size: 15px; font-weight: 700; }
-.k-ans .k-text { margin: 0; overflow-wrap: anywhere; }
-.k-ans ul { margin: 10px 0 0; padding: 0; list-style: none; }
-.k-ans li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.k-ans .btn { margin-top: 12px; }
-.k-box { padding: 20px; border: 1.5px solid var(--line); border-radius: 8px; }
-.k-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
-.k-main label { display: block; margin-bottom: 6px; font-weight: 700; }
-.k-main select.sp-in { appearance: auto; }
-.k-sum { margin: 16px 0 0; font-size: 20px; font-weight: 700; }
-.k-fine { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
-.k-warn { margin: 0 0 14px; padding: 10px 14px; border-left: 5px solid var(--link); background: var(--shop-bg); font-weight: 700; }
-#k-q { min-height: 84px; resize: vertical; line-height: 1.6; }
-.k-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
-.k-row .btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
-.k-row .btn[disabled] { opacity: .6; cursor: default; }
-.k-n { color: var(--muted); font-size: 16px; }
-#k-ts:not(:empty) { margin-top: 12px; }
+/* 小幫手聊天視窗（ask.js）。顏色用每頁都有的共用變數 */
+.ak, .ak * { box-sizing: border-box; }
+.ak { --soft: var(--tint); display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; text-align: left; border: 1px solid var(--line); }
+.ak[hidden] { display: none; }
+.ak-pop { position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 390px; height: min(640px, calc(100vh - 40px)); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.28); }
+.ak-page { height: clamp(440px, calc(100vh - 330px), 720px); border-radius: 14px; }
+.ak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ak button { font: inherit; cursor: pointer; }
+.ak button[disabled] { cursor: default; opacity: .55; }
+.ak :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.ak-head :focus-visible { outline-color: var(--btn-ink); outline-offset: -4px; }
+
+.ak-head { flex: none; display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 6px 8px 6px 16px; background: var(--btn-bg); color: var(--btn-ink); }
+.ak-name { flex: 1; min-width: 0; line-height: 1.35; }
+.ak-name b { display: block; font-size: 18px; }
+.ak-name span { font-size: 14px; }
+.ak-x, .ak-line { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--btn-ink); text-decoration: none; }
+.ak-line { padding: 0 10px; font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.ak-x svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ak-page .ak-head { padding-left: 16px; }
+.ak-back { display: none; }
+
+.ak-quick { flex: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ak-quick button, .ak-choices button { min-height: 44px; padding: 4px 12px; border: 1.5px solid var(--link); border-radius: 999px; background: var(--bg); color: var(--link); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.ak-quick button { padding: 4px 8px; }
+.ak-quick button:not([disabled]):hover, .ak-choices button:not([disabled]):hover { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+
+.ak-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 14px 12px; }
+.ak-log:focus-visible { outline-offset: -3px; }
+.ak-log > :first-child { margin-top: auto; }
+.ak-msg { position: relative; max-width: 86%; padding: 10px 14px; border-radius: 16px; overflow-wrap: anywhere; }
+.ak-msg p { margin: 0; max-width: none; font-size: 16px; }
+.ak-bot { align-self: flex-start; background: var(--soft); border-bottom-left-radius: 4px; }
+.ak-me { align-self: flex-end; background: var(--btn-bg); color: var(--btn-ink); border-bottom-right-radius: 4px; }
+.ak-me p { color: inherit; white-space: pre-wrap; }
+.ak-tag { display: inline-block; margin-bottom: 4px; padding: 0 9px; border: 1.5px solid var(--link); border-radius: 999px; color: var(--link); background: var(--bg); font-size: 14px; font-weight: 700; }
+.ak-link { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; }
+.ak-linebtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; padding: 4px 18px; border-radius: 8px; background: #04843A; color: #FFFFFF; font-weight: 700; text-decoration: none; }
+.ak-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ak-choices button { white-space: normal; text-align: left; }
+.ak-typing { display: flex; align-items: center; gap: 10px; }
+.ak-dots { display: inline-flex; gap: 4px; }
+.ak-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: ak-dot 1.2s infinite; }
+.ak-dots i:nth-child(2) { animation-delay: .2s; }
+.ak-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes ak-dot { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ak-dots i { animation: none; } }
+
+.ak-form { flex: none; display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: end; margin: 0; padding: 10px 12px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.ak-form textarea { width: 100%; min-height: 48px; max-height: 120px; padding: 10px 14px; border: 1.5px solid var(--muted); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.6; resize: none; }
+.ak-send { min-width: 68px; height: 48px; border: 0; border-radius: 12px; background: var(--btn-bg); color: var(--btn-ink); font-weight: 700; }
+.ak-ts { grid-column: 1 / -1; }
+.ak-ts:empty { display: none; }
+.ak-left { grid-column: 2; font-size: 14px; color: var(--muted); text-align: right; }
+.ak-left:empty { display: none; }
+.ak-fine { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--muted); }
+
+/* ask.html */
+.ak-main h1 { margin: 24px 0 6px; font-size: 32px; }
+.ak-main { max-width: 760px; }
+.ak-main .ak { margin-top: 16px; }
+/* 電腦的 ask.html 上方頁首已經有 LINE 圖示，不重複 */
+.ak-page .ak-line { display: none; }
 @media (max-width: 760px) {
-  .k-main h1 { font-size: 28px; }
-  .k-quick { grid-template-columns: repeat(2, 1fr); }
-  .k-fields { grid-template-columns: 1fr 1fr; }
-  .k-fields > :first-child { grid-column: 1 / -1; }
-  .k-row .btn, .k-ans .btn { width: 100%; text-align: center; justify-content: center; }
+  /* 手機：全螢幕，高度跟著鍵盤縮放 */
+  .ak-full, .ak-full body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .ak-full .annc, .ak-full header, .ak-full footer, .ak-full .ak-intro { display: none; }
+  .ak-pop, .ak-main .ak { position: fixed; left: 0; right: 0; top: var(--ak-top, 0); bottom: auto; z-index: 50; width: auto; height: var(--ak-h, 100dvh); margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .ak-page .ak-head { padding-left: 4px; }
+  .ak-back, .ak-page .ak-line { display: inline-flex; }
+  .ak-short .ak-quick { flex-wrap: nowrap; overflow-x: auto; padding: 4px 12px; }
+  .ak-short .ak-quick button { flex: none; }
+  .ak-short .ak-fine { display: none; }
+  .ak-short .ak-head { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
 }

@@ -206,15 +206,16 @@
   .reviews:hover { color: #F0A624; }
   .copy { margin: 0; color: #A9A4A5; font-size: 15px; }
 
-  /* 右下角 LINE 按鈕 */
+  /* 右下角「問小幫手」按鈕。near：畫面上已經有同樣的按鈕；off：聊天視窗開著 */
   .helper { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; /* 比頁首(40)低，手機選單展開時不會被擋住 */
     display: flex; align-items: center; gap: 8px; padding: 12px 20px 12px 16px;
     background: var(--btn-bg); color: var(--btn-ink); text-decoration: none; font-weight: 700;
     border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
   .helper { transition: opacity .2s, transform .2s, visibility .2s; }
+  .helper.near, .helper.off { opacity: 0; visibility: hidden; }
   .helper svg { width: 26px; height: 26px; fill: var(--btn-ink); }
 
-  /* 手機與直向平板：主視覺改成上圖下字，右下角 LINE 按鈕在主視覺還在畫面時先收起來，避免蓋到主視覺的連結 */
+  /* 手機與直向平板：主視覺改成上圖下字，右下角按鈕在主視覺還在畫面時先收起來，避免蓋到主視覺的連結 */
   @media (max-width: 900px) {
     .helper.away { opacity: 0; visibility: hidden; transform: translateY(12px); }
     .hero { min-height: 0; align-items: flex-start; padding: clamp(250px, 62vw, 400px) 0 40px; }
@@ -521,19 +522,10 @@
     .g-topics .c-topic { font-size: 15px; padding: 12px 2px; }
   }
 
-  /* LINE 綠按鈕、LINE QR Code（QR Code 只在寬度 761px 以上顯示） */
+  /* LINE 綠按鈕 */
   .btn-line { background: #04843A; color: #FFFFFF; }
-  .line-qr { display: none; }
-  @media (min-width: 761px) {
-    .line-qr { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; }
-    .line-qr img { width: 132px; height: 132px; flex: none; border-radius: 8px; background: #FFFFFF; padding: 6px; border: 1px solid var(--line); }
-    .line-qr p { margin: 0; font-weight: 700; text-align: left; }
-    footer .line-qr { justify-content: center; margin: -4px 0 28px; }
-    footer .line-qr img { border-color: transparent; }
-  }
 
-  /* 手機版（≤760px）右下角 LINE 按鈕不顯示：頁首右上角已經有 LINE 和電話圖示。
-     元素要保留，它的 href 是全站 LINE 連結的來源 */
+  /* 手機版（≤760px）右下角按鈕不顯示：小幫手從選單、首頁按鈕和文章最後的按鈕進入 */
   @media (max-width: 760px) {
     .helper { display: none; }
   }
