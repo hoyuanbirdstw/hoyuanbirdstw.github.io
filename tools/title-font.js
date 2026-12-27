@@ -31,7 +31,7 @@ const sha = function (b) { return crypto.createHash('sha256').update(b).digest('
 function titles() {
   const out = [];
   const pages = fs.readdirSync(path.join(ROOT, 'care')).filter(function (f) { return /\.html$/.test(f); }).map(function (f) { return 'care/' + f; });
-  ['index.html', 'care.html'].concat(pages).forEach(function (file) {
+  ['index.html', 'care.html', 'ask.html'].concat(pages).forEach(function (file) {
     const html = read(file).replace(/<!--[\s\S]*?-->/g, '');
     const brand = /class="brand"[^>]*>[\s\S]*?<span>([^<]*)<\/span>/.exec(html);
     if (!brand) throw new Error(file + ' 找不到頁首店名');

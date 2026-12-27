@@ -1,4 +1,4 @@
-/* 產生養鳥知識的文章頁 care/*.html、共用樣式 care/page.css 和 sitemap.xml。不要手動改產生的檔案。
+/* 產生養鳥知識的文章頁 care/*.html、小幫手頁 ask.html、共用樣式 care/page.css 和 sitemap.xml。不要手動改產生的檔案。
 
        node tools/build-articles.js          重新產生
        node tools/build-articles.js --check  只檢查產生的檔案是不是最新，不是就回傳錯誤碼 1
@@ -174,6 +174,107 @@ ${beacon}</body>
 `;
 }
 
+// 小幫手頁：頁首、選單、頁尾和 care.html 一樣；程式在 ask.js，固定答案在 ask-rules.js
+function askPage() {
+  const g = {};
+  new Function('window', read('ask-rules.js'))(g);
+  const S = g.ASK_RULES.SHOP, home = read('index.html');
+  // 固定答案要和首頁寫的一致
+  [S.hours, S.address, S.parking, S.phone, '<span>大型鳥</span><b>$' + S.big + '／天</b>', '<span>中小型鳥</span><b>$' + S.small + '／天</b>'].forEach(function (x) {
+    if (!home.includes(x)) throw new Error('ask-rules.js 和 index.html 對不上：' + x);
+  });
+  const url = SITE + 'ask.html', title = '常見問題小幫手｜禾園鳥坊', desc = '營業時間、地址、停車、寄宿費試算，還有養鳥的問題，先問問看小幫手。答不出來的，加 LINE 直接問老闆。';
+  const head = between('<!-- 公告列', '<main ').replace(/ class="current" aria-current="page"/, '').replace('<a href="ask.html">', '<a href="ask.html" class="current" aria-current="page">');
+  return `<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- 由 tools/build-articles.js 產生，不要手動改 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>${title}</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="${url}">
+<meta name="description" content="${desc}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="禾園鳥坊">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="禾園鳥坊　台中霧峰在地鳥店">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${desc}">
+<meta name="twitter:image" content="${SITE}og-image.jpg">
+${fontLink}<link rel="stylesheet" href="care/page.css">
+<link rel="stylesheet" href="ask.css">
+</head>
+<body id="top">
+
+${head}<main class="wrap c-main k-main">
+<a class="c-home" href="index.html">← 回首頁</a>
+<h1>常見問題小幫手</h1>
+<p class="lead">先點下面的按鈕，或自己輸入問題。價格、有沒有某隻鳥，請直接加 LINE 問老闆。</p>
+
+<section class="k-sec" aria-label="常見問題" style="padding:0;border:0">
+<div class="k-quick" id="k-quick">
+<button type="button" data-k="hours" aria-pressed="false">營業時間</button>
+<button type="button" data-k="address" aria-pressed="false">地址</button>
+<button type="button" data-k="parking" aria-pressed="false">停車</button>
+<button type="button" data-k="boarding">寄宿費</button>
+</div>
+<div class="k-ans" id="k-fixed" role="status" hidden></div>
+</section>
+
+<section class="k-sec" id="ask" style="padding:0;border:0">
+<h2>自己輸入問題</h2>
+<form class="k-box" id="k-form">
+<p class="k-warn">由 AI 回覆，可能有誤，請勿輸入個人資料。</p>
+<label for="k-q">想問什麼？</label>
+<textarea class="sp-in" id="k-q" maxlength="100" rows="3" autocomplete="off" placeholder="例如：玄鳳可以活多久？"></textarea>
+<div class="k-row"><button class="btn btn-main" id="k-send" type="submit">送出</button><span class="k-n" id="k-n">0／100</span></div>
+<div id="k-ts"></div>
+<p class="k-fine">只根據這個網站的內容回答，每題分開回答，不會記得上一題，問題和回答都不儲存。鳥不舒服請直接看鳥科獸醫。</p>
+</form>
+<div class="k-ans" id="k-ans" role="status" hidden></div>
+</section>
+
+<section class="k-sec" id="boarding" style="padding:0;border:0">
+<h2>寄宿費試算</h2>
+<div class="k-box">
+<div class="k-fields">
+<div><label for="k-size">體型</label><select class="sp-in" id="k-size"><option value="small">中小型鳥</option><option value="big">大型鳥</option></select></div>
+<div><label for="k-days">天數</label><input class="sp-in" id="k-days" type="number" inputmode="numeric" min="1" max="90" step="1" value="1"></div>
+<div><label for="k-count">隻數</label><input class="sp-in" id="k-count" type="number" inputmode="numeric" min="1" max="30" step="1" value="1"></div>
+</div>
+<p class="k-sum" id="k-sum" role="status"></p>
+<p class="k-fine" id="k-each"></p>
+<p class="k-fine">天數算法和費用以店家確認為準。只收健康的成鳥，過年期間名額有限，請提早用電話或 LINE 預約。</p>
+</div>
+</section>
+
+<div class="g-close">
+<p>還是想直接問老闆？</p>
+<a class="btn btn-line g-big" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>
+</div>
+</main>
+
+${between('<footer>', '<script src="announce.js">')}<script src="announce.js"></script>
+<script src="care/page.js"></script>
+<script src="ask-config.js"></script>
+<script src="ask-rules.js"></script>
+<script src="ask.js"></script>
+${beacon}</body>
+</html>
+`;
+}
+
 // 每一題剛好用一次，不能漏也不能重複
 const used = [].concat.apply([], w.CARE_ARTICLES.map(function (a) { return a.from; })).sort();
 const want = [].concat.apply([], w.CARE_TOPICS.map(function (t) {
@@ -183,8 +284,9 @@ if (used.join() !== want.join()) throw new Error('有題目漏掉或重複：' +
 
 const files = { 'care/page.css': '/* 由 tools/build-articles.js 從 care.html 的 <style> 產生，不要手動改 */\n' + css };
 w.CARE_ARTICLES.forEach(function (a) { files['care/' + a.slug + '.html'] = page(a); });
+files['ask.html'] = askPage();
 files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ['', 'care.html'].map(function (u) { return '<url><loc>' + SITE + u + '</loc></url>\n'; }).join('') +
+  ['', 'care.html', 'ask.html'].map(function (u) { return '<url><loc>' + SITE + u + '</loc></url>\n'; }).join('') +
   w.CARE_ARTICLES.map(function (a) { return '<url><loc>' + SITE + 'care/' + a.slug + '.html</loc><lastmod>' + a.updated + '</lastmod></url>\n'; }).join('') + '</urlset>\n';
 
 const old = Object.keys(files).filter(function (f) { return !fs.existsSync(path.join(ROOT, f)) || read(f) !== files[f]; });

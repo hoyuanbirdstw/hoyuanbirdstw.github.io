@@ -10,7 +10,7 @@
    - updated：最後整理日期，內文有改才更新
    ========================================================= */
 window.CARE_ARTICLES = [
-  { slug: 'before-you-start', cat: 'beginner', title: '養鳥前要先想清楚什麼？鳥可以活多久？', from: ['beginner/0', 'faq/0'], refs: ['beginner/0'], icon: 'clock', updated: '2026-12-13' },
+  { slug: 'before-you-start', cat: 'beginner', title: '養鳥前要先想清楚什麼？鳥可以活多久？', from: ['beginner/0', 'faq/0'], refs: ['beginner/0', 'beginner/4'], icon: 'clock', updated: '2026-12-27' },
   { slug: 'cage', cat: 'beginner', title: '鳥籠要怎麼挑？可以放廚房或窗邊嗎？', from: ['beginner/1', 'beginner/2'], refs: ['beginner/1'], photo: { file: 'photos/shop/supplies/cages', w: 900, h: 1200, alt: '層架上擺著不鏽鋼外出籠、各種尺寸的鳥籠和巢箱' }, updated: '2026-12-13' },
   { slug: 'first-days', cat: 'beginner', title: '新鳥帶回家前後要做什麼？', from: ['beginner/3'], refs: ['beginner/2', 'beginner/3'], icon: 'home', updated: '2026-12-13' },
 
@@ -29,7 +29,7 @@ window.CARE_ARTICLES = [
   { slug: 'before-the-vet', cat: 'health', title: '帶鳥看醫生前，可以先做什麼？', from: ['health/3'], refs: ['health/2', 'health/3'], icon: 'cross', updated: '2026-12-13' },
 
   { slug: 'first-bird', cat: 'faq', title: '第一隻鳥要怎麼挑？去哪裡買？', from: ['faq/4', 'faq/2', 'faq/3'], refs: [], photo: { file: 'photos/shop/about/bird-room', w: 900, h: 1200, alt: '鳥舍走道兩側整齊排列的鳥籠' }, updated: '2026-12-27' },
-  { slug: 'big-parrots', cat: 'faq', title: '新手適合養大型鸚鵡嗎？鳥都會學說話嗎？', from: ['faq/1', 'faq/5'], refs: [], species: 'macaw', updated: '2026-12-13' },
+  { slug: 'big-parrots', cat: 'faq', title: '新手適合養大型鸚鵡嗎？鳥都會學說話嗎？', from: ['faq/1', 'faq/5'], refs: [], species: 'macaw', updated: '2026-12-27' },
   { slug: 'two-birds-and-pets', cat: 'faq', title: '可以養兩隻嗎？家裡有貓狗怎麼辦？', from: ['faq/6', 'faq/11'], refs: [], photo: { file: 'photos/shop/about/shop-cat', w: 1041, h: 1200, alt: '趴在貓抓板上休息的虎斑白襪貓' }, updated: '2026-12-13' },
   { slug: 'wing-clipping', cat: 'faq', title: '一定要剪羽嗎？', from: ['faq/7'], refs: [], icon: 'feather', updated: '2026-12-13' },
   { slug: 'cost', cat: 'faq', title: '養鳥每個月大概要花多少錢？', from: ['faq/12'], refs: [], icon: 'coin', updated: '2026-12-13' },

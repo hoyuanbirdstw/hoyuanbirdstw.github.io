@@ -17,7 +17,6 @@
     msdOwner: 'MSD 獸醫手冊（飼主版）',
     msdPro: 'MSD 獸醫手冊（專業版）',
     aav: 'AAV',
-    avian: 'Avian & Exotic Animal Hospital',
     vetclick: 'VetClick',
     lafeber: 'LafeberVet',
     vca: 'VCA 動物醫院'
@@ -35,7 +34,7 @@
       sub: '帶鳥回家前，先準備好這些',
       items: [
         { q: '養鳥是長期承諾嗎？鳥可以活多久？',
-          body: [{ p: '很多寵物鳥都很長壽。一般來說，虎皮鸚鵡可以活 10～12 年以上，玄鳳鸚鵡 15～20 年以上，大型鸚鵡甚至能陪伴你 25～50 年。決定養之前，請先想想這段時間的照顧、醫療費和陪伴時間。' }] },
+          body: [{ p: '很多寵物鳥都很長壽。依 MSD 獸醫手冊，虎皮鸚鵡約 5～10 年，玄鳳鸚鵡最長約 20 年，灰鸚鵡 30～50 年，巴丹 25～50 年，大型金剛 30～60 年。來源說法不同，例如玄鳳也有獸醫院寫約 10～14 年、最長紀錄 24 年，其他鳥種可以看「依鳥種查詢」。決定養之前，請先想想這段時間的照顧、醫療費和陪伴時間。' }] },
         { q: '籠子要怎麼挑？',
           body: [{ ul: [
             '<b>夠大最重要</b>：籠子太小會讓鳥有壓力。基本原則是，籠子的長、寬、高都要至少是鳥張開翅膀寬度的 1.5 倍，讓牠能伸展。養兩隻以上要再更大。',
@@ -55,10 +54,11 @@
           ] }] }
       ],
       refs: [
-        ref('壽命', 'avian', 'Basic Care for your Pet Bird', 'https://avianandexotic.com/care-sheets/birds/basic-care-for-your-pet-bird'),
+        ref('壽命', 'msdOwner', 'Choosing a Pet Bird', 'https://www.msdvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/choosing-a-pet-bird'),
         ref('籠子大小、方形籠、擺放位置、廚房油煙、合籠', 'msd', 'Providing a Home for a Bird', 'https://www.msdvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/providing-a-home-for-a-bird'),
         ref('新鳥先給獸醫檢查', 'msd', 'Importance of Veterinary Care in Pet Birds', 'https://www.msdvetmanual.com/bird-owners/routine-care-and-breeding-of-birds/importance-of-veterinary-care-in-pet-birds'),
-        ref('事先找好鳥醫', 'aav', 'Bird Owner Resources', 'https://www.aav.org/page/birdowners')
+        ref('事先找好鳥醫', 'aav', 'Bird Owner Resources', 'https://www.aav.org/page/birdowners'),
+        ref('玄鳳的壽命（另一種說法）', 'vca', 'Cockatiels – General Information', 'https://vcahospitals.com/know-your-pet/cockatiels-general')
       ]
     },
 
@@ -207,6 +207,8 @@
         { q: '新手適合養大型鸚鵡嗎？',
           body: [
             { p: '中小型的錐尾鸚鵡，以及亞馬遜、灰鸚鵡、金剛、巴丹這類大型鸚鵡，個性鮮明，需要飼主花更多時間和心力滿足牠們的社交和行為需求。也有人建議，想養大型鸚鵡的人，可以先從小一點的鸚鵡開始，熟悉鸚鵡的需求和習性。<span class="rk">〔B〕</span>' },
+            { p: 'PetMD 也認為巴丹不適合新手，灰鸚鵡適合養鳥經驗豐富、有耐心、時間充足的人。<span class="rk">〔K〕</span>' },
+            { shop: '<span class="rk">〔本店經驗〕</span>灰鸚鵡、傘巴、小黃帽適合新手，和上面的來源說法不同，請兩種看法都參考。灰鸚鵡需要很多陪伴和時間，建議先評估自己的時間和空間。' },
             { p: '以上只是建議，不是絕對。適不適合，還是要看您的時間、空間和經驗，歡迎到店和我們聊聊您的狀況。' }
           ] },
         { q: '要買幼鳥嗎？',
@@ -271,7 +273,8 @@
         { m: 'G', o: O.lafeber, t: 'Basic Information Sheet: Macaw', url: 'https://lafeber.com/vet/basic-information-sheet-for-the-macaw/' },
         { m: 'H', o: 'BirdTricks', t: 'Saliva Is Dangerous For Parrots', url: 'https://birdtricksstore.com/blogs/birdtricks-blog/saliva-is-dangerous-for-parrots', x: '（飼主社群網站，非獸醫撰寫）' },
         { m: 'I', o: 'Hepper', t: 'Pet Birds Cost', url: 'https://www.hepper.com/pet-birds-cost/', x: '（寵物資訊網站，非獸醫撰寫）' },
-        { m: 'J', o: '美國疾病管制與預防中心 CDC', t: 'Preventing Psittacosis', url: 'https://www.cdc.gov/psittacosis/prevention/index.html' }
+        { m: 'J', o: '美國疾病管制與預防中心 CDC', t: 'Preventing Psittacosis', url: 'https://www.cdc.gov/psittacosis/prevention/index.html' },
+        { m: 'K', o: 'PetMD', t: 'Top 10 Talking Birds', url: 'https://www.petmd.com/bird/top-talking-birds' }
       ]
     }
   ];

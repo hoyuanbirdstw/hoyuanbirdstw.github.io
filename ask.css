@@ -1,0 +1,36 @@
+/* 小幫手頁 ask.html 專用的樣式，其他共用樣式在 care/page.css */
+.k-main { max-width: 760px; }
+.k-main h1 { margin: 24px 0 6px; font-size: 32px; }
+.k-main h2 { margin: 0 0 10px; font-size: 24px; }
+.k-sec { margin-top: 32px; }
+.k-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.k-quick button { min-height: 52px; padding: 10px; font: inherit; font-weight: 700; color: var(--link); background: var(--bg); border: 2px solid var(--link); border-radius: 8px; cursor: pointer; }
+.k-quick button:hover, .k-quick button[aria-pressed="true"] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+.k-ans { margin-top: 16px; padding: 18px 20px; background: var(--shop-bg); border: 1.5px solid var(--link); border-radius: 8px; scroll-margin-top: calc(var(--head-h) + 12px); }
+.k-ans[hidden] { display: none; }
+.k-ans .k-q { margin: 0 0 8px; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+.k-ans .k-tag { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border: 1.5px solid var(--link); border-radius: 999px; color: var(--link); font-size: 15px; font-weight: 700; }
+.k-ans .k-text { margin: 0; overflow-wrap: anywhere; }
+.k-ans ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.k-ans li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.k-ans .btn { margin-top: 12px; }
+.k-box { padding: 20px; border: 1.5px solid var(--line); border-radius: 8px; }
+.k-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+.k-main label { display: block; margin-bottom: 6px; font-weight: 700; }
+.k-main select.sp-in { appearance: auto; }
+.k-sum { margin: 16px 0 0; font-size: 20px; font-weight: 700; }
+.k-fine { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+.k-warn { margin: 0 0 14px; padding: 10px 14px; border-left: 5px solid var(--link); background: var(--shop-bg); font-weight: 700; }
+#k-q { min-height: 84px; resize: vertical; line-height: 1.6; }
+.k-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.k-row .btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.k-row .btn[disabled] { opacity: .6; cursor: default; }
+.k-n { color: var(--muted); font-size: 16px; }
+#k-ts:not(:empty) { margin-top: 12px; }
+@media (max-width: 760px) {
+  .k-main h1 { font-size: 28px; }
+  .k-quick { grid-template-columns: repeat(2, 1fr); }
+  .k-fields { grid-template-columns: 1fr 1fr; }
+  .k-fields > :first-child { grid-column: 1 / -1; }
+  .k-row .btn, .k-ans .btn { width: 100%; text-align: center; justify-content: center; }
+}
