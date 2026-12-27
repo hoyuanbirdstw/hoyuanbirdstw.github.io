@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ch4+pCqieO2G4X3QrCnXDIPa/30bFWKR3cuzH1PMeQI=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VSnbqTrkyDj8GRHCzVV4oniyCaxT1mTxarsvAjxTZ44=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-ai.hoyuanbirds.workers.dev; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊後台</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -185,6 +185,20 @@
   .seg button[aria-checked="true"][data-st="在店"] { background: var(--st-avail-bg); color: var(--st-avail-ink); border-color: var(--st-avail-bg); }
   .seg button[aria-checked="true"][data-st="已預訂"] { background: var(--st-reserved-bg); color: var(--st-reserved-ink); border-color: var(--st-reserved-bg); }
   .seg button[aria-checked="true"][data-st="已售出"] { background: var(--st-sold-bg); color: var(--st-sold-ink); border-color: var(--st-sold-bg); }
+  /* AI 產生介紹 */
+  .ai { border: 2px solid var(--line); border-radius: 14px; padding: 14px 14px 16px; margin: 0 0 18px; min-width: 0; }
+  .ai legend { font-weight: 700; padding: 0 6px; }
+  .ai > .note { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
+  .ai .field { margin-bottom: 14px; }
+  .ai-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ai-check { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 12px; font-weight: 700; cursor: pointer; }
+  .ai-check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--btn-bg); }
+  .ai .msg { margin: 12px 0 0; }
+  .ai-out { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .ai-out .field:last-child { margin-bottom: 0; }
+  .ai-out textarea { min-height: 150px; }
+  .ai-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .ai-btns .btn { flex: 1 1 130px; padding: 0 12px; }
   .del-zone { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); }
 
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
@@ -268,6 +282,53 @@
       <label for="f-desc">一句介紹</label>
       <textarea class="input" id="f-desc" rows="3" maxlength="200" placeholder="例如：8 個月大，個性親人，適合新手"></textarea>
     </div>
+
+    <fieldset class="ai" id="ai">
+      <legend>AI 產生介紹</legend>
+      <p class="note">只會送出下面五欄，沒填的不會寫。請不要填價格和客人資料。</p>
+      <div class="field">
+        <label for="ai-breed">品種 <span class="hint">（產生時必填）</span></label>
+        <input class="input" id="ai-breed" maxlength="60" autocomplete="off" placeholder="例如：小太陽">
+      </div>
+      <div class="ai-two">
+        <div class="field">
+          <label for="ai-age">年紀</label>
+          <input class="input" id="ai-age" maxlength="40" autocomplete="off" placeholder="例如：8 個月">
+        </div>
+        <div class="field">
+          <label for="ai-sex">性別</label>
+          <input class="input" id="ai-sex" maxlength="40" autocomplete="off" placeholder="例如：公">
+        </div>
+      </div>
+      <div class="field">
+        <label for="ai-personality">個性</label>
+        <input class="input" id="ai-personality" maxlength="200" autocomplete="off" placeholder="例如：親人、活潑">
+      </div>
+      <div class="field">
+        <label for="ai-keywords">關鍵字</label>
+        <textarea class="input" id="ai-keywords" rows="2" maxlength="500" placeholder="例如：有腳環、會上手"></textarea>
+      </div>
+      <label class="ai-check"><input type="checkbox" id="ai-confirm"><span>我已確認這隻鳥的文件</span></label>
+      <button class="btn btn-block" id="aiBtn" type="button" disabled>AI 產生介紹</button>
+      <div class="msg" id="aiErr" role="alert" hidden></div>
+      <div class="ai-out" id="aiOut" hidden>
+        <p class="photo-note" id="aiNote" role="status"></p>
+        <div class="field">
+          <label for="ai-intro">網站介紹草稿</label>
+          <textarea class="input" id="ai-intro" rows="5"></textarea>
+          <div class="ai-btns">
+            <button class="btn" id="aiUse" type="button">放進介紹欄</button>
+            <button class="btn" id="aiCopyIntro" type="button">複製</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ai-post">LINE／臉書貼文草稿</label>
+          <textarea class="input" id="ai-post" rows="8"></textarea>
+          <div class="ai-btns"><button class="btn" id="aiCopyPost" type="button">複製</button></div>
+        </div>
+      </div>
+    </fieldset>
+
     <div class="field">
       <label for="f-price">價格 <span class="hint">（可不填）</span></label>
       <input class="input" id="f-price" maxlength="40" autocomplete="off" placeholder="例如：NT$1,200" aria-describedby="f-price-note">
@@ -393,6 +454,7 @@
 
   /* ---------------- 登入 ---------------- */
   function showLogin() {
+    aiReset();
     route = 'login'; S.user = null; S.birds = []; S.loaded = false; S.edit = null;
     showOnly('login');
     $('password').value = '';
@@ -441,6 +503,7 @@
 
   /* ---------------- 鳥寶清單 ---------------- */
   function openList() {
+    aiReset();
     route = 'list'; S.edit = null; showOnly('list');
     $('logout').disabled = false;       // 儲存／刪除期間會鎖住登出，回到清單要解鎖
     renderList();
@@ -581,6 +644,7 @@
   }
 
   async function openEdit(id) {
+    aiReset();
     var bird = null;
     if (id) {
       bird = S.birds.find(function (x) { return x.id === id; }) || null;
@@ -773,6 +837,88 @@
       setBusy(false);
     }
   });
+
+  /* ---------------- AI 產生介紹 ----------------
+     獨立的一區：失敗只在這區顯示提示，不影響儲存和上架。草稿不會自動儲存或發布 */
+  var AI_URL = 'https://hoyuan-ai.hoyuanbirds.workers.dev/';
+  var AI_FIELDS = ['breed', 'age', 'sex', 'personality', 'keywords'];
+  var AI_FAIL = 'AI 暫時無法使用，請稍後再試。上架功能不受影響。';
+  var aiJob = null, aiDraft = null;
+
+  function aiErr(text) { $('aiErr').textContent = text || ''; $('aiErr').hidden = !text; }
+  function aiBusy(on) { $('aiBtn').disabled = on || !$('ai-confirm').checked; $('aiBtn').textContent = on ? '產生中…' : (aiDraft ? '重新產生' : 'AI 產生介紹'); }
+
+  // 換頁、換一隻鳥、登出時：停止等待並清空
+  function aiReset() {
+    if (aiJob) { aiJob.abort(); aiJob = null; }
+    aiDraft = null;
+    AI_FIELDS.forEach(function (k) { $('ai-' + k).value = ''; });
+    $('ai-confirm').checked = false;
+    $('ai-intro').value = ''; $('ai-post').value = ''; $('aiNote').textContent = '';
+    show('aiOut', false); aiErr(''); aiBusy(false);
+  }
+
+  $('ai-confirm').addEventListener('change', function () { aiBusy(!!aiJob); });
+  // 換了品種就要重新確認
+  $('ai-breed').addEventListener('input', function () { $('ai-confirm').checked = false; aiBusy(!!aiJob); });
+
+  $('aiBtn').addEventListener('click', async function () {
+    if (aiJob || !S.edit || S.edit.saving || !$('ai-confirm').checked) return;
+    aiErr('');
+    var data = {}, total = 0;
+    AI_FIELDS.forEach(function (k) { data[k] = $('ai-' + k).value.trim(); total += Array.from(data[k]).length; });
+    if (!data.breed) { aiErr('請先填寫品種'); $('ai-breed').focus(); return; }
+    if (total > 500) { aiErr('內容太長，五個欄位合計最多 500 字，目前 ' + total + ' 字'); return; }
+    if (aiDraft && ($('ai-intro').value !== aiDraft.intro || $('ai-post').value !== aiDraft.post) &&
+        !confirm('草稿有改過，重新產生會蓋掉，要繼續嗎？')) return;
+
+    var job = aiJob = new AbortController();
+    var timer = setTimeout(function () { job.abort(); }, 45000);
+    aiBusy(true);
+    try {
+      var s = await sb.auth.getSession();
+      var token = s.data && s.data.session && s.data.session.access_token;
+      if (aiJob !== job) return;
+      if (!token) { aiErr('登入已過期，請重新登入後再用 AI'); return; }
+      var res = await fetch(AI_URL, {
+        method: 'POST', signal: job.signal, credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(Object.assign({ docsConfirmed: true }, data))
+      });
+      var out = await res.json();
+      if (aiJob !== job) return;
+      if (!res.ok || typeof out.intro !== 'string' || typeof out.post !== 'string') {
+        aiErr(typeof out.message === 'string' ? out.message : AI_FAIL); return;
+      }
+      aiDraft = { intro: out.intro, post: out.post };
+      $('ai-intro').value = out.intro; $('ai-post').value = out.post;
+      $('aiNote').textContent = (out.short ? '資料較少，介紹較短。' : '') + '這是草稿，請確認內容正確再使用。離開這頁草稿就會消失。';
+      show('aiOut', true);
+    } catch (e) {
+      if (aiJob === job) aiErr(job.signal.aborted ? 'AI 太久沒有回應，請再試一次。上架功能不受影響。' : AI_FAIL);
+    } finally {
+      clearTimeout(timer);
+      if (aiJob === job) { aiJob = null; aiBusy(false); }
+    }
+  });
+
+  $('aiUse').addEventListener('click', function () {
+    if (!S.edit || S.edit.saving) return;
+    var text = $('ai-intro').value.trim(), box = $('f-desc');
+    if (!text) { toast('草稿是空的', true); return; }
+    if (Array.from(text).length > box.maxLength) { toast('介紹欄最多 ' + box.maxLength + ' 字，請先刪短', true); return; }
+    if (box.value.trim() && box.value.trim() !== text && !confirm('「一句介紹」已經有文字，要換成這份草稿嗎？')) return;
+    box.value = text;
+    toast('已放進介紹欄，按「儲存」才會存檔');
+  });
+
+  async function aiCopy(id) {
+    var box = $(id);
+    try { await navigator.clipboard.writeText(box.value); toast('已複製'); }
+    catch (e) { box.focus(); box.select(); toast('無法自動複製，文字已選取，請手動複製', true); }
+  }
+  $('aiCopyIntro').addEventListener('click', function () { aiCopy('ai-intro'); });
+  $('aiCopyPost').addEventListener('click', function () { aiCopy('ai-post'); });
 
   /* ---------------- 啟動 ---------------- */
   function boot() {
