@@ -36,6 +36,11 @@
 .ak-tag { display: inline-block; margin-bottom: 4px; padding: 0 9px; border: 1.5px solid var(--link); border-radius: 999px; color: var(--link); background: var(--bg); font-size: 14px; font-weight: 700; }
 .ak-link { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; }
 .ak-linebtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; padding: 4px 18px; border-radius: 8px; background: #04843A; color: #FFFFFF; font-weight: 700; text-decoration: none; }
+.ak-birds { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
+.ak-birds li { padding: 10px 12px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.ak-birds b { font-size: 17px; }
+.ak-birds .ak-bt { padding: 6px 0 0; border: 0; background: none; font-size: 17px; font-weight: 700; color: var(--link); }
+.ak-bt span { display: block; color: var(--ink); font-size: 15px; font-weight: 400; }
 .ak-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ak-choices button { white-space: normal; text-align: left; }
 .ak-typing { display: flex; align-items: center; gap: 10px; }

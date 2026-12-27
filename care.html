@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fMqHrtlbpK3d2d1TCvM6Hc4pfYRReSZ4CwaqpjO3ykk=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-28RG026avdBwbdH9SvMJXJtD/pAltxSf7EPErT0X4Os=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>養鳥知識｜禾園鳥坊</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -754,7 +754,7 @@ var T = {
   /* 第一次養鳥 */
   guide: { quiz: '適合我的鳥', before: '養前須知', choose: '挑健康的鳥' },
   quizTitle: '哪種鳥適合我？',
-  quizSub: '回答 4 個問題，從本店販售過的鳥種裡推薦',
+  quizSub: '回答 4 個問題，依網站上的鳥種資料推薦',
   step: function (n, all) { return '第 ' + n + '／' + all + ' 題'; },
   prev: '← 上一題',
   result: '推薦給你',
@@ -765,8 +765,8 @@ var T = {
   sizeNote: '依照你其他的條件，下面也列出體型相近的鳥。',
   askHelp: '問小幫手',
   retry: '重新測驗',
-  fine: '結果只是參考，每隻鳥個性不同，歡迎到店看看或加 LINE 聊聊',
-  basis: '推薦依據：「依鳥種查詢」的體型、叫聲、適合新手、個性和情緒健康資料（含〔本店經驗〕）。',
+  fine: '推薦不代表店裡有現貨。結果只是參考，每隻鳥個性不同，歡迎到店看看或加 LINE 聊聊',
+  basis: '推薦依據：「依鳥種查詢」的體型、叫聲、適合新手、個性和情緒健康資料（含〔本店經驗〕）。第一次養鳥時，外部資料也認為適合新手的和〔本店經驗〕分開列。',
   questions: [
     { k: 'home', q: '住的地方？', a: [['apt', '公寓、鄰居很近'], ['house', '透天或不怕吵']] },
     { k: 'time', q: '每天能陪鳥多久？', a: [['low', '1 小時以內'], ['mid', '1～3 小時'], ['high', '3 小時以上']] },
@@ -1049,20 +1049,23 @@ var T = {
         }).join('') + '</div>' +
         (qs.step > 0 ? '<button type="button" class="g-prev" data-prev>' + T.prev + '</button>' : '');
     } else {
-      var recs = QUIZ.pick(qs.ans);
+      var recs = QUIZ.pick(qs.ans), shop = QUIZ.shop(qs.ans);
+      var card = function (r) {
+        var b = r.bird, p = PHOTOS[b.id];
+        var img = p ? speciesImg(p, 'width="104" height="104"') : '<span class="g-noimg"></span>';
+        return '<li class="g-rec">' + img + '<div class="g-rec-t"><h4>' + b.name + '</h4>' +
+          '<p><b>' + T.why + '</b>' + mark(r.text.why.join('；')) + '</p>' +
+          '<p class="g-warn">' + T.warn + mark(r.text.warn.join('；')) + '</p>' +
+          '<a class="g-go" href="#species/' + b.id + '">' + T.more + '</a></div></li>';
+      };
       var picked = Qs.map(function (q) { return q.a.filter(function (a) { return a[0] === qs.ans[q.k]; })[0][1]; }).join('／');
       var sameSize = recs.some(function (r) { return r.bird.size === qs.ans.size; });
       html += '<h3 class="g-qt" id="g-qt" tabindex="-1">' + T.result + '</h3>' +
         '<p class="g-picked">' + T.picked + picked + '</p>' +
-        (sameSize ? '' : '<p class="g-note">' + T.sizeNote + '</p>') +
-        '<ul class="g-recs">' + recs.map(function (r) {
-          var b = r.bird, p = PHOTOS[b.id];
-          var img = p ? speciesImg(p, 'width="104" height="104"') : '<span class="g-noimg"></span>';
-          return '<li class="g-rec">' + img + '<div class="g-rec-t"><h4>' + b.name + '</h4>' +
-            '<p><b>' + T.why + '</b>' + mark(r.text.why.join('；')) + '</p>' +
-            (r.text.warn.length ? '<p class="g-warn">' + T.warn + mark(r.text.warn.join('；')) + '</p>' : '') +
-            '<a class="g-go" href="#species/' + b.id + '">' + T.more + '</a></div></li>';
-        }).join('') + '</ul>' +
+        (QUIZ.isBig(qs.ans) ? '<p class="g-note">' + QUIZ.bigNote + '</p>' : sameSize ? '' : '<p class="g-note">' + T.sizeNote + '</p>') +
+        (qs.ans.time === 'low' ? '<p class="g-note">' + QUIZ.lowNote + '</p>' : '') +
+        (shop.length ? '<h4 class="g-zone" style="margin:22px 0 8px;font-size:20px">' + QUIZ.extTitle + '</h4>' : '') + '<ul class="g-recs">' + recs.map(card).join('') + '</ul>' +
+        (shop.length ? '<h4 class="g-zone" style="margin:22px 0 8px;font-size:20px">' + QUIZ.shopTitle + '</h4><p>' + QUIZ.shopNote + '</p><ul class="g-recs">' + shop.map(card).join('') + '</ul>' : '') +
         '<div class="g-end"><a class="btn btn-main g-big" href="ask.html">' + T.askHelp + '</a>' +
         '<button type="button" class="g-retry" data-retry>' + T.retry + '</button></div>' +
         '<p class="g-fine">' + T.fine + '</p><p class="g-fine">' + T.basis + '</p>';

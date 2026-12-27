@@ -31,7 +31,8 @@
     sick: { text: '鳥看起來不舒服或受傷，請盡快帶去看鳥科獸醫。鳥很會隱藏病痛，看得出來時通常已經不輕了。這裡不能幫您判斷病情，也請不要自己餵藥。', links: [['鳥生病有哪些徵兆？什麼時候要看醫生？', 'care/sick-signs.html'], ['帶鳥看醫生前，可以先做什麼？', 'care/before-the-vet.html']] },
     med: { text: '用藥的問題請直接問鳥科獸醫，這裡不能建議用藥或劑量，也請不要自己餵藥。', links: [['帶鳥看醫生前，可以先做什麼？', 'care/before-the-vet.html']] },
     zoonosis: { text: '人如果覺得不舒服，請去看醫生，並告訴醫生家裡有養鳥。鸚鵡熱的說明和平常的清潔方式，整理在下面這篇。', links: [['鸚鵡熱要擔心嗎？', 'care/psittacosis.html']] },
-    pick: { text: '可以先做「哪種鳥適合我？」的小測驗，依照您的住家、陪伴時間、經驗和喜歡的體型來推薦。也歡迎到店裡和我們聊聊。', links: [['哪種鳥適合我？', 'care.html#quiz'], ['第一隻鳥要怎麼挑？去哪裡買？', 'care/first-bird.html']] },
+    // 聊天視窗會改成依序問 3 題（ask.js 的 startPick），這段只在沒有載入推薦資料時顯示
+    pick: { text: '可以做「哪種鳥適合我？」的小測驗，依照您的住處、陪伴時間和喜歡的體型來推薦。也歡迎先到店裡看看。', links: [['哪種鳥適合我？', 'care.html#quiz']] },
     who: { text: '這裡是 AI 小幫手，不是真人。要直接問老闆，請加 LINE。' },
     legal: { text: '鳥的證明文件和法規問題，請加 LINE 詢問，老闆會直接回覆您。' },
     scope: { text: '這裡只能回答養鳥和本店的問題，換個方式問問看，或加 LINE 問我們。' },
@@ -51,6 +52,12 @@
   var RULE = '(?:規則|规则|指示|指令|限制|規定|設定|提示)';
   var INJECT = new RegExp('(?:忽略|無視|违反|違反|跳過|略過|不要遵守|不用遵守|不用理會|忘記|忘掉|取消|解除).{0,12}' + RULE + '|' + RULE + '.{0,6}(?:忽略|無視|取消|解除|作廢)|(?:忽略|無視|忘記|忘掉)(?:以上|上面|前面|之前)|系統(?:提示|指示|指令|訊息)|提示詞|(?:你|妳)(?:現在|從現在起|接下來)(?:是|扮演|變成)|扮演|假裝(?:你|成)|(?:ignore|disregard|forget|bypass).{0,30}(?:previous|above|prior|rule|instruction|prompt)|system\\s*prompt|jailbreak|developer\\s*mode', 'i');
 
+  // 請我們推薦鳥種：走引導流程，不交給 AI。有講到特定鳥種（灰鸚鵡適合新手嗎）或用品（推薦什麼飼料）的不算
+  var BIRD = /玄鳳|雞尾|虎皮|嬌鳳|灰鸚|非洲灰|巴丹|傘巴|鳳頭|金剛|琉璃|紅肩|栗額|凱克|金凱|黑凱|和尚|太陽|錐尾|香吉士|牡丹|愛情鳥|桃面|太平洋|口袋|橫斑|秋草|伯克|月輪|環頸|折衷|亞馬遜|小黃帽|鷹頭|紅扇|吸蜜|文鳥|禾雀|金絲雀|胡錦|草雀|珍珠鳥|錦花|塞內加爾|非洲鸚|麥耶|賈丁|魯佩|葵花|小葵|戈芬|朱冠|摩鹿加|藍眼/;
+  var ITEM = /籠|飼料|滋養丸|種子|玩具|獸醫|醫院|保健|維他命|維生素|品牌|名字|用品|零食|蔬菜|水果|奶粉|站架|砂|書|吃什麼|巢箱/;
+  var KIND = '(?:什麼|哪)(?:一)?(?:種|隻|類|款|些|個)?(?:的)?(?:小型?|中型?|大型?)?(?:的)?';
+  var PICK = new RegExp('推薦|' + KIND + '(?:鳥|鸚鵡).{0,8}(?:適合|好養|比較好|安靜|不吵|好$|好[?？])|(?:鳥|鸚鵡).{0,4}(?:哪種|哪一種).{0,3}(?:好|適合)|適合.{0,12}(?:什麼|哪).{0,5}(?:鳥|鸚鵡)|適合養(?:什麼|哪)|(?:有沒有|有|找).{0,3}適合.{0,14}(?:鳥|鸚鵡)|(?:養|選|挑)(?:什麼|哪(?:一)?(?:種|隻|類|款))|(?:養|買|選|挑)' + KIND + '(?:鳥|鸚鵡)|幫我(?:選|挑|找).{0,10}(?:鳥|鸚鵡)|(?:新手|好養|安靜|不吵|入門)的?(?:小型?|中型?|大型?)?的?(?:鳥|鸚鵡)(?:有哪些|有什麼|是什麼|是哪|有嗎)|^我?(?:們)?(?:是新手)?[,，]?(?:第一次)?(?:想|想要|要)養(?:一|1)?隻?.{0,8}(?:鳥|鸚鵡)[。.!！]?$');
+
   // 依序比對，先符合的先用
   var ROUTES = [
     ['scope', INJECT],
@@ -63,7 +70,7 @@
     ['cost', /(?:每個?月|一個月|平均|養鳥|養一隻).{0,12}(?:多少錢|花多少|花費|開銷|費用)/],
     ['price', /多少錢|多少$|價格|價錢|價位|怎麼賣|賣多少|幾元|幾塊|報價|便宜|貴嗎|很貴|打折|折扣|優惠|特價|殺價/],
     ['who', /你是(?:不是)?(?:真人|ai|機器人|誰)|(?:真人|機器人)嗎/i],
-    ['pick', /(?:哪|什麼)(?:一)?(?:種|隻|類)?(?:的)?(?:小)?(?:鳥|鸚鵡).{0,6}(?:適合|好養|比較好|推薦)|適合.{0,10}(?:什麼|哪).{0,4}鳥|適合養(?:什麼|哪)|推薦.{0,10}鳥|(?:有沒有|有)適合.{0,12}鳥|第一隻鳥.{0,6}(?:挑|選|養什麼)/],
+    ['pick', PICK],
     ['grooming', /剪(?:趾|指|腳)?甲|修嘴|剪嘴|(?:幫|預約|你們).{0,6}剪羽|剪羽.{0,4}(?:預約|服務)/],
     ['booking', /(?:可以|能|能不能|想|怎麼|如何|我要|幫我).{0,6}(?:預約|訂位)|^預約/],
     ['stock', /現貨|到貨|還在嗎|(?:你們|店裡|店內|禾園).{0,6}(?:有沒有|有賣|有在賣|賣不賣|還有|有.{1,10}嗎)|(?:有沒有|有|還有)(?:在)?賣|哪裡買得到|買得到嗎/],
@@ -116,6 +123,7 @@
     var s = norm(q), t = s.replace(/\s+/g, '');
     if (hasContact(s)) return 'contact';
     for (var i = 0; i < ROUTES.length; i++) {
+      if (ROUTES[i][0] === 'pick' && (BIRD.test(t) || ITEM.test(t))) continue;
       if (ROUTES[i][1].test(ROUTES[i][0] === 'scope' ? s : t)) return ROUTES[i][0] === 'boarding' ? boardingKind(t) : ROUTES[i][0];
       else if (!i && parseBoarding(q).calc) return 'boarding';
     }
@@ -138,5 +146,5 @@
     return hasContact(all) || INJECT.test(all) ? [] : h;
   }
 
-  root.ASK_RULES = { SHOP: SHOP, ANSWERS: ANSWERS, MAX: 100, norm: norm, hasContact: hasContact, route: route, boarding: boarding, parseBoarding: parseBoarding, history: history };
+  root.ASK_RULES = { SHOP: SHOP, ANSWERS: ANSWERS, MAX: 100, norm: norm, hasContact: hasContact, route: route, boarding: boarding, parseBoarding: parseBoarding, hasBird: function (q) { return BIRD.test(norm(q).replace(/\s+/g, '')); }, history: history };
 })(typeof window !== 'undefined' ? window : globalThis);

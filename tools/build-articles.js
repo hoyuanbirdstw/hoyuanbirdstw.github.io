@@ -233,6 +233,7 @@ ${between('<footer>', '<!-- 右下角「問小幫手」')}<script src="line-conf
 <script src="care/page.js"></script>
 <script src="ask-config.js"></script>
 <script src="ask-rules.js"></script>
+<script src="care-quiz.js"></script>
 <script src="ask.js"></script>
 ${beacon}</body>
 </html>

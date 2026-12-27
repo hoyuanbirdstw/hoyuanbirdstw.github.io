@@ -11,7 +11,7 @@
   }
   function load() {
     if (!loading) {
-      loading = Promise.all([add('link', { rel: 'stylesheet', href: base + 'ask.css' }), window.ASK_CONFIG || add('script', { src: base + 'ask-config.js' }), window.ASK_RULES || add('script', { src: base + 'ask-rules.js' })])
+      loading = Promise.all([add('link', { rel: 'stylesheet', href: base + 'ask.css' }), window.ASK_CONFIG || add('script', { src: base + 'ask-config.js' }), window.ASK_RULES || add('script', { src: base + 'ask-rules.js' }), window.CARE_QUIZ || add('script', { src: base + 'care-quiz.js' })])
         .then(function () { return add('script', { src: base + 'ask.js' }); });
       loading.catch(function () { loading = null; });
     }
