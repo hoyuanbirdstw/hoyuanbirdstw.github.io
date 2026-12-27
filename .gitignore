@@ -16,5 +16,6 @@ keepalive-worker/.env
 # LafeberVet 等來源的 PDF 原文（版權資料，不放上 GitHub）
 research-sources/
 
-# 本機專用規則（Claude Code 的 CLAUDE.local.md，不上傳）
+# 本機專用說明，不上傳
+CLAUDE.md
 CLAUDE.local.md
