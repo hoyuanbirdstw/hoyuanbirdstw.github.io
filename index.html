@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務（圖片、script、API、iframe）要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OW4ZaRzGEjMaAYmCbXqPSnxM5CkxIYYiAyyq1pTz8PM=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OW4ZaRzGEjMaAYmCbXqPSnxM5CkxIYYiAyyq1pTz8PM=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://cloudflareinsights.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊｜台中在地鳥店</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -52,7 +52,11 @@
 }
 </script>
 <link rel="preload" as="image" type="image/webp" href="photos/hero-1600.webp" imagesrcset="photos/hero-640.webp 640w, photos/hero-1024.webp 1024w, photos/hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/huninn-title.woff2" crossorigin>
 <style>
+  /* 標題字型：粉圓體（Huninn，SIL OFL 1.1，見 fonts/OFL.txt），只收標題用到的字，改標題後執行 node tools/title-font.js。
+     粉圓體只有一種粗細，宣告 400 700 讓瀏覽器不要再硬加粗；字型沒載入或缺字時用系統字體的粗體 */
+  @font-face { font-family: "Huninn"; src: url("fonts/huninn-title.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
   :root {
     --bg: #FFFFFF;
     --ink: #1A1718;
@@ -98,6 +102,7 @@
   a:focus-visible, button:focus-visible { outline: 3px solid #F0A624; outline-offset: 3px; border-radius: 4px; }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
   h1, h2, h3 { font-weight: 700; letter-spacing: 0.02em; }
+  .brand, h1, h2:not(.c-dname) { font-family: "Huninn", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
   .center { text-align: center; margin-left: auto; margin-right: auto; }
   .fill { background: var(--tint); color: var(--muted); padding: 0 6px; border-radius: 4px; }
 
