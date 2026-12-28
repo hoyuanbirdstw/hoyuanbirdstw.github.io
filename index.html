@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 安全設定：只允許列出的來源。加新的外部服務（圖片、script、API、iframe）要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fsbPctpwaMlasPE33iyc5AwJs0Haj1xMXU6T8fMH+rQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D7y5pcslNm4dIGZ26MEvU71W2RzyQKiJXAmjQZ5+AAQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊｜台中在地鳥店</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -53,372 +53,157 @@
 </script>
 <link rel="preload" as="image" type="image/webp" href="photos/hero-1600.webp" imagesrcset="photos/hero-640.webp 640w, photos/hero-1024.webp 1024w, photos/hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/huninn-title.woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
 <style>
-  /* 標題字型：粉圓體（Huninn，SIL OFL 1.1，見 fonts/OFL.txt），只收標題用到的字，改標題後執行 node tools/title-font.js。
-     粉圓體只有一種粗細，宣告 400 700 讓瀏覽器不要再硬加粗；字型沒載入或缺字時用系統字體的粗體 */
-  @font-face { font-family: "Huninn"; src: url("fonts/huninn-title.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-  :root {
-    --bg: #FFFFFF;
-    --ink: #1A1718;
-    --muted: #5E6466;
-    --link: #C7390A;
-    --line: #E3E6E6;
-    --board: #1A1718;
-    --icon-ink: #FFFFFF;
-    --btn-bg: #C7390A;
-    --btn-ink: #FFFFFF;
-    --tint: #EDF3F4;
-    --nav: #333333;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121011;
-      --ink: #F2EFEF;
-      --muted: #A9B3B5;
-      --link: #F0A624;
-      --line: #2E2A2B;
-      --board: #84A2A7;
-      --icon-ink: #121011;
-      --btn-bg: #F0A624;
-      --btn-ink: #121011;
-      --tint: #172022;
-      --nav: #F2EFEF;
-      color-scheme: dark;
-    }
-  }
-  * { box-sizing: border-box; }
-  picture { display: contents; } /* <picture> 不影響版面，樣式照樣寫在 img 上 */
-  picture > source { display: none; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
-    font-size: 17px; line-height: 1.75;
-  }
-  a { color: var(--link); }
-  a, button { touch-action: manipulation; -webkit-tap-highlight-color: rgba(199,57,10,.18); }
-  a:focus-visible, button:focus-visible { outline: 3px solid #F0A624; outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  h1, h2, h3 { font-weight: 700; letter-spacing: 0.02em; }
-  .brand, h1, h2:not(.c-dname) { font-family: "Huninn", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
-  .center { text-align: center; margin-left: auto; margin-right: auto; }
-  .fill { background: var(--tint); color: var(--muted); padding: 0 6px; border-radius: 4px; }
-
-  /* 公告列：網站主色底、白字、置中、單行。文字和連結寫在 announce.js（兩頁共用），字太長會自動縮小字級 */
-  .annc { display: block; height: 40px; padding: 0 12px; overflow: hidden; background: var(--btn-bg); color: var(--btn-ink);
-    font-size: 15px; font-weight: 700; line-height: 40px; letter-spacing: .04em; text-align: center; text-decoration: none;
-    white-space: nowrap; text-overflow: ellipsis; }
-  .annc[hidden] { display: none; }
-  .annc:hover { text-decoration: underline; }
-  .annc:focus-visible { outline: 3px solid var(--btn-ink); outline-offset: -5px; border-radius: 0; }
-
-  /* 頁首：左邊選單按鈕、中間店名、右邊 LINE 和電話；捲動時固定在上面。--head-h 是頁首高度，點錨點時會留出這段距離 */
-  :root { --head-h: 64px; }
-  [id] { scroll-margin-top: calc(var(--head-h) + 12px); }
-  header [id], .drawer [id], .drawer-mask, #annc { scroll-margin-top: 0; } /* 頁首和選單本身不用留，鍵盤 Tab 到這些按鈕時畫面才不會跳 */
-  header { position: sticky; top: 0; z-index: 40; background: var(--bg); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
-  .bar { max-width: 1240px; height: var(--head-h); margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-  .brand { justify-self: center; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; font-size: 24px; font-weight: 700; letter-spacing: .06em; color: var(--link); text-decoration: none; white-space: nowrap; }
-  .brand img { flex: none; border-radius: 8px; background: #FFFFFF; }
-  .brand span { overflow: hidden; text-overflow: ellipsis; }
-  .head-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px;
-    background: transparent; color: var(--ink); cursor: pointer; }
-  .head-btn:hover { background: var(--tint); }
-  .head-btn svg { width: 26px; height: 26px; flex: none; }
-  .head-btn .stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .head-btn .solid { fill: currentColor; }
-  .menu-btn { justify-self: start; }
-  .head-icons { justify-self: end; display: flex; gap: 4px; }
-  .head-icons .hi-line { color: #04843A; }
-
-  /* 側邊選單：從左邊滑出，打開時背景不能捲動（html 加上 .menu-open） */
-  .drawer-mask { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
-  .drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: min(320px, 86vw); overflow-y: auto; overscroll-behavior: contain;
-    padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); box-shadow: 4px 0 24px rgba(0,0,0,.2);
-    transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility .25s; }
-  .menu-open .drawer { transform: none; visibility: visible; }
-  .menu-open .drawer-mask { opacity: 1; visibility: visible; }
-  html.menu-open, html.menu-open body { overflow: hidden; }
-  @media (prefers-reduced-motion: reduce) { .drawer, .drawer-mask { transition: none; } }
-  .drawer-head { display: flex; align-items: center; justify-content: space-between; height: var(--head-h); padding: 0 8px 0 22px; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 700; }
-  .drawer ul { list-style: none; margin: 0; padding: 8px 12px 24px; }
-  .drawer li + li { border-top: 1px solid var(--line); }
-  .drawer a { display: flex; align-items: center; min-height: 54px; padding: 0 10px; color: var(--nav); text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: .04em; }
-  .drawer a:hover, .drawer a.current { color: var(--link); }
-
+  /* 首頁專用樣式。顏色、字級、頁首、選單、按鈕、頁尾在 site.css */
   /* 主視覺 */
-  .hero { position: relative; min-height: 560px; display: flex; align-items: center; padding: 80px 0;
-    background: #1A1718; box-shadow: 0 0 0 100vmax #1A1718; clip-path: inset(0 -100vmax); }
+  .hero { position: relative; min-height: 460px; display: flex; align-items: center; padding: 56px 0; background: #1A1718; box-shadow: 0 0 0 100vmax #1A1718; clip-path: inset(0 -100vmax); }
   .hero-bg { position: absolute; top: 0; left: 50%; width: 100vw; height: 100%; margin-left: -50vw; object-fit: cover; object-position: 70% 0%; }
-  .hero::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw;
-    background: linear-gradient(90deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.5) 35%, rgba(0,0,0,0) 65%); }
+  .hero::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: linear-gradient(90deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.5) 35%, rgba(0,0,0,0) 65%); }
   .hero-text { position: relative; z-index: 1; color: #FFFFFF; }
-  .hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.35; margin: 0 0 18px; max-width: 12em; }
-  .hero p { margin: 0 0 28px; max-width: 21em; color: rgba(255,255,255,.9); }
-  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 700; }
-  .btn-main { background: var(--btn-bg); color: var(--btn-ink); }
-  .btn-sub { border: 1.5px solid var(--link); color: var(--link); }
+  .hero h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.35; margin: 0 0 14px; max-width: 12em; }
+  .hero p { margin: 0 0 24px; max-width: 21em; color: rgba(255,255,255,.92); }
   .hero .btn-sub { border-color: #FFFFFF; color: #FFFFFF; }
-  .hero .hero-note { margin: 14px 0 0; font-size: 15px; color: rgba(255,255,255,.85); }
+  .hero .hero-note { margin: 14px 0 0; max-width: none; font-size: var(--t3); }
+  /* 營業狀態：一行字，不加外框 */
+  .open-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: 52px; padding: 10px 0; color: var(--muted); font-size: var(--t3); text-decoration: none; }
+  .open-bar:hover { text-decoration: underline; }
+  .open-tag { color: var(--ink); font-weight: 700; }
+  /* 前面的小圓點只是輔助，意思都寫在文字裡：綠＝營業中，灰＝打烊或公休，橘＝國定假日還沒確認 */
+  .open-tag::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #7B8385; }
+  .open-tag.open::before { background: #1F9D55; }
+  .open-tag.hol-check::before { background: #E07A00; }
+  .open-tag.off, .open-tag.hol-check { color: var(--accent); }
+  .only-m { display: none; }
 
-  /* 區塊 */
-  section { padding: 64px 0; border-top: 1px solid var(--line); }
-  section h2 { font-size: 32px; margin: 0 0 8px; }
-  .lead { color: var(--muted); margin: 0 0 8px; max-width: 34em; }
-  .lead.center { margin-left: auto; margin-right: auto; }
-  .tinted { background: var(--tint); box-shadow: 0 0 0 100vmax var(--tint); clip-path: inset(0 -100vmax); border-top: none; }
-
-  /* 最新消息：三張卡片（樣式同服務項目的 .service） */
-  .news-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; }
-  .news-card { display: flex; flex-direction: column; padding: 28px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-  .news-card h3 { font-size: 22px; margin: 0 0 8px; }
-  .news-card p { margin: 0 0 16px; color: var(--muted); }
-  .news-card .more { margin-top: auto; color: var(--link); font-weight: 700; }
-  .news-card:hover .more, .news-card:focus-visible .more { text-decoration: underline; }
-
-  /* 販售品牌：經銷標章＋品牌文字標籤（不放 logo 圖） */
-  .dealers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; margin: 32px 0 0; padding: 0; list-style: none; }
-  .dealers li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border: 2px solid var(--link); border-radius: 999px; color: var(--link); font-weight: 700; font-size: 19px; }
-  .dealers svg { width: 22px; height: 22px; flex: none; fill: currentColor; }
-  .brands { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; max-width: 760px; margin: 24px auto 0; padding: 0; list-style: none; }
-  .brands li { padding: 8px 18px; background: var(--tint); border-radius: 6px; font-weight: 700; }
-  .brand-ask { margin-top: 28px; color: var(--muted); }
-  .brand-ask a { font-weight: 700; display: inline-block; padding: 10px 2px; margin: -10px 0; }
-
-  /* 服務項目 */
-  .services { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
-  .service { padding: 28px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
-  .service h3 { font-size: 22px; margin: 0 0 8px; }
-  .service p { margin: 0 0 12px; }
-  .service p:last-child { margin-bottom: 0; }
-  .price-list { list-style: none; margin: 0; padding: 0; }
-  .price-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .price-list b { white-space: nowrap; }
-  /* 寄宿「只收健康的成鳥」：主色框線標籤，獨立一行放在價格上面 */
-  .must { display: block; width: fit-content; margin: 0 0 12px; padding: 6px 14px; border: 2px solid var(--link); border-radius: 6px; color: var(--link); font-weight: 700; }
-  .news-card .news-price { color: var(--ink); font-weight: 700; }
-  .news-price span { display: inline-block; }
-  .service .svc-more { display: inline-block; margin-top: 8px; padding: 10px 0; font-weight: 700; }
-  .service .svc-note { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
-  .service-contact { margin-top: 32px; justify-content: center; }
-  .svc-wide { grid-column: 1 / -1; }
-  .svc-wide .btn { min-height: 48px; }
-
-  /* 購物須知 */
-  .notice { max-width: 760px; margin: 32px auto 0; grid-template-columns: 6em 1fr; row-gap: 0; }
-  .notice dt, .notice dd { padding: 14px 0; border-top: 1px solid var(--line); }
-  .notice dt { font-weight: 700; color: var(--ink); }
-
-  /* 養鳥知識：6 張卡片（樣式同服務項目的 .service，加淡淡的陰影；整張可點，滑鼠移上去稍微浮起） */
-  .k-cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 24px; margin-top: 36px; }
-  .k-card { position: relative; display: block; padding: 24px 24px 48px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none;
-    box-shadow: 0 1px 3px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.05); transition: transform .2s ease, box-shadow .2s ease; }
-  .k-card:hover, .k-card:focus-visible { transform: translateY(-4px); box-shadow: 0 4px 8px rgba(0,0,0,.06), 0 12px 24px rgba(0,0,0,.09); }
-  .k-ico { --ico-bg: color-mix(in srgb, var(--link) 14%, var(--bg)); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ico-bg); }
-  .k-ico svg { width: 30px; height: 30px; fill: var(--link); }
-  .k-ico .cut { fill: var(--ico-bg); }
-  .k-ico .cut-line { fill: none; stroke: var(--ico-bg); stroke-width: 2.5; stroke-linecap: round; }
+  /* 區塊和卡片：不用框線，靠底色和留白分區。同一排等高 */
+  section { padding: 48px 0; }
+  .open-bar + section { padding-top: 24px; }
+  section h2 { margin: 0 0 4px; }
+  .card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border-radius: var(--r); background: var(--card); color: var(--ink); }
+  .card h3 { margin: 0 0 4px; }
+  .card p { margin: 0 0 10px; }
+  .card > :last-child { margin-bottom: 0; }
+  .tap { text-decoration: none; }
+  .tap p { color: var(--muted); font-size: var(--t3); line-height: 1.6; }
+  .tap:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+  .tap:focus-visible { border-radius: var(--r); }
+  .cards { display: grid; gap: var(--gap); margin: 20px 0 0; padding: 0; list-style: none; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .four { grid-template-columns: repeat(4, 1fr); }
+  .card .end { margin-top: auto; padding-top: 6px; }
+  .k-ico { margin-bottom: 8px; }
+  .k-ico svg { display: block; width: 32px; height: 32px; fill: var(--ink); }
+  .k-ico .cut { fill: var(--card); }
+  .k-ico .cut-line { fill: none; stroke: var(--card); stroke-width: 2.5; stroke-linecap: round; }
   .k-ico .cut-line.thick { stroke-width: 5; stroke-linejoin: round; }
-  .k-card h3 { font-size: 21px; margin: 14px 0 4px; }
-  .k-card p { margin: 0; color: var(--muted); font-size: 16px; }
-  .k-go { position: absolute; right: 20px; bottom: 14px; color: var(--link); font-size: 22px; font-weight: 700; line-height: 1; }
-  @media (prefers-reduced-motion: reduce) { .k-card { transition: none; } .k-card:hover, .k-card:focus-visible { transform: none; } }
-  .ask { margin: 44px auto 0; color: var(--muted); font-size: 19px; }
-  .ask a { font-weight: 700; display: inline-block; padding: 6px 2px; margin: -6px 0; }
+  .more { margin: 14px 0 0; }
+  .more a, .card .end > a:not(.btn), .line-link { padding: 11px 0; font-weight: 700; } /* 行內的內距只加大可以點的範圍，不撐開行高 */
+  .note { margin: 8px 0 0; color: var(--muted); font-size: var(--t3); }
+  #pick { margin: 0; }
+  .line-link { color: var(--line-ink); }
+  .sos a { color: var(--danger); }
+  .sec-act { margin-top: 20px; }
 
-  /* 販售鳥類 */
-  .bird-empty { margin-top: 28px; text-align: center; }
-  .bird-empty .btn { margin-top: 8px; min-height: 48px; }
-  #bird-loading { margin-top: 28px; }
-  .bird-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px; margin-top: 40px; }
-  .bird { margin: 0; }
-  .bird-photo { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--tint); display: grid; place-items: center; }
+  /* 在店鳥類 */
+  .bird-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px var(--gap); margin-top: 16px; }
+  .bird { display: flex; flex-direction: column; margin: 0; }
+  .bird-photo { position: relative; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; background: var(--tint); display: grid; place-items: center; }
   .bird-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .bird-photo svg { width: 40%; fill: var(--muted); opacity: .5; }
-  .badge { position: absolute; top: 10px; left: 10px; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 4px; background: var(--btn-bg); color: var(--btn-ink); }
-  .badge.reserved { background: #F0A624; color: #1A1718; }
-  .badge.sold { background: #6B6B6B; color: #FFFFFF; }
+  .badge { position: absolute; top: 8px; left: 8px; padding: 2px 10px; border-radius: 6px; background: #1A1718; color: #FFFFFF; font-size: var(--t3); font-weight: 700; }
+  .badge.reserved { background: #FFFFFF; color: #1A1718; }
+  .badge.sold { background: #5E6466; }
   .bird.is-sold .bird-photo img, .bird.is-sold .bird-photo svg { filter: grayscale(1); opacity: .55; }
-  .bird figcaption { padding-top: 12px; }
-  .bird h3 { font-size: 19px; margin: 0 0 2px; }
-  .bird p { margin: 0; color: var(--muted); font-size: 16px; }
-  .bird-ask { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 999px;
-    background: #04843A; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; }
+  .bird figcaption { flex: 1; display: flex; flex-direction: column; padding-top: 8px; }
+  .bird h3 { margin: 0; }
+  .bird p { margin: 0; color: var(--muted); font-size: var(--t3); line-height: 1.6; }
+  .bird-ask { display: flex; align-items: center; min-height: 44px; margin-top: auto; color: var(--line-ink); font-size: var(--t3); font-weight: 700; }
 
-  .bird .bird-meta { color: var(--ink); margin-top: 4px; }
-  .bird-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-  .bird-tags li { padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 15px; font-weight: 700; }
-  .bird-care { display: flex; align-items: center; min-height: 44px; margin-top: 2px; color: var(--link); font-size: 16px; font-weight: 700; }
-  #bird-backup { margin-top: 16px; }
-  /* 挑鳥時可以看這幾點：文字和 care.html#choose 相同 */
-  .pick { max-width: 860px; margin: 16px auto 0; padding: 12px 18px; border-radius: 10px; background: var(--tint); text-align: center; }
-  .pick a { display: inline-block; padding: 8px 0; font-weight: 700; }
-  /* 營業狀態（open-status.js） */
-  .open-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; min-height: 60px; padding: 10px 16px; margin-top: 20px; border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; text-align: center; }
-  .open-bar:hover { border-color: var(--link); }
-  .open-bar small { font-size: 15px; color: var(--muted); }
-  .open-tag { display: inline-block; padding: 3px 14px; border-radius: 999px; background: #5E6466; color: #FFFFFF; font-size: 16px; font-weight: 700; }
-  .open-tag.open { background: #04733A; }
-  .open-tag.off { background: #A32E08; }
-  .open-tag.hol-check { background: #7A4B00; border-radius: 12px; }
-  .visit dd .open-tag { margin-bottom: 6px; }
+  /* 服務 */
+  .card .must { color: var(--accent); font-weight: 700; }
+  .price-list { list-style: none; margin: 0; padding: 0; }
+  .price-list li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .price-list b { white-space: nowrap; }
+  .card .actions { align-items: center; gap: 4px 20px; }
 
-  /* 關於本店 */
-  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
-  .about p { margin: 0 0 16px; }
-  .about-main { margin: 0; }
-  .about-main img, .about-more img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--tint); }
-  .about-main img { object-position: 50% 55%; }
-  .about-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; align-items: start; }
-  .about-cat { margin: 0; }
-  .about-cat figcaption { margin-top: 8px; color: var(--muted); font-size: 16px; text-align: center; }
-  .about-more .about-cat img { object-position: 50% 72%; }
-  .about-more img { object-position: 50% 60%; }
+  /* 鳥用品：小照片在左、文字在右 */
+  .sup .card { flex-direction: row; align-items: center; gap: 14px; padding: 12px; }
+  .sup img { flex: none; width: 96px; height: 96px; object-fit: cover; border-radius: 8px; background: var(--tint); }
+  .sup h3 { margin: 0; }
+  .sup .card p { margin: 0; color: var(--muted); font-size: var(--t3); line-height: 1.5; }
+  .brands { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 20px 0 0; }
+  .dealer { font-weight: 700; color: var(--accent); }
 
-  .pic.about-hatch { max-width: 480px; margin: 4px 0 24px; }
-  /* 孵蛋機和孵蛋機裡的蛋兩張並排；都是 4:3（孵蛋機原圖是直式，由下一行裁成 4:3，蛋的照片本來就是 4:3） */
-  .hatch-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .about-hatch img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; }
-
-  /* 鳥用品：6 張分類卡片（都有照片；.sup-ico 是沒有照片時備用的圖示樣式） */
-  .sup-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; margin-top: 40px; }
-  .sup-card { margin: 0; }
-  .sup-card img, .sup-ico { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--tint); }
-  .sup-ico { display: grid; place-items: center; color: var(--link); }
-  .sup-ico svg { width: 50%; fill: var(--link); }
-  .sup-card .sup-more { margin-top: 6px; color: var(--ink); font-weight: 700; }
-  .sup-card h3 { font-size: 21px; margin: 14px 0 2px; }
-  .sup-card p { margin: 0; color: var(--muted); font-size: 16px; }
-
-  /* 照片下的小字圖說 */
-  .pic { margin: 0; }
-  .pic img { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--tint); }
-  .pic figcaption { margin-top: 8px; color: var(--muted); font-size: 16px; }
-
-  /* 店面照片 */
-  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 200px; gap: 12px; margin-top: 36px; }
-  .shot { position: relative; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--tint); cursor: zoom-in; font: inherit; color: var(--muted); }
-  .shot.big { grid-column: span 2; grid-row: span 2; }
+  /* 關於本店、到店資訊 */
+  .about-text { max-width: 46em; margin: 8px 0 0; }
+  .gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 160px; gap: var(--gap); margin-top: 20px; }
+  .shot { position: relative; padding: 0; border: 0; border-radius: var(--r); overflow: hidden; background: var(--line); color: var(--ink); font: inherit; cursor: zoom-in; }
+  .shot.big { grid-row: span 2; }
   .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .shot .ph { display: none; }
-  .shot.empty { cursor: default; border: 2px dashed var(--line); }
-  .shot.empty .ph { display: grid; place-items: center; height: 100%; text-align: center; font-size: 16px; }
-  .shot.empty .ph small { font-size: 14px; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 12px; background: rgba(0,0,0,.66); color: #FFFFFF; font-size: var(--t3); line-height: 1.6; text-align: left; }
   .viewer { border: 0; padding: 0; background: transparent; max-width: 92vw; max-height: 90vh; }
   .viewer::backdrop { background: rgba(0,0,0,.82); }
   .viewer img { display: block; max-width: 92vw; max-height: 86vh; border-radius: 6px; }
-  .viewer button { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #FFFFFF; color: #1A1718; font-size: 22px; cursor: pointer; }
-
-  /* 到店資訊 */
-  .visit { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-  dl { margin: 0; display: grid; grid-template-columns: 5.5em 1fr; row-gap: 14px; }
+  .viewer button { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #FFFFFF; color: #1A1718; font-size: var(--t1); cursor: pointer; }
+  dl { margin: 0; display: grid; grid-template-columns: 5em 1fr; row-gap: 10px; }
   dt { color: var(--muted); }
   dd { margin: 0; }
   dd a { display: inline-block; padding: 8px 0; margin: -8px 0; }
-  .map { margin-top: 48px; height: 420px; background: var(--tint); box-shadow: 0 0 0 100vmax var(--tint); clip-path: inset(0 -100vmax); display: grid; place-items: center; color: var(--muted); }
-  .map p { margin: 0; }
-  .map iframe { width: 100vw; max-width: none; height: 100%; border: 0; margin-left: calc(50% - 50vw); justify-self: start; }
-  .rating { display: inline-block; padding: 8px 0; margin: -8px 0 10px; font-size: 16px; color: var(--ink); text-decoration: none; }
+  .visit { grid-template-rows: auto 1fr; }
+  .v-main { grid-row: span 2; }
+  .visit h2 { margin-bottom: 8px; }
+  .rating { align-self: flex-start; padding: 8px 0; margin: -8px 0 6px; font-size: var(--t3); text-decoration: none; }
   .rating:hover { text-decoration: underline; }
-  .rating .star { color: #F0A624; }
-  .transit-title { font-size: 24px; margin: 40px 0 16px; }
-  .transit { grid-template-columns: 5.5em 1fr; }
-  .dd-note { display: block; margin-top: 2px; color: var(--muted); font-size: 15px; }
-  .transit-pic { max-width: 520px; margin-top: 28px; }
-  .transit-pic img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 45%; }
+  .star { color: var(--accent); }
+  .dd-note { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t3); }
+  .contact { margin-top: auto; padding-top: 20px; }
+  .contact .actions { gap: 12px; }
+  .line-qr { display: flex; align-items: center; gap: 16px; }
+  .line-qr img { width: 124px; height: 124px; flex: none; border-radius: 8px; background: #FFFFFF; padding: 6px; }
+  .line-qr p { margin: 0; font-weight: 700; }
+  .contact .note { margin: 10px 0 12px; }
+  .map { position: relative; min-height: 240px; border-radius: var(--r); overflow: hidden; background: var(--card); }
+  .map iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
+  /* 地圖還沒出來或載入失敗時，框裡看得到地址和連結；地圖出來後會蓋在上面 */
+  .map-alt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+  .map-alt p { margin: 0; }
+  .map-alt a { padding: 11px 0; font-weight: 700; }
+  .map.wait iframe { opacity: 0; pointer-events: none; } /* 不可用 visibility: hidden，Google 地圖會不畫內容 */
+  .map.ok .map-alt { visibility: hidden; }
 
-  /* 頁尾 */
-  footer { background: #1A1718; color: #FFFFFF; padding: 44px 0 96px; text-align: center; }
-  .follow-title { font-size: 20px; margin: 0 0 18px; }
-  .social { list-style: none; display: flex; justify-content: center; gap: 28px; margin: 0 0 28px; padding: 0; }
-  .social a { color: #FFFFFF; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
-  .social svg { width: 34px; height: 34px; fill: currentColor; }
-  .social a:hover { color: #F0A624; }
-  .reviews { display: inline-block; margin: -8px 0 24px; padding: 10px 4px; color: #FFFFFF; font-weight: 700; }
-  .reviews:hover { color: #F0A624; }
-  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin: 0 auto 16px; max-width: 640px; }
-  .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: #FFFFFF; }
-  .foot-links a:hover { color: #F0A624; }
-  .copy { margin: 0; color: #A9A4A5; font-size: 15px; }
-
-  /* 右下角「問小幫手」按鈕。near：畫面上已經有同樣的按鈕；off：聊天視窗開著 */
-  .helper { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; /* 比頁首(40)低，手機選單展開時不會被擋住 */
-    display: flex; align-items: center; gap: 8px; padding: 12px 20px 12px 16px;
-    background: var(--btn-bg); color: var(--btn-ink); text-decoration: none; font-weight: 700;
-    border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
-  .helper { transition: opacity .2s, transform .2s, visibility .2s; }
-  .helper.near, .helper.off { opacity: 0; visibility: hidden; }
-  .helper svg { width: 26px; height: 26px; fill: var(--btn-ink); }
-
-  /* 手機與直向平板：主視覺改成上圖下字，右下角按鈕在主視覺還在畫面時先收起來，避免蓋到主視覺的連結 */
+  /* 手機與直向平板：主視覺改成上圖下字 */
   @media (max-width: 900px) {
-    .helper.away { opacity: 0; visibility: hidden; transform: translateY(12px); }
-    .hero { min-height: 0; align-items: flex-start; padding: clamp(250px, 62vw, 400px) 0 40px; }
-    .hero-bg { height: clamp(250px, 62vw, 400px); object-position: 68% 20%; }
-    .hero::after { bottom: auto; height: clamp(250px, 62vw, 400px); background: linear-gradient(180deg, rgba(26,23,24,0) 50%, #1A1718 100%); }
-  }
-  /* 手機：頁首矮一點、公告列加高到 44px 方便點 */
-  @media (max-width: 760px) {
-    :root { --head-h: 56px; }
-    .annc { height: 44px; line-height: 44px; }
-    .bar { padding: 0 8px; gap: 4px; }
-    .brand { font-size: 21px; gap: 8px; }
-    .brand img { width: 36px; height: 36px; }
-  }
-  @media (max-width: 400px) {
-    .brand { font-size: 19px; gap: 6px; }
-    .brand img { width: 32px; height: 32px; }
-    .head-icons { gap: 0; }
-    .head-icons .head-btn { width: 42px; }
+    .hero { min-height: 0; align-items: flex-start; padding: clamp(210px, 54vw, 380px) 0 28px; }
+    .hero-bg { height: clamp(220px, 58vw, 400px); object-position: 68% 20%; }
+    .hero::after { bottom: auto; height: clamp(220px, 58vw, 400px); background: linear-gradient(180deg, rgba(26,23,24,0) 50%, #1A1718 100%); }
+    .three { grid-template-columns: 1fr 1fr; }
+    .know { grid-template-columns: repeat(3, 1fr); }
+    .four { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 760px) {
-    .about, .visit { grid-template-columns: 1fr; }
-    .services { grid-template-columns: 1fr; gap: 16px; }
-    .news-cards { grid-template-columns: 1fr; gap: 16px; }
-    .news-card { padding: 22px 18px; }
-    .service { padding: 22px 18px; }
-    .notice { grid-template-columns: 1fr; }
-    .notice dt { padding-bottom: 0; }
-    .notice dd { border-top: none; padding-top: 4px; }
-    .dealers li { font-size: 17px; padding: 9px 16px; }
-    .sup-cards { grid-template-columns: repeat(2, 1fr); gap: 24px 14px; }
-    .sup-card h3 { font-size: 19px; margin-top: 10px; }
-    .about-more { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .about-cat { grid-column: 1 / -1; }
-    .k-cards { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .k-card { padding: 16px 14px 40px; }
-    .k-ico { width: 44px; height: 44px; }
-    .k-ico svg { width: 26px; height: 26px; }
-    .k-card h3 { font-size: 18px; margin-top: 10px; }
-    .k-card p { font-size: 15px; }
-    .k-go { right: 14px; bottom: 10px; }
-    /* 主視覺按鈕：手機只留「加 LINE 問鳥況」「看在店鳥類」兩個並排，「到店資訊」隱藏（底部按鈕列已有電話，選單也有到店資訊） */
-    .hero .hero-visit { display: none; }
+    section { padding: 36px 0; }
+    .open-bar + section { padding-top: 16px; }
+    .open-bar { justify-content: space-between; gap: 0 10px; }
+    [data-open]:not([hidden]) + .open-hours, .only-d, .line-qr { display: none; }
+    .only-m { display: inline-flex; }
     .hero .actions { flex-wrap: nowrap; }
-    .hero .actions .btn { flex: 1 1 auto; padding-left: 14px; padding-right: 14px; text-align: center; white-space: nowrap; }
-    .g-cards { grid-template-columns: 1fr; grid-auto-rows: auto; }
-    .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; }
-    .map { height: 320px; }
-    .helper { padding: 14px; }
-    .helper span { display: none; }
-  }
-
-  /* LINE 綠按鈕、LINE QR Code（QR Code 只在寬度 761px 以上顯示） */
-  .btn-line { background: #04843A; color: #FFFFFF; }
-  .line-qr { display: none; }
-  @media (min-width: 761px) {
-    .line-qr { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; }
-    .line-qr img { width: 132px; height: 132px; flex: none; border-radius: 8px; background: #FFFFFF; padding: 6px; border: 1px solid var(--line); }
-    .line-qr p { margin: 0; font-weight: 700; text-align: left; }
-    .only-m { display: none; } /* 到店資訊：電腦用 QR Code，手機用按鈕，不重複 */
-  }
-
-  /* 手機版（≤760px）右下角按鈕不顯示：小幫手從選單、首頁按鈕和文章最後的按鈕進入 */
-  @media (max-width: 760px) {
-    .helper { display: none; }
+    .hero .actions .btn { flex: 1 1 auto; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+    .bird-grid { grid-template-columns: 1fr 1fr; gap: 16px var(--gap); }
+    .two, .three, .know { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+    .four .card { padding: 14px; }
+    .know .card { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; }
+    .know .k-ico { grid-row: span 2; margin: 0; align-self: center; }
+    .sup .card { padding: 10px; }
+    .sup img { width: 76px; height: 76px; }
+    .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 200px; grid-auto-rows: 120px; }
+    .shot.big { grid-column: span 2; grid-row: auto; }
+    .sec-act .btn { width: 100%; }
+    .map { min-height: 0; height: 220px; }
+    .visit { grid-template-rows: none; }
+    .v-main { grid-row: auto; }
   }
 </style>
 </head>
@@ -443,23 +228,27 @@
 <div class="drawer-mask" id="drawer-mask"></div>
 <nav class="drawer" id="drawer" aria-label="主選單">
   <div class="drawer-head"><span>選單</span><button class="head-btn" id="drawer-close" type="button" aria-label="關閉選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M5 5l14 14M19 5L5 19" style="stroke-width:2.4"/></svg></button></div>
-  <ul>
-      <li><a href="#top">首頁</a></li>
-      <li><a href="#news">最新消息</a></li>
-      <li><a href="#birds">在店鳥類</a></li>
-      <li><a href="#guide">第一次養鳥</a></li>
-      <li><a href="checklist.html">新手準備清單</a></li>
-      <li><a href="care.html#species">鳥種介紹</a></li>
-      <li><a href="#knowledge">養鳥知識</a></li>
-      <li><a href="faq.html">常見問題</a></li>
-      <li><a href="emergency.html">緊急狀況</a></li>
-      <li><a href="#supplies">鳥用品</a></li>
-      <li><a href="#services">服務項目</a></li>
-      <li><a href="boarding.html">鳥類寄宿</a></li>
-      <li><a href="#about">關於本店</a></li>
-      <li><a href="#visit">到店資訊</a></li>
-      <li><a href="ask.html">常見問題小幫手</a></li>
+  <ul class="m-main">
+      <li><a href="#birds" data-m="birds">在店鳥類</a></li>
+      <li><a href="#guide" data-m="guide">第一次養鳥</a></li>
+      <li class="m-group"><button class="m-top" type="button" aria-expanded="false" aria-controls="m-care" data-m="care">養鳥知識<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="m-sub" id="m-care" hidden>
+          <li><a href="care.html#species" data-m="species">鳥種介紹</a></li>
+          <li><a href="care.html#beginner" data-m="articles">養鳥文章</a></li>
+          <li><a href="faq.html" data-m="faq">常見問題</a></li>
+        </ul></li>
+      <li class="m-group"><button class="m-top" type="button" aria-expanded="false" aria-controls="m-services" data-m="services">服務與用品<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="m-sub" id="m-services" hidden>
+          <li><a href="boarding.html" data-m="boarding">鳥類寄宿</a></li>
+          <li><a href="#grooming" data-m="grooming">剪趾甲・剪羽・修嘴</a></li>
+          <li><a href="#supplies" data-m="supplies">鳥用品</a></li>
+        </ul></li>
+      <li><a href="#about" data-m="about">關於與到店資訊</a></li>
   </ul>
+  <ul class="m-sos">
+      <li><a href="emergency.html" data-m="sos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L22 20.5H2z"/><path d="M12 10v5M12 17.8v.1"/></svg>緊急狀況</a></li>
+  </ul>
+  <p class="m-ask"><a href="ask.html">問小幫手</a></p>
 </nav>
 
 <main class="wrap">
@@ -473,270 +262,103 @@
       <div class="actions">
         <a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 問鳥況</a>
         <a class="btn btn-sub" href="#birds">看在店鳥類</a>
-        <a class="btn btn-sub hero-visit" href="#visit">到店資訊</a>
       </div>
       <p class="hero-note">新鳥到貨影片、臨時公休通知，第一時間傳給你</p>
     </div>
   </div>
 
-  <!-- 營業狀態：open-status.js 用台灣時間填入，沒有 JavaScript 時只顯示營業時間 -->
-  <a class="open-bar" href="#visit"><b data-open hidden></b><span>週一至週六 9:00–17:30（週日公休）</span><small>臨時公休以 LINE 公告為準</small></a>
+  <!-- 營業狀態：open-status.js 用台灣時間填入，沒有 JavaScript 時只顯示營業時間。#news 是以前「最新消息」的連結 -->
+  <a class="open-bar" id="news" href="#visit"><b data-open hidden></b><span class="open-hours">週一至週六 9:00–17:30（週日公休）</span><span class="only-d">臨時公休以 LINE 公告為準</span><span class="only-m">臨時公休看 LINE</span></a>
 
-  <!-- 〔最新消息〕三張卡片 -->
-  <section id="news">
-    <h2 class="center">最新消息</h2>
-    <div class="news-cards">
-      <a class="news-card" href="#birds">
-        <h3>新鳥到貨</h3>
-        <p>看看店裡現在有哪些鳥</p>
-        <span class="more">看在店鳥類 →</span>
-      </a>
-      <a class="news-card" href="boarding.html">
-        <h3>鳥類寄宿</h3>
-        <span class="must">只收健康的成鳥</span>
-        <p class="news-price">過年期間名額有限，提早預約</p>
-        <span class="more">看寄宿費用和預約 →</span>
-      </a>
-      <div class="news-card">
-        <h3>臨時公休</h3>
-        <p>臨時公休會提前在 LINE 公告</p>
-      </div>
-    </div>
-    <div class="actions" style="justify-content:center;margin-top:24px"><a class="btn btn-sub" href="ask.html">常見問題，先問小幫手</a></div>
-  </section>
-
+  <!-- 1. 在店鳥類 -->
   <section id="birds">
-    <h2 class="center">在店鳥類</h2>
-    <p class="lead center">店面鳥類流動快速，實際狀況以店內為準。</p>
-    <!-- 挑鳥重點：完整的六點在 care.html 的「怎麼挑健康的鳥」，這裡只放摘要 -->
-    <p class="pick" id="pick">挑鳥時可以先看眼睛、羽毛、嘴腳、精神、屁股和呼吸這六個地方。<a href="care.html#choose">看怎麼挑健康的鳥 →</a></p>
-    <p class="lead center" id="bird-backup" hidden></p>
+    <h2>在店鳥類</h2>
+    <p class="lead">店面鳥類流動快速，實際狀況以店內為準。</p>
+    <p class="more" id="pick"><a href="care.html#choose">挑鳥時先看這 6 個地方：眼睛、羽毛、嘴腳、精神、屁股、呼吸</a></p>
+    <p class="lead" id="bird-backup" hidden></p>
     <div class="bird-grid" id="bird-grid"></div>
-    <p class="lead center" id="bird-loading">讀取中…</p>
-    <div class="bird-empty" id="bird-empty" hidden>
-      <p class="lead center">店裡的鳥常常換，加 LINE 問現在有哪些</p>
-      <a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 詢問</a>
-    </div>
+    <p class="lead" id="bird-loading">讀取中…</p>
+    <p class="lead" id="bird-empty" hidden>店裡的鳥常常換，加 LINE 問現在有哪些</p>
+    <div class="actions sec-act"><a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 問在店的鳥</a></div>
   </section>
 
-  <!-- 第一次養鳥？：三張卡片（樣式同養鳥知識的 .k-card），連到 care.html 的 #quiz #before #choose -->
+  <!-- 2. 第一次養鳥 -->
   <section id="guide" class="tinted">
-    <h2 class="center">第一次養鳥？</h2>
-    <p class="lead center">還沒決定養哪一種，可以先從這裡開始。</p>
-    <div class="k-cards g-cards">
-      <a class="k-card" href="care.html#quiz">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="7" width="40" height="51" rx="6"/><path class="cut-line thick" d="M19 24 l4 4 l7 -8"/><path class="cut-line thick" d="M36 25 h9"/><path class="cut-line thick" d="M19 42 l4 4 l7 -8"/><path class="cut-line thick" d="M36 43 h9"/></svg></span>
-        <h3>哪種鳥適合我？</h3>
-        <p>回答 4 個問題，推薦適合你的鳥</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#before">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="25"/><path class="cut-line thick" d="M32 18 v16 l10 7"/></svg></span>
-        <h3>養之前先想清楚</h3>
-        <p>壽命、叫聲、陪伴時間、花費</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#choose">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 v17 c0 14 -9 24 -22 29 C19 54 10 44 10 30 V13z"/><path class="cut-line thick" d="M21 32 l8 8 l14 -15"/></svg></span>
-        <h3>怎麼挑健康的鳥</h3>
-        <p>到店挑鳥時看這幾點</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
+    <h2>第一次養鳥？</h2>
+    <p class="lead">還沒決定養哪一種，可以先從這裡開始。</p>
+    <div class="cards four">
+      <a class="card tap" href="care.html#quiz"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="7" width="40" height="51" rx="6"/><path class="cut-line thick" d="M19 24 l4 4 l7 -8"/><path class="cut-line thick" d="M36 25 h9"/><path class="cut-line thick" d="M19 42 l4 4 l7 -8"/><path class="cut-line thick" d="M36 43 h9"/></svg></span><h3>哪種鳥適合我？</h3><p>回答 4 個問題，推薦適合你的鳥</p></a>
+      <a class="card tap" href="care.html#before"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="25"/><path class="cut-line thick" d="M32 18 v16 l10 7"/></svg></span><h3>養之前先想清楚</h3><p>壽命、叫聲、陪伴時間、花費</p></a>
+      <a class="card tap" href="care.html#choose"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 v17 c0 14 -9 24 -22 29 C19 54 10 44 10 30 V13z"/><path class="cut-line thick" d="M21 32 l8 8 l14 -15"/></svg></span><h3>怎麼挑健康的鳥</h3><p>到店挑鳥時看這幾點</p></a>
+      <a class="card tap" href="checklist.html"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 22h40l-4 32a5 5 0 0 1-5 4H21a5 5 0 0 1-5-4z"/><path d="M22 24v-6a10 10 0 0 1 20 0v6" fill="none" stroke="var(--ink)" stroke-width="5"/><path class="cut-line thick" d="M24 40 l6 6 l11 -12"/></svg></span><h3>新手準備清單</h3><p>要買的東西、家裡要先整理的地方</p></a>
     </div>
+    <p class="more">新手入門協助：我們幫你一次配好鳥籠、飼料、玩具，告訴你回家怎麼照顧。<a href="ask.html">問小幫手</a></p>
   </section>
 
-  <section id="supplies">
-    <h2 class="center">鳥用品</h2>
-    <p class="lead center">養鳥需要的東西，店裡都買得到。</p>
-    <div class="sup-cards">
-      <figure class="sup-card">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-homeijan-640.webp 640w, photos/shop/supplies/feed-homeijan.webp 900w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/feed-homeijan.jpg" srcset="photos/shop/supplies/feed-homeijan-640.jpg 640w, photos/shop/supplies/feed-homeijan.jpg 900w" sizes="(max-width: 760px) 50vw, 330px" width="900" height="1200" alt="店內貨架上整排的合美健鸚鵡飼料" loading="lazy" decoding="async" style="object-position:50% 40%"></picture>
-        <figcaption><h3>飼料</h3><p>種子、滋養丸和各種副食</p></figcaption>
-      </figure>
-      <figure class="sup-card">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-handfeeding-640.webp 640w, photos/shop/supplies/feed-handfeeding.webp 900w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/feed-handfeeding.jpg" srcset="photos/shop/supplies/feed-handfeeding-640.jpg 640w, photos/shop/supplies/feed-handfeeding.jpg 900w" sizes="(max-width: 760px) 50vw, 330px" width="900" height="1200" alt="貨架上的幼鳥手餵奶粉、蛋粉和營養品" loading="lazy" decoding="async" style="object-position:50% 45%"></picture>
-        <figcaption><h3>補充飼料</h3><p>奶粉、蛋粉、維他命</p></figcaption>
-      </figure>
-      <figure class="sup-card">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/nuts-640.webp 640w, photos/shop/supplies/nuts.webp 900w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/nuts.jpg" srcset="photos/shop/supplies/nuts-640.jpg 640w, photos/shop/supplies/nuts.jpg 900w" sizes="(max-width: 760px) 50vw, 330px" width="900" height="675" alt="店內貨架上一包包的腰果、杏仁和開心果" loading="lazy" decoding="async"></picture>
-        <figcaption><h3>乾果類</h3><p>各種乾果</p></figcaption>
-      </figure>
-      <figure class="sup-card">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/toys-640.webp 640w, photos/shop/supplies/toys.webp 798w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/toys.jpg" srcset="photos/shop/supplies/toys-640.jpg 640w, photos/shop/supplies/toys.jpg 798w" sizes="(max-width: 760px) 50vw, 330px" width="798" height="722" alt="洞洞板牆上掛滿鳥玩具、啃咬玩具和鞦韆" loading="lazy" decoding="async"></picture>
-        <figcaption><h3>玩具</h3><p>啃咬、攀爬和益智玩具</p></figcaption>
-      </figure>
-      <figure class="sup-card">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/cages-640.webp 640w, photos/shop/supplies/cages.webp 900w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/cages.jpg" srcset="photos/shop/supplies/cages-640.jpg 640w, photos/shop/supplies/cages.jpg 900w" sizes="(max-width: 760px) 50vw, 330px" width="900" height="1200" alt="層架上擺著不鏽鋼外出籠、各種尺寸的鳥籠和巢箱" loading="lazy" decoding="async" style="object-position:50% 35%"></picture>
-        <figcaption><h3>籠具・巢箱</h3><p>不同大小的鳥籠、201 白鐵鳥籠、外出籠和巢箱</p><p class="sup-more">也有販售孵蛋機</p></figcaption>
-      </figure>
-      <figure class="sup-card">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/leg-rings-640.webp 640w, photos/shop/supplies/leg-rings.webp 1200w" sizes="(max-width: 760px) 50vw, 330px"><img src="photos/shop/supplies/leg-rings.jpg" srcset="photos/shop/supplies/leg-rings-640.jpg 640w, photos/shop/supplies/leg-rings.jpg 1200w" sizes="(max-width: 760px) 50vw, 330px" width="1200" height="900" alt="分格收納盒裡依尺寸分好的鋁製和白鐵腳環" loading="lazy" decoding="async"></picture>
-        <figcaption><h3>腳環配件</h3><p>各種尺寸的腳環，以及站架、食盆等配件</p></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- 販售品牌：只用文字標籤，不放品牌 logo 圖 -->
-  <section id="brands">
-    <h2 class="center">販售品牌</h2>
-    <ul class="dealers">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 2 3.2-.3 1 3.1 2.8 1.6-.9 3.1 1.3 3-2.6 1.9-.5 3.2-3.2.3L12 22.5l-2.3-2.4-3.2-.3-.5-3.2-2.6-1.9 1.3-3-.9-3.1 2.8-1.6 1-3.1 3.2.3z"/><path d="M7.8 12.2l2.8 2.8 5.6-5.6" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>合美健 經銷商</span></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 2 3.2-.3 1 3.1 2.8 1.6-.9 3.1 1.3 3-2.6 1.9-.5 3.2-3.2.3L12 22.5l-2.3-2.4-3.2-.3-.5-3.2-2.6-1.9 1.3-3-.9-3.1 2.8-1.6 1-3.1 3.2.3z"/><path d="M7.8 12.2l2.8 2.8 5.6-5.6" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Amigo 經銷商</span></li>
-    </ul>
-    <ul class="brands">
-      <li>凡賽爾</li>
-      <li>偉特</li>
-      <li>路比爾</li>
-      <li>帕特</li>
-      <li>QUIKO</li>
-      <li>藍亞仕</li>
-      <li>Kaytee</li>
-    </ul>
-    <p class="center brand-ask">沒看到想找的品牌，可以加 LINE 問我們</p>
-  </section>
-
-  <section id="services" class="tinted">
-    <h2 class="center">服務項目</h2>
-    <div class="services">
-      <div class="service" id="boarding">
+  <!-- 3. 服務 -->
+  <section id="services">
+    <h2>服務項目</h2>
+    <div class="cards two">
+      <div class="card" id="boarding">
         <h3>鳥類寄宿</h3>
         <p>過年過節、出遠門、出去玩，鳥寶交給我們照顧，玩得放心！</p>
-        <span class="must">只收健康的成鳥</span>
+        <p class="must">只收健康的成鳥</p>
         <ul class="price-list">
           <li><span>大型鳥</span><b>$200／天</b></li>
           <li><span>中小型鳥</span><b>$150／天</b></li>
         </ul>
-        <p class="svc-note">過年期間名額有限，請提早用電話或 LINE 預約</p>
-        <a class="svc-more" href="boarding.html">費用試算、預約流程和寄宿前準備 →</a>
+        <p class="note">過年期間名額有限，請提早用電話或 LINE 預約</p>
+        <p class="end"><a href="boarding.html">看詳情：費用試算、預約流程和寄宿前準備</a></p>
       </div>
-      <div class="service">
+      <div class="card" id="grooming">
         <h3>剪趾甲・剪羽・修嘴</h3>
         <p>老闆不一定在店裡，請先打電話或傳 LINE 預約。</p>
+        <div class="actions"><a class="btn btn-main" href="tel:+886423399125">打電話 04-2339-9125</a><a class="line-link" href="https://lin.ee/Vwu8NPG" data-line>傳 LINE 預約</a></div>
       </div>
-      <div class="service svc-wide">
-        <h3>新手入門協助</h3>
-        <p>第一次養鳥？我們幫你一次配好鳥籠、飼料、玩具，告訴你回家怎麼照顧。</p>
-        <a class="btn btn-sub" href="ask.html">問小幫手</a>
-      </div>
-    </div>
-    <div class="actions service-contact">
-      <a class="btn btn-main" href="tel:+886423399125">打電話 04-2339-9125</a>
-      <a class="btn btn-sub" href="https://lin.ee/Vwu8NPG" data-line>傳 LINE 預約</a>
     </div>
   </section>
 
+  <!-- 4. 鳥用品和販售品牌（品牌只用文字，不放 logo 圖） -->
+  <section id="supplies" class="tinted">
+    <h2>鳥用品</h2>
+    <p class="lead">養鳥需要的東西，店裡都買得到。</p>
+    <ul class="cards three sup">
+      <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/feed-homeijan-640.webp 640w, photos/shop/supplies/feed-homeijan.webp 900w" sizes="104px"><img src="photos/shop/supplies/feed-homeijan.jpg" srcset="photos/shop/supplies/feed-homeijan-640.jpg 640w, photos/shop/supplies/feed-homeijan.jpg 900w" sizes="104px" width="900" height="1200" alt="店內貨架上整排的合美健鸚鵡飼料" loading="lazy" decoding="async" style="object-position:50% 40%"></picture><div><h3>飼料</h3><p>種子、滋養丸和各種副食</p></div></li>
+      <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/feed-handfeeding-640.webp 640w, photos/shop/supplies/feed-handfeeding.webp 900w" sizes="104px"><img src="photos/shop/supplies/feed-handfeeding.jpg" srcset="photos/shop/supplies/feed-handfeeding-640.jpg 640w, photos/shop/supplies/feed-handfeeding.jpg 900w" sizes="104px" width="900" height="1200" alt="貨架上的幼鳥手餵奶粉、蛋粉和營養品" loading="lazy" decoding="async" style="object-position:50% 45%"></picture><div><h3>補充飼料</h3><p>奶粉、蛋粉、維他命</p></div></li>
+      <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/nuts-640.webp 640w, photos/shop/supplies/nuts.webp 900w" sizes="104px"><img src="photos/shop/supplies/nuts.jpg" srcset="photos/shop/supplies/nuts-640.jpg 640w, photos/shop/supplies/nuts.jpg 900w" sizes="104px" width="900" height="675" alt="店內貨架上一包包的腰果、杏仁和開心果" loading="lazy" decoding="async"></picture><div><h3>乾果類</h3><p>各種乾果</p></div></li>
+      <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/toys-640.webp 640w, photos/shop/supplies/toys.webp 798w" sizes="104px"><img src="photos/shop/supplies/toys.jpg" srcset="photos/shop/supplies/toys-640.jpg 640w, photos/shop/supplies/toys.jpg 798w" sizes="104px" width="798" height="722" alt="洞洞板牆上掛滿鳥玩具、啃咬玩具和鞦韆" loading="lazy" decoding="async"></picture><div><h3>玩具</h3><p>啃咬、攀爬和益智玩具</p></div></li>
+      <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/cages-640.webp 640w, photos/shop/supplies/cages.webp 900w" sizes="104px"><img src="photos/shop/supplies/cages.jpg" srcset="photos/shop/supplies/cages-640.jpg 640w, photos/shop/supplies/cages.jpg 900w" sizes="104px" width="900" height="1200" alt="層架上擺著不鏽鋼外出籠、各種尺寸的鳥籠和巢箱" loading="lazy" decoding="async" style="object-position:50% 35%"></picture><div><h3>籠具・巢箱</h3><p>不同大小的鳥籠、201 白鐵鳥籠、外出籠和巢箱，也有販售孵蛋機</p></div></li>
+      <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/leg-rings-640.webp 640w, photos/shop/supplies/leg-rings.webp 1200w" sizes="104px"><img src="photos/shop/supplies/leg-rings.jpg" srcset="photos/shop/supplies/leg-rings-640.jpg 640w, photos/shop/supplies/leg-rings.jpg 1200w" sizes="104px" width="1200" height="900" alt="分格收納盒裡依尺寸分好的鋁製和白鐵腳環" loading="lazy" decoding="async"></picture><div><h3>腳環配件</h3><p>各種尺寸的腳環，以及站架、食盆等配件</p></div></li>
+    </ul>
+    <p class="brands" id="brands"><b>販售品牌</b><span class="dealer">合美健 經銷商</span><span class="dealer">Amigo 經銷商</span><span>凡賽爾</span><span>偉特</span><span>路比爾</span><span>帕特</span><span>QUIKO</span><span>藍亞仕</span><span>Kaytee</span></p>
+    <p class="note">沒看到想找的品牌，可以加 LINE 問我們</p>
+  </section>
+
+  <!-- 5. 養鳥知識 -->
   <section id="knowledge">
-    <h2 class="center">養鳥知識</h2>
-    <div class="k-cards">
-      <a class="k-card" href="care.html#beginner">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/><path class="cut-line" d="M20 36 q8 7 18 1"/></svg></span>
-        <h3>新手入門</h3>
-        <p>第一次養鳥要準備什麼</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#feed">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34 h44 a22 17 0 0 1 -44 0z"/><ellipse cx="22" cy="28" rx="3.6" ry="2.4"/><ellipse cx="31" cy="25" rx="3.6" ry="2.4"/><ellipse cx="40" cy="28" rx="3.6" ry="2.4"/><ellipse cx="27" cy="19" rx="3.6" ry="2.4"/><ellipse cx="36" cy="18" rx="3.6" ry="2.4"/></svg></span>
-        <h3>飼料怎麼選</h3>
-        <p>種子、滋養丸怎麼搭配</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#daily">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 C32 8 15 29 15 40 a17 17 0 0 0 34 0 C49 29 32 8 32 8z"/><path class="cut-line" d="M23 42 a9 9 0 0 0 8 8"/></svg></span>
-        <h3>日常照顧</h3>
-        <p>換水、清食盆、運動和保暖</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#health">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 L12 34 a11 11 0 0 1 20 -15 a11 11 0 0 1 20 15z"/><rect class="cut" x="29" y="24" width="6" height="18"/><rect class="cut" x="23" y="30" width="18" height="6"/></svg></span>
-        <h3>健康警訊</h3>
-        <p>這些狀況要趕快看醫生</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#faq">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><path class="cut-line thick" d="M24.5 26.5 a7.5 7.5 0 1 1 10.5 6.9 c-2 1-3 2.3-3 4.6"/><circle class="cut" cx="32" cy="46" r="3.2"/></svg></span>
-        <h3>新手問答</h3>
-        <p>大家最常問的問題</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
-      <a class="k-card" href="care.html#species">
-        <span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="19"/><circle class="cut" cx="27" cy="27" r="12"/><path d="M39.5 43.5 l6-6 l12 12 a4.2 4.2 0 0 1 -6 6z"/></svg></span>
-        <h3>依鳥種查詢</h3>
-        <p>查你家鳥寶的照顧重點</p>
-        <span class="k-go" aria-hidden="true">→</span>
-      </a>
+    <h2>養鳥知識</h2>
+    <div class="cards three know">
+      <a class="card tap" href="care.html#species"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="19"/><circle class="cut" cx="27" cy="27" r="12"/><path d="M39.5 43.5 l6-6 l12 12 a4.2 4.2 0 0 1 -6 6z"/></svg></span><h3>鳥種介紹</h3><p>查你家鳥寶的照顧重點</p></a>
+      <a class="card tap" href="care.html#beginner"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/><path class="cut-line" d="M20 36 q8 7 18 1"/></svg></span><h3>養鳥文章</h3><p>新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答</p></a>
+      <a class="card tap" href="faq.html"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><path class="cut-line thick" d="M24.5 26.5 a7.5 7.5 0 1 1 10.5 6.9 c-2 1-3 2.3-3 4.6"/><circle class="cut" cx="32" cy="46" r="3.2"/></svg></span><h3>常見問題</h3><p>能不能吃、叫聲、換羽、外出，可以搜尋</p></a>
     </div>
-    <p class="ask center"><a href="checklist.html">新手準備清單</a>｜<a href="faq.html">常見問題</a>｜<a href="emergency.html">緊急狀況</a><br>找不到答案？<a href="ask.html">問小幫手</a></p>
+    <p class="more sos"><a href="emergency.html">鳥不舒服？看緊急狀況</a></p>
   </section>
 
-  <section id="about">
-    <div class="about">
-      <div>
-        <h2>關於本店</h2>
-        <p>禾園鳥坊是台中在地的傳統鳥店，本店創立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。</p>
-        <figure class="pic about-hatch">
-          <div class="hatch-pics">
-            <picture><source type="image/webp" srcset="photos/shop/about/incubators-640.webp 640w, photos/shop/about/incubators.webp 900w" sizes="(max-width: 760px) 50vw, 240px"><img src="photos/shop/about/incubators.jpg" srcset="photos/shop/about/incubators-640.jpg 640w, photos/shop/about/incubators.jpg 900w" sizes="(max-width: 760px) 50vw, 240px" width="900" height="1200" alt="店內的孵蛋機與恆溫設備" loading="lazy" decoding="async"></picture>
-            <picture><source type="image/webp" srcset="photos/shop/about/eggs-closeup-640.webp 640w, photos/shop/about/eggs-closeup.webp 900w" sizes="(max-width: 760px) 50vw, 240px"><img src="photos/shop/about/eggs-closeup.jpg" srcset="photos/shop/about/eggs-closeup-640.jpg 640w, photos/shop/about/eggs-closeup.jpg 900w" sizes="(max-width: 760px) 50vw, 240px" width="900" height="675" alt="孵蛋機裡排在翻蛋滾輪上的鸚鵡蛋" loading="lazy" decoding="async"></picture>
-          </div>
-          <figcaption>店裡的孵蛋機，和孵蛋機裡的蛋</figcaption>
-        </figure>
-        <p>店裡有各種常見的寵物鳥，以及飼料和用品。不確定怎麼照顧的，歡迎直接來店裡聊聊。</p>
-      </div>
-      <figure class="about-main">
-        <picture><source type="image/webp" srcset="photos/shop/about/storefront-640.webp 640w, photos/shop/about/storefront.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/about/storefront.jpg" srcset="photos/shop/about/storefront-640.jpg 640w, photos/shop/about/storefront.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="禾園鳥坊店面，屋簷旁掛著巨嘴鳥招牌" loading="lazy" decoding="async"></picture>
-      </figure>
+  <!-- 6. 關於本店和到店資訊：照片最多 5 張，不和鳥用品重複 -->
+  <section id="about" class="tinted">
+    <h2>關於本店</h2>
+    <p class="about-text">禾園鳥坊是台中在地的傳統鳥店，本店創立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。店裡有各種常見的寵物鳥，以及飼料和用品。不確定怎麼照顧的，歡迎直接來店裡聊聊。</p>
+    <div class="gallery" id="gallery">
+      <button class="shot big" type="button" data-src="photos/shop/about/storefront.jpg"><picture><source type="image/webp" srcset="photos/shop/about/storefront-640.webp 640w, photos/shop/about/storefront.webp 900w" sizes="(max-width: 760px) 100vw, 500px"><img src="photos/shop/about/storefront.jpg" srcset="photos/shop/about/storefront-640.jpg 640w, photos/shop/about/storefront.jpg 900w" sizes="(max-width: 760px) 100vw, 500px" width="900" height="1200" alt="禾園鳥坊店面，屋簷旁掛著巨嘴鳥招牌" loading="lazy" decoding="async" style="object-position:50% 50%"></picture><span class="cap">看到巨嘴鳥招牌就到了</span></button>
+      <button class="shot" type="button" data-src="photos/shop/about/bird-room.jpg"><picture><source type="image/webp" srcset="photos/shop/about/bird-room-640.webp 640w, photos/shop/about/bird-room.webp 900w" sizes="(max-width: 760px) 50vw, 250px"><img src="photos/shop/about/bird-room.jpg" srcset="photos/shop/about/bird-room-640.jpg 640w, photos/shop/about/bird-room.jpg 900w" sizes="(max-width: 760px) 50vw, 250px" width="900" height="1200" alt="鳥舍走道兩側整齊排列的鳥籠" loading="lazy" decoding="async"></picture><span class="cap">鳥舍</span></button>
+      <button class="shot" type="button" data-src="photos/shop/hero/monk-aviary.jpg"><picture><source type="image/webp" srcset="photos/shop/hero/monk-aviary-640.webp 640w, photos/shop/hero/monk-aviary.webp 900w" sizes="(max-width: 760px) 50vw, 250px"><img src="photos/shop/hero/monk-aviary.jpg" srcset="photos/shop/hero/monk-aviary-640.jpg 640w, photos/shop/hero/monk-aviary.jpg 900w" sizes="(max-width: 760px) 50vw, 250px" width="900" height="1200" alt="大鳥舍裡停滿各種顏色的和尚鸚鵡" loading="lazy" decoding="async"></picture><span class="cap">和尚鸚鵡</span></button>
+      <button class="shot" type="button" data-src="photos/shop/about/eggs-closeup.jpg"><picture><source type="image/webp" srcset="photos/shop/about/eggs-closeup-640.webp 640w, photos/shop/about/eggs-closeup.webp 900w" sizes="(max-width: 760px) 50vw, 250px"><img src="photos/shop/about/eggs-closeup.jpg" srcset="photos/shop/about/eggs-closeup-640.jpg 640w, photos/shop/about/eggs-closeup.jpg 900w" sizes="(max-width: 760px) 50vw, 250px" width="900" height="675" alt="孵蛋機裡排在翻蛋滾輪上的鸚鵡蛋" loading="lazy" decoding="async"></picture><span class="cap">孵蛋機裡的蛋</span></button>
+      <button class="shot" type="button" data-src="photos/shop/about/shop-cat.jpg"><picture><source type="image/webp" srcset="photos/shop/about/shop-cat-640.webp 640w, photos/shop/about/shop-cat.webp 1041w" sizes="(max-width: 760px) 50vw, 250px"><img src="photos/shop/about/shop-cat.jpg" srcset="photos/shop/about/shop-cat-640.jpg 640w, photos/shop/about/shop-cat.jpg 1041w" sizes="(max-width: 760px) 50vw, 250px" width="1041" height="1200" alt="趴在貓抓板上休息的虎斑白襪貓" loading="lazy" decoding="async" style="object-position:50% 72%"></picture><span class="cap">店裡的貓咪</span></button>
     </div>
-    <div class="about-more">
-      <picture><source type="image/webp" srcset="photos/shop/about/bird-room-640.webp 640w, photos/shop/about/bird-room.webp 900w" sizes="(max-width: 760px) 50vw, 170px"><img src="photos/shop/about/bird-room.jpg" srcset="photos/shop/about/bird-room-640.jpg 640w, photos/shop/about/bird-room.jpg 900w" sizes="(max-width: 760px) 50vw, 170px" width="900" height="1200" alt="鳥舍走道兩側整齊排列的鳥籠" loading="lazy" decoding="async"></picture>
-      <picture><source type="image/webp" srcset="photos/shop/about/breeding-cages-640.webp 640w, photos/shop/about/breeding-cages.webp 900w" sizes="(max-width: 760px) 50vw, 170px"><img src="photos/shop/about/breeding-cages.jpg" srcset="photos/shop/about/breeding-cages-640.jpg 640w, photos/shop/about/breeding-cages.jpg 900w" sizes="(max-width: 760px) 50vw, 170px" width="900" height="1200" alt="附木製巢箱的繁殖籠，裡面有錐尾鸚鵡" loading="lazy" decoding="async"></picture>
-      <figure class="about-cat">
-        <picture><source type="image/webp" srcset="photos/shop/about/shop-cat-640.webp 640w, photos/shop/about/shop-cat.webp 1041w" sizes="(max-width: 760px) 100vw, 170px"><img src="photos/shop/about/shop-cat.jpg" srcset="photos/shop/about/shop-cat-640.jpg 640w, photos/shop/about/shop-cat.jpg 1041w" sizes="(max-width: 760px) 100vw, 170px" width="1041" height="1200" alt="趴在貓抓板上休息的虎斑白襪貓" loading="lazy" decoding="async"></picture>
-        <figcaption>店裡的貓咪</figcaption>
-      </figure>
-    </div>
-  </section>
 
-  <section id="gallery">
-    <h2 class="center">店面照片</h2>
-    <p class="lead center">歡迎來店裡走走，看看店裡的鳥和我們的店。</p>
-    <div class="gallery">
-      <button class="shot big" type="button" data-src="photos/shop/hero/monk-aviary.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/hero/monk-aviary-640.webp 640w, photos/shop/hero/monk-aviary.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/hero/monk-aviary.jpg" srcset="photos/shop/hero/monk-aviary-640.jpg 640w, photos/shop/hero/monk-aviary.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="大鳥舍裡停滿各種顏色的和尚鸚鵡" loading="lazy" decoding="async"></picture>
-        <span class="ph">1<br><small>photos/shop/hero/monk-aviary.jpg</small></span>
-      </button>
-      <button class="shot" type="button" data-src="photos/shop/supplies/feed-handfeeding.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-handfeeding-640.webp 640w, photos/shop/supplies/feed-handfeeding.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-handfeeding.jpg" srcset="photos/shop/supplies/feed-handfeeding-640.jpg 640w, photos/shop/supplies/feed-handfeeding.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="貨架上的幼鳥手餵奶粉、滋養丸和營養品" loading="lazy" decoding="async"></picture>
-        <span class="ph">2<br><small>photos/shop/supplies/feed-handfeeding.jpg</small></span>
-      </button>
-      <button class="shot" type="button" data-src="photos/shop/supplies/feed-eggfood.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-eggfood-640.webp 640w, photos/shop/supplies/feed-eggfood.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-eggfood.jpg" srcset="photos/shop/supplies/feed-eggfood-640.jpg 640w, photos/shop/supplies/feed-eggfood.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="店內堆成兩座小山的整桶蛋黃粉和鸚鵡營養飼料" loading="lazy" decoding="async"></picture>
-        <span class="ph">3<br><small>photos/shop/supplies/feed-eggfood.jpg</small></span>
-      </button>
-      <button class="shot" type="button" data-src="photos/shop/supplies/feed-lanyashi.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/feed-lanyashi-640.webp 640w, photos/shop/supplies/feed-lanyashi.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/feed-lanyashi.jpg" srcset="photos/shop/supplies/feed-lanyashi-640.jpg 640w, photos/shop/supplies/feed-lanyashi.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="一箱箱疊高的藍亞仕鸚鵡飼料" loading="lazy" decoding="async"></picture>
-        <span class="ph">4<br><small>photos/shop/supplies/feed-lanyashi.jpg</small></span>
-      </button>
-      <button class="shot" type="button" data-src="photos/shop/supplies/nest-boxes.jpg">
-        <picture><source type="image/webp" srcset="photos/shop/supplies/nest-boxes-640.webp 640w, photos/shop/supplies/nest-boxes.webp 900w" sizes="(max-width: 760px) 50vw, 260px"><img src="photos/shop/supplies/nest-boxes.jpg" srcset="photos/shop/supplies/nest-boxes-640.jpg 640w, photos/shop/supplies/nest-boxes.jpg 900w" sizes="(max-width: 760px) 50vw, 260px" width="900" height="1200" alt="靠牆堆疊的各種尺寸木製巢箱" loading="lazy" decoding="async"></picture>
-        <span class="ph">5<br><small>photos/shop/supplies/nest-boxes.jpg</small></span>
-      </button>
-    </div>
-  </section>
-
-  <!-- 購物須知：只寫到店購買的內容，規則見 CLAUDE.md「網站內容規則」 -->
-  <section id="notice" class="tinted">
-    <h2 class="center">購物須知</h2>
-    <dl class="notice">
-      <dt>付款方式</dt><dd>現金、匯款</dd>
-      <dt>買鳥</dt><dd>歡迎到店親自看鳥，也可以先看影片挑選。</dd>
-      <dt>飼料</dt><dd>飼料售出後恕不退換。</dd>
-      <dt>鳥</dt><dd>請在店內確認鳥的狀況，離店後恕不退換。有任何問題，歡迎打電話（<a href="tel:+886423399125">04-2339-9125</a>）或傳 LINE 詢問。</dd>
-    </dl>
-  </section>
-
-  <section id="visit">
-    <div class="visit">
-      <div>
+    <div class="cards two visit" id="visit">
+      <div class="card v-main">
         <h2>到店資訊</h2>
         <a class="rating" href="https://maps.app.goo.gl/yS3kvHSHHgcw8iLw5" target="_blank" rel="noopener"><span class="star" aria-hidden="true">★</span> 4.6 Google 評分（145 則評論）</a>
         <dl>
@@ -744,31 +366,26 @@
           <dt>營業時間</dt><dd><b data-open hidden></b><div><span>週一至週六 9:00–17:30（週日公休）</span></div><small class="dd-note">臨時公休以 LINE 公告為準。國定假日依<a href="https://www.dgpa.gov.tw/information?pid=12983&amp;uid=82" target="_blank" rel="noopener">行政院人事行政總處 2027 年行事曆</a></small></dd>
           <dt>電話</dt><dd><a href="tel:+886423399125">04-2339-9125</a></dd>
           <dt>停車</dt><dd>店門口可停約 3–4 台車</dd>
+          <dt>交通</dt><dd>本店位於霧峰郊區，大眾運輸較不方便，建議開車或騎機車前往，可用 Google 地圖導航。</dd>
+        </dl>
+        <div class="contact">
+          <div class="line-qr"><img src="photos/line-qr.png" width="232" height="232" alt="禾園鳥坊 LINE 加好友 QR Code" loading="lazy" decoding="async"><p>用手機掃描，<br>加入 LINE 好友</p></div>
+          <p class="note">有問題可以加 LINE 直接問，或用地圖導航到店。</p>
+          <div class="actions"><a class="btn btn-line only-m" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 好友</a><a class="btn btn-sub" href="https://maps.app.goo.gl/yS3kvHSHHgcw8iLw5" target="_blank" rel="noopener">用 Google 地圖導航</a></div>
+        </div>
+      </div>
+      <!-- 購物須知：只寫到店購買的內容，退換規定要完整顯示，不可收起 -->
+      <div class="card" id="notice">
+        <h2>購物須知</h2>
+        <dl>
+          <dt>付款方式</dt><dd>現金、匯款</dd>
+          <dt>買鳥</dt><dd>歡迎到店親自看鳥，也可以先看影片挑選。</dd>
+          <dt>飼料</dt><dd>飼料售出後恕不退換。</dd>
+          <dt>鳥</dt><dd>請在店內確認鳥的狀況，離店後恕不退換。有任何問題，歡迎打電話（<a href="tel:+886423399125">04-2339-9125</a>）或傳 LINE 詢問。</dd>
         </dl>
       </div>
-      <div>
-        <p class="lead" style="margin-bottom:20px">有問題可以加 LINE 直接問，或用地圖導航到店。</p>
-        <div class="actions">
-          <!-- 〔LINE 官方按鈕〕把 LINE 官方帳號後台「製作按鈕」產生的程式碼貼在這行下面，再刪掉下一行的暫時按鈕 -->
-          <a class="btn btn-line only-m" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 好友</a>
-          <a class="btn btn-sub" href="https://maps.app.goo.gl/yS3kvHSHHgcw8iLw5" target="_blank" rel="noopener">用 Google 地圖導航</a>
-        </div>
-        <div class="line-qr"><img src="photos/line-qr.png" width="232" height="232" alt="禾園鳥坊 LINE 加好友 QR Code" loading="lazy" decoding="async"><p>用手機掃描，<br>加入 LINE 好友</p></div>
-      </div>
+      <div class="map" id="map"><div class="map-alt"><p>台中市霧峰區北豐路53號</p><a href="https://maps.app.goo.gl/yS3kvHSHHgcw8iLw5" target="_blank" rel="noopener">用 Google 地圖打開</a></div><iframe src="https://www.google.com/maps?q=%E7%A6%BE%E5%9C%92%E9%B3%A5%E5%9D%8A+%E5%8F%B0%E4%B8%AD%E5%B8%82%E9%9C%A7%E5%B3%B0%E5%8D%80%E5%8C%97%E8%B1%90%E8%B7%AF53%E8%99%9F&output=embed" loading="lazy" title="禾園鳥坊地圖"></iframe></div>
     </div>
-
-    <div class="map">
-      <iframe src="https://www.google.com/maps?q=%E7%A6%BE%E5%9C%92%E9%B3%A5%E5%9D%8A+%E5%8F%B0%E4%B8%AD%E5%B8%82%E9%9C%A7%E5%B3%B0%E5%8D%80%E5%8C%97%E8%B1%90%E8%B7%AF53%E8%99%9F&output=embed" loading="lazy" title="禾園鳥坊地圖"></iframe>
-    </div>
-
-    <h3 class="transit-title">交通方式</h3>
-    <dl class="transit">
-      <dt>建議</dt><dd>本店位於霧峰郊區，大眾運輸較不方便，建議開車或騎機車前往，可用上方的 Google 地圖導航。</dd>
-    </dl>
-    <figure class="pic transit-pic">
-      <picture><source type="image/webp" srcset="photos/shop/about/storefront-640.webp 640w, photos/shop/about/storefront.webp 900w" sizes="(max-width: 760px) 100vw, 520px"><img src="photos/shop/about/storefront.jpg" srcset="photos/shop/about/storefront-640.jpg 640w, photos/shop/about/storefront.jpg 900w" sizes="(max-width: 760px) 100vw, 520px" width="900" height="1200" alt="禾園鳥坊店面與門口停車空間，屋簷旁掛著巨嘴鳥招牌" loading="lazy" decoding="async"></picture>
-      <figcaption>看到巨嘴鳥招牌就到了</figcaption>
-    </figure>
   </section>
 
 </main>
@@ -800,6 +417,7 @@
 </dialog>
 
 <script src="line-config.js"></script>
+<script src="menu.js"></script>
 <script src="ask-open.js"></script>
 <script src="announce.js"></script>
 <script src="holidays.js"></script>
@@ -810,8 +428,7 @@
 <script src="birds.js"></script>
 <script>
 /* 在店鳥類卡片的固定文字 */
-var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", ask_this: "LINE 問價格和現況", ask_similar: "LINE 問類似的鳥",
-  no_sex: "性別未驗", care: "看照顧說明 →" };
+var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", ask_this: "LINE 問價格和現況", ask_similar: "LINE 問類似的鳥" };
 
 (function () {
   function syncLine() {
@@ -831,13 +448,8 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
     var C = window.SUPABASE_CONFIG;
     if (!C || !window.supabase || !window.supabase.createClient) return Promise.reject(new Error('supabase-js 沒有載入'));
     var sb = window.supabase.createClient(C.url, C.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-    function read(cols) {
-      return sb.from(C.birdsTable || 'birds').select(cols)
-        .order('sort_order', { ascending: true }).order('created_at', { ascending: false });
-    }
-    var base = 'name, description, photo_url, status';
-    return read(base + ', birth_month, sex, species_id, hand_raised, weaned, steps_up, leg_ring')
-      .then(function (r) { return r.error ? read(base) : r; })     // 資料庫還沒有新欄位時，用原本的欄位照常顯示
+    return sb.from(C.birdsTable || 'birds').select('name, description, photo_url, status')
+      .order('sort_order', { ascending: true }).order('created_at', { ascending: false })
       .then(function (r) {
         if (r.error) throw r.error;
         return (r.data || []).map(function (b) { b.desc = b.description; b.photo = b.photo_url; return b; });
@@ -846,6 +458,19 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('逾時')); }, ms); })]);
   }
+  /* 用 # 連結進來時，鳥卡片比較晚出現，會把下面的內容往下推，所以卡片出來後再對準一次。
+     客人已經自己捲動、或是按返回和重新整理（瀏覽器會回到原本的位置）時不動 */
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], follow = !nav || nav.type === 'navigate';
+  ['wheel', 'touchmove', 'keydown'].forEach(function (n) { addEventListener(n, function () { follow = false; }, { passive: true }); });
+  addEventListener('hashchange', function () { follow = true; });
+  // 卡片出來之前先不用平滑捲動，不然對準之後會被還沒跑完的動畫拉走
+  var html = document.documentElement;
+  html.style.scrollBehavior = 'auto';
+  function realign() {
+    var e = follow && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (e) e.scrollIntoView();
+    html.style.scrollBehavior = '';
+  }
   function loadBirds() {
     withTimeout(fromSupabase(), 3000).then(renderBirds, function () {
       var list = Array.isArray(window.BIRDS) ? window.BIRDS : [], d = /^\d{4}-(\d\d)-(\d\d)$/.exec(window.BIRDS_DATE || '');
@@ -853,27 +478,19 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
       var note = document.getElementById('bird-backup');
       note.hidden = !(list.length && d);
       if (d) note.textContent = '目前顯示的是 ' + Number(d[1]) + ' 月 ' + Number(d[2]) + ' 日的資料，現在的狀況請加 LINE 詢問。';
-    });
+    }).then(realign);
   }
 
-  // 出生年月、性別：沒填出生年月就不顯示；性別沒填顯示「性別未驗」；資料裡根本沒有性別欄位時不顯示
-  function birdMeta(b) {
-    var a = [], m = /^(\d{4})-(\d\d)$/.exec(b.birth_month || '');
-    if (m) a.push(m[1] + ' 年 ' + Number(m[2]) + ' 月出生');
-    if (b.sex === '公' || b.sex === '母') a.push(b.sex + '鳥'); else if (b.sex !== undefined) a.push(t('no_sex'));
-    return a.join('・');
-  }
-  var BIRD_TAGS = [['hand_raised', '手養'], ['weaned', '已離乳'], ['steps_up', '會上手'], ['leg_ring', '有腳環']];
-
+  // 卡片只放照片、狀態、名稱、一行介紹和 LINE（出生年月、性別、標籤在後台填了也不顯示，請寫在介紹裡）
   function renderBirds(list) {
     var grid = document.getElementById('bird-grid');
     grid.innerHTML = '';
     document.getElementById('bird-loading').hidden = true;
     var icon = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/></svg>';
     var map = { '在店': ['s_avail', ''], '已預訂': ['s_reserved', 'reserved'], '已售出': ['s_sold', 'sold'] };
-    // 已售出的排到最後，其他維持後台的順序
-    var sold = function (b) { return !!b && b.status === '已售出'; };
-    list = list.filter(function (b) { return !sold(b); }).concat(list.filter(sold));
+    // 在店的在前、已預訂在中間、已售出最後，其他維持後台的順序
+    var rank = function (b) { return !b ? 3 : b.status === '已售出' ? 2 : b.status === '已預訂' ? 1 : 0; };
+    list = [0, 1, 2].reduce(function (a, n) { return a.concat(list.filter(function (b) { return rank(b) === n; })); }, []);
     list.forEach(function (b) {
       if (!b || !b.name) return;
       var st = map[b.status] ? b.status : '在店';
@@ -894,25 +511,11 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
       var cap = document.createElement('figcaption');
       var h = document.createElement('h3'); h.textContent = name; cap.appendChild(h);
       if (desc) { var d = document.createElement('p'); d.textContent = desc; cap.appendChild(d); }
-      var meta = birdMeta(b);
-      if (meta) { var mt = document.createElement('p'); mt.className = 'bird-meta'; mt.textContent = meta; cap.appendChild(mt); }
-      var tags = BIRD_TAGS.filter(function (x) { return b[x[0]] === true; });
-      if (tags.length) {
-        var ul = document.createElement('ul'); ul.className = 'bird-tags';
-        tags.forEach(function (x) { var li = document.createElement('li'); li.textContent = x[1]; ul.appendChild(li); });
-        cap.appendChild(ul);
-      }
       var lineUrl = window.LINE_URL || 'https://lin.ee/Vwu8NPG';
       var ask = document.createElement('a'); ask.className = 'bird-ask'; ask.href = lineUrl; ask.target = '_blank'; ask.rel = 'noopener';
       var askText = t(st === '已售出' ? 'ask_similar' : 'ask_this');
       ask.textContent = askText; ask.setAttribute('aria-label', askText + '：' + name);
       cap.appendChild(ask);
-      var sp = /^[a-z0-9-]{1,30}$/.test(b.species_id || '') ? b.species_id : '';
-      if (sp) {   // 沒有對應的照顧說明就不顯示連結
-        var care = document.createElement('a'); care.className = 'bird-care'; care.href = 'species/' + sp + '.html';
-        care.textContent = t('care'); care.setAttribute('aria-label', care.textContent.replace(' →', '') + '：' + name);
-        cap.appendChild(care);
-      }
       fig.appendChild(photo); fig.appendChild(cap); grid.appendChild(fig);
     });
     document.getElementById('bird-empty').hidden = grid.children.length > 0;
@@ -922,7 +525,7 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
   syncLine();
   loadBirds();
 
-  // 照片載入失敗：主視覺直接拿掉（露出深色底）；店面照片改成灰底佔位。不用 inline onerror，才符合 CSP
+  // 照片載入失敗：主視覺直接拿掉（露出深色底）；店面照片改成灰底加說明文字。不用 inline onerror，才符合 CSP
   function onImgFail(img, fn) {
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fn(); else img.addEventListener('error', fn);
   }
@@ -932,36 +535,22 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
     onImgFail(img, function () { var s = img.closest('.shot'); s.classList.add('empty'); img.closest('picture').remove(); });
   });
 
-  // 側邊選單：左上按鈕打開；點選單裡的連結、點外面（深色遮罩）、按關閉或 Esc 都會關起來。打開時背景不能捲動，Tab 只在選單裡移動
-  var root = document.documentElement, menuBtn = document.getElementById('menu-btn'), drawer = document.getElementById('drawer');
-  function setMenu(open, backFocus) {
-    if (open === root.classList.contains('menu-open')) return;
-    var gap = window.innerWidth - root.clientWidth; // 電腦版捲軸消失時補回寬度，版面才不會跳
-    document.body.style.paddingRight = open && gap > 0 ? gap + 'px' : '';
-    root.classList.toggle('menu-open', open);
-    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) document.getElementById('drawer-close').focus();
-    else if (backFocus) menuBtn.focus({ preventScroll: true });
-  }
-  menuBtn.addEventListener('click', function () { setMenu(true); });
-  document.getElementById('drawer-close').addEventListener('click', function () { setMenu(false, true); });
-  document.getElementById('drawer-mask').addEventListener('click', function () { setMenu(false, true); });
-  drawer.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', function (e) {
-    if (!root.classList.contains('menu-open')) return;
-    if (e.key === 'Escape') { setMenu(false, true); return; }
-    if (e.key === 'Tab') {
-      var f = drawer.querySelectorAll('a, button'), first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-
   // 手機上主視覺大部分還在畫面時，先把右下角「問小幫手」按鈕收起來
   var helperBtn = document.getElementById('ask-fab');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { helperBtn.classList.toggle('away', es[0].intersectionRatio > 0.85); }, { threshold: [0, 0.85, 1] })
       .observe(document.querySelector('.hero'));
+  }
+
+  // 地圖：Chrome 連不上 Google 時也會發出 load，還會蓋上灰色的錯誤畫面，所以要等框裡真的有內容（length 大於 0）才顯示。
+  // 其他瀏覽器沒有這個判斷依據，維持直接顯示；沒載入時框是透明的，看得到後面的地址
+  var map = document.getElementById('map');
+  if (/Chrom(e|ium)\//.test(navigator.userAgent)) {
+    map.classList.add('wait');
+    var mapTimer = setInterval(function () {
+      if (!map.querySelector('iframe').contentWindow.length) return;
+      clearInterval(mapTimer); map.classList.remove('wait'); map.classList.add('ok');
+    }, 400);
   }
 
   // 店面照片放大
