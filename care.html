@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFFFFF">
 <!-- 安全設定：只允許列出的來源。加新的外部服務要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5uOYhTDECrqVOL+lcyid4RFXh19wubOIRkEtR61B/G8=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kBxcfBkhV0S52B4av/HQetzcqeWN30wdytzLhbQP4sA=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>養鳥知識｜禾園鳥坊</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -26,6 +28,7 @@
 <meta name="twitter:image" content="https://hoyuanbirdstw.github.io/og-image.jpg">
 <link rel="preload" as="font" type="font/woff2" href="fonts/huninn-title.woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="quiz.css">
 <style>
   /* ===== 養鳥知識頁專用 ===== */
   :root {
@@ -34,15 +37,6 @@
     --cites-bg: #FDECEA;
     --cites-i: #B3261E;
     --cites-ink: #FFFFFF;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --shop-bg: #2B2016;
-      --warn-bg: #272115;
-      --cites-bg: #2E1A19;
-      --cites-i: #F2756B;
-      --cites-ink: #121011;
-    }
   }
   /* min-height：內容（分頁、文章）是 </body> 前的程式產生的，瀏覽器可能先畫一次空的內容區，
      頁尾會先出現在畫面裡、內容產生後再被推下去（Lighthouse CLS 0.443）。先撐滿一個畫面高，頁尾一開始就在畫面外 */
@@ -233,34 +227,8 @@
   /* ===== 第一次養鳥（#quiz #before #choose） ===== */
   .g-topics { grid-template-columns: repeat(3, 1fr); }
   .g-topics .c-topic:last-child { grid-column: auto; }
-  /* 測驗 */
-  .g-box { max-width: 760px; }
-  .g-prog { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; color: var(--muted); font-weight: 700; font-size: var(--t3); }
-  .g-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--tint); overflow: hidden; }
-  .g-bar span { display: block; height: 100%; border-radius: 999px; background: var(--ink); transition: width .2s; }
-  .g-qt { font-size: var(--t1); margin: 12px 0 16px; line-height: 1.4; }
-  .g-qt:focus { outline: none; }
-  .g-opts { display: grid; gap: 12px; }
-  .g-opt { display: flex; align-items: center; width: 100%; min-height: 64px; padding: 12px 20px; border: 2px solid transparent; border-radius: var(--r);
-    background: var(--card); color: var(--ink); font: inherit; font-size: var(--t2); font-weight: 700; line-height: 1.4; text-align: left; cursor: pointer; }
-  .g-opt:hover { border-color: var(--link); }
-  .g-opt[aria-pressed="true"] { border-color: var(--ink); }
-  .g-prev { display: inline-flex; align-items: center; min-height: 48px; margin-top: 12px; padding: 0 8px; border: 0; background: none; color: var(--link); font: inherit; font-weight: 700; cursor: pointer; }
-  .g-picked { margin: 0 0 16px; color: var(--muted); font-size: var(--t3); }
-  .g-note { margin: 0 0 14px; padding: 10px 14px; background: var(--tint); border-radius: 8px; font-size: var(--t3); }
-  .g-recs { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .g-rec { display: flex; gap: 16px; padding: 16px; border-radius: var(--r); background: var(--card); }
-  .g-rec img, .g-rec .g-noimg { flex: none; width: 104px; height: 104px; border-radius: 10px; object-fit: cover; background: var(--tint); }
-  .g-rec-t { min-width: 0; flex: 1; }
-  .g-rec h4 { font-size: var(--t1); margin: 0 0 6px; line-height: 1.35; }
-  .g-rec p { margin: 0 0 6px; }
-  .g-rec .g-warn { color: var(--muted); font-size: var(--t3); }
-  .g-mk { color: var(--accent); }
-  .g-go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-  .g-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+  .g-box { max-width: 1040px; }
   .g-big { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 28px; }
-  .g-retry { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--link); border-radius: 8px; background: var(--bg); color: var(--link); font: inherit; font-size: var(--t3); font-weight: 700; cursor: pointer; }
-  .g-fine { margin: 14px 0 0; color: var(--muted); font-size: var(--t3); }
   /* 養之前先想清楚 */
   .g-items { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
   .g-item { padding: 20px; background: var(--card); border-radius: var(--r); }
@@ -351,8 +319,11 @@
   <div id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
     <div class="c-topics g-topics" id="g-topics"></div>
 
-    <!-- 哪種鳥適合我？（內容由下方 JS 依 care-quiz.js 產生） -->
-    <div id="g-quiz" class="g-box" hidden></div>
+    <!-- 哪種鳥適合我？（題目和結果由 quiz-ui.js 產生，和首頁同一份） -->
+    <div id="g-quiz" class="g-box" hidden>
+      <div class="c-head"><h2>哪種鳥適合我？</h2><p>回答 4 題，看看哪種鳥適合你。</p></div>
+      <div class="q" id="quiz-box"></div>
+    </div>
 
     <!-- 養之前先想清楚：內容整理自 care-data.js、care-topics.js，不要自己加新的數字 -->
     <div id="g-before" hidden>
@@ -466,6 +437,7 @@
 <script src="care-topics.js"></script>
 <script src="care-articles.js"></script>
 <script src="care-quiz.js"></script>
+<script src="quiz-ui.js"></script>
 <script>
 /* 動態內容的固定文字 */
 var T = {
@@ -486,27 +458,7 @@ var T = {
   disc: '本文為一般照顧資訊，不能取代獸醫診斷。',
   topics: '主題',
   /* 第一次養鳥 */
-  guide: { quiz: '適合我的鳥', before: '養前須知', choose: '挑健康的鳥' },
-  quizTitle: '哪種鳥適合我？',
-  quizSub: '回答 4 個問題，依網站上的鳥種資料推薦',
-  step: function (n, all) { return '第 ' + n + '／' + all + ' 題'; },
-  prev: '← 上一題',
-  result: '推薦給你',
-  picked: '你的選擇：',
-  why: '推薦原因：',
-  warn: '要留意：',
-  more: '看照顧重點 →',
-  sizeNote: '依照你其他的條件，下面也列出體型相近的鳥。',
-  askHelp: '問小幫手',
-  retry: '重新測驗',
-  fine: '推薦不代表店裡有現貨。結果只是參考，每隻鳥個性不同，歡迎到店看看或加 LINE 聊聊',
-  basis: '推薦依據：「依鳥種查詢」的體型、叫聲、適合新手、個性和情緒健康資料（含〔本店經驗〕）。第一次養鳥時，外部資料也認為適合新手的和〔本店經驗〕分開列。',
-  questions: [
-    { k: 'home', q: '住的地方？', a: [['apt', '公寓、鄰居很近'], ['house', '透天或不怕吵']] },
-    { k: 'time', q: '每天能陪鳥多久？', a: [['low', '1 小時以內'], ['mid', '1～3 小時'], ['high', '3 小時以上']] },
-    { k: 'size', q: '喜歡的大小？', a: [['s', '小巧'], ['m', '中型'], ['l', '大型']] },
-    { k: 'exp', q: '養過鳥嗎？', a: [['first', '第一次'], ['exp', '有經驗']] }
-  ]
+  guide: { quiz: '適合我的鳥', before: '養前須知', choose: '挑健康的鳥' }
 };
 
 (function () {
@@ -677,7 +629,6 @@ var T = {
 
 
   /* ---------- 第一次養鳥 ---------- */
-  var QUIZ = window.CARE_QUIZ;
   var qs = { step: 0, ans: {} };   // 測驗進度只放在這個分頁的瀏覽紀錄（history.state），看完鳥種頁按返回還在；不存 localStorage
 
   function renderGuideButtons(cur) {
@@ -687,56 +638,9 @@ var T = {
     }).join('');
   }
 
-  function mark(t) { return t.replace(/〔本店經驗〕/g, '<b class="g-mk">〔本店經驗〕</b>'); }
-
-  function quizHead() {
-    return '<div class="c-head"><h2>' + T.quizTitle + '</h2><p>' + T.quizSub + '</p></div>';
-  }
-
-  function renderQuiz(focus) {
-    var Qs = T.questions, el = $('g-quiz'), html = quizHead();
-    if (qs.step < Qs.length) {
-      var q = Qs[qs.step], n = qs.step + 1;
-      html += '<p class="g-prog"><span>' + T.step(n, Qs.length) + '</span><span class="g-bar" aria-hidden="true"><span style="width:' + (n / Qs.length * 100) + '%"></span></span></p>' +
-        '<h3 class="g-qt" id="g-qt" tabindex="-1">' + q.q + '</h3><div class="g-opts">' +
-        q.a.map(function (a) {
-          return '<button type="button" class="g-opt" data-k="' + q.k + '" data-v="' + a[0] + '" aria-pressed="' + (qs.ans[q.k] === a[0] ? 'true' : 'false') + '">' + a[1] + '</button>';
-        }).join('') + '</div>' +
-        (qs.step > 0 ? '<button type="button" class="g-prev" data-prev>' + T.prev + '</button>' : '');
-    } else {
-      var recs = QUIZ.pick(qs.ans), shop = QUIZ.shop(qs.ans);
-      var card = function (r) {
-        var b = r.bird, p = PHOTOS[b.id];
-        var img = p ? speciesImg(p, 'width="104" height="104"') : '<span class="g-noimg"></span>';
-        return '<li class="g-rec">' + img + '<div class="g-rec-t"><h4>' + b.name + '</h4>' +
-          '<p><b>' + T.why + '</b>' + mark(r.text.why.join('；')) + '</p>' +
-          '<p class="g-warn">' + T.warn + mark(r.text.warn.join('；')) + '</p>' +
-          '<a class="g-go" href="species/' + b.id + '.html">' + T.more + '</a></div></li>';
-      };
-      var picked = Qs.map(function (q) { return q.a.filter(function (a) { return a[0] === qs.ans[q.k]; })[0][1]; }).join('／');
-      var sameSize = recs.some(function (r) { return r.bird.size === qs.ans.size; });
-      html += '<h3 class="g-qt" id="g-qt" tabindex="-1">' + T.result + '</h3>' +
-        '<p class="g-picked">' + T.picked + picked + '</p>' +
-        (QUIZ.isBig(qs.ans) ? '<p class="g-note">' + QUIZ.bigNote + '</p>' : sameSize ? '' : '<p class="g-note">' + T.sizeNote + '</p>') +
-        (qs.ans.time === 'low' ? '<p class="g-note">' + QUIZ.lowNote + '</p>' : '') +
-        (shop.length ? '<h4 class="g-zone" style="margin:22px 0 8px">' + QUIZ.extTitle + '</h4>' : '') + '<ul class="g-recs">' + recs.map(card).join('') + '</ul>' +
-        (shop.length ? '<h4 class="g-zone" style="margin:22px 0 8px">' + QUIZ.shopTitle + '</h4><p>' + QUIZ.shopNote + '</p><ul class="g-recs">' + shop.map(card).join('') + '</ul>' : '') +
-        '<div class="g-end"><a class="btn btn-main g-big" href="ask.html">' + T.askHelp + '</a>' +
-        '<button type="button" class="g-retry" data-retry>' + T.retry + '</button></div>' +
-        '<p class="g-fine">' + T.fine + '</p><p class="g-fine">' + T.basis + '</p>';
-    }
-    el.innerHTML = html;
-    if (focus) {
-      var h = $('g-qt');
-      if (el.getBoundingClientRect().top < 0) el.scrollIntoView();
-      if (h) h.focus({ preventScroll: true });
-    }
-  }
-
   function renderGuide(part) {
     renderGuideButtons(part);
     GUIDE_IDS.forEach(function (id) { $('g-' + id).hidden = id !== part; });
-    if (part === 'quiz') renderQuiz(false);
   }
 
   function render(keepScroll) {
@@ -772,12 +676,6 @@ var T = {
   $('g-topics').addEventListener('click', function (e) {
     var b = e.target.closest('.c-topic'); if (b) go(b.dataset.guide);
   });
-  $('g-quiz').addEventListener('click', function (e) {
-    var o = e.target.closest('.g-opt');
-    if (o) { qs.ans[o.dataset.k] = o.dataset.v; qs.step++; keepQuiz(); renderQuiz(true); syncLine(); return; }
-    if (e.target.closest('[data-prev]')) { qs.step--; keepQuiz(); renderQuiz(true); return; }
-    if (e.target.closest('[data-retry]')) { qs = { step: 0, ans: {} }; keepQuiz(); renderQuiz(true); }
-  });
   $('sp-cats').addEventListener('click', function (e) {
     var b = e.target.closest('.sp-cat'); if (!b) return;
     cat = b.dataset.cat; renderList();
@@ -812,7 +710,8 @@ var T = {
   })();
   function navState() { return { d: depth, home: fromHome, quiz: qs }; }
   function keepQuiz() { history.replaceState(navState(), ''); }
-  if (navNow && navNow.quiz && navNow.quiz.ans && navNow.quiz.step >= 0 && navNow.quiz.step <= T.questions.length) qs = navNow.quiz;
+  window.QUIZ_UI.mount($('quiz-box'), { state: navNow && navNow.quiz, save: function (s) { qs = s; keepQuiz(); } });
+  if (navNow && navNow.quiz) qs = navNow.quiz;
   function trackNav() {
     var st = history.state;
     if (st && typeof st.d === 'number') depth = st.d;

@@ -231,7 +231,7 @@
       return new Promise(function (yes, no) {
         pend = { yes: yes, no: no, t: setTimeout(function () { done(true); }, 60000) };
         if (widget === null) {
-          widget = window.turnstile.render(ts, { sitekey: C.siteKey, action: 'ask', execution: 'execute', appearance: 'interaction-only', language: 'zh-tw', size: 'flexible', retry: 'never',
+          widget = window.turnstile.render(ts, { sitekey: C.siteKey, action: 'ask', execution: 'execute', appearance: 'interaction-only', language: 'zh-tw', theme: 'light', size: 'flexible', retry: 'never',
             callback: function (t) { done(null, t); }, 'error-callback': function () { done(true); return true; }, 'timeout-callback': function () { done(true); },
             'before-interactive-callback': function () { if (typing) typing.querySelector('p').textContent = '請先完成下面的驗證'; bottom(); }, 'after-interactive-callback': function () { if (typing) typing.querySelector('p').textContent = '正在輸入'; } });
         } else window.turnstile.reset(widget);
@@ -381,6 +381,8 @@
 
   /* ---------- 開關與清除 ---------- */
   function reset() { gen++; if (pend) { clearTimeout(pend.t); pend = null; } wait(false); asked = []; flow = last = choose = picked = null; sinceLine = 99; log.textContent = ''; input.value = ''; grow(); hello(); }
+  // 網頁帶進來的問題；上一題還在回答時先放進輸入框，不會漏掉
+  function put1(q) { q = Array.from(String(q)).slice(0, R.MAX).join(''); if (busy) { input.value = q; grow(); } else ask(q); }
   var opener = null, fabEl = null;
   function open(from, fab) { opener = from; fabEl = fab; if (!box.isConnected) document.body.appendChild(box); if (box.hidden || !log.firstChild) { box.hidden = false; reset(); } if (fab) fab.classList.add('off'); fit(); input.focus({ preventScroll: true }); }
   function close() { box.hidden = true; reset(); if (fabEl) { fabEl.style.transition = 'none'; fabEl.classList.remove('off'); void fabEl.offsetWidth; fabEl.style.transition = ''; } var o = opener; if (o && !(o.offsetParent || o === fabEl)) o = fabEl; if (o) o.focus({ preventScroll: true }); }
@@ -400,6 +402,8 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) reset(); });
     // 舊網址 ask.html#boarding：直接開始試算
     if (location.hash === '#boarding') startFlow({});
+    // 從首頁「想問什麼？」過來的：帶入問題並直接問，讀到就刪掉，重新整理不會再問一次
+    try { var from = sessionStorage.getItem('hoyuan-ask'); sessionStorage.removeItem('hoyuan-ask'); if (from) put1(from); } catch (e) { /* 讀不到就當作沒有 */ }
   }
-  window.ASK_CHAT = { open: open, close: close };
+  window.ASK_CHAT = { open: open, close: close, ask: put1 };
 })();

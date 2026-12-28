@@ -8,16 +8,17 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊後台</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#1A1718">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="admin.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="admin-icons/icon-192.png">
 <link rel="apple-touch-icon" href="admin-icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="鳥坊後台">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-  /* 配色沿用網站 index.html：黑、鳥嘴橘、地球灰藍；深色模式跟著手機系統 */
+  /* 配色沿用網站 index.html：黑、鳥嘴橘、地球灰藍；固定淺色，不跟手機的深色模式 */
   :root {
     --bg: #FFFFFF;
     --ink: #1A1718;
@@ -28,30 +29,15 @@
     --btn-bg: #C7390A;
     --btn-ink: #FFFFFF;
     --danger: #B3261E;
-    --head-bg: #1A1718;
-    --head-ink: #F2EFEF;
-    --head-muted: #A9B3B5;
+    --head-bg: #FFFFFF;
+    --head-ink: #1A1718;
+    --head-muted: #5E6466;
     --board: #84A2A7;
-    /* 狀態腳環：顏色與 index.html 的 .badge 一致（在店用主色，會隨深色模式變） */
+    /* 狀態腳環：顏色與 index.html 的 .badge 一致（在店用主色） */
     --st-avail-bg: var(--btn-bg);       --st-avail-ink: var(--btn-ink);
     --st-reserved-bg: #F0A624;          --st-reserved-ink: #1A1718;
     --st-sold-bg: #6B6B6B;              --st-sold-ink: #FFFFFF;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121011;
-      --ink: #F2EFEF;
-      --muted: #A9B3B5;
-      --link: #F0A624;
-      --line: #3A3536;
-      --tint: #172022;
-      --btn-bg: #F0A624;
-      --btn-ink: #121011;
-      --danger: #FF8A80;
-      --head-bg: #1D1A1B;
-      color-scheme: dark;
-    }
+    color-scheme: only light;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -81,7 +67,7 @@
   /* ---------- 上方列 ---------- */
   .top {
     position: sticky; top: 0; z-index: 20;
-    background: var(--head-bg); color: var(--head-ink);
+    background: var(--head-bg); color: var(--head-ink); border-bottom: 1px solid var(--line);
     padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
     display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand out" "who who";
     align-items: center; column-gap: 12px; row-gap: 0;
@@ -110,7 +96,6 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast.error { background: var(--danger); color: #fff; }
-  @media (prefers-color-scheme: dark) { .toast.error { color: #121011; } }
   .msg { padding: 12px 14px; border-radius: 10px; border: 2px solid var(--danger); color: var(--danger); font-weight: 700; margin: 12px 0; }
 
   /* ---------- 登入 ---------- */

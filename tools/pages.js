@@ -29,6 +29,8 @@ module.exports = function (C) {
 <!-- 由 tools/build-articles.js（內容在 tools/pages.js）產生，不要手動改 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFFFFF">
 ${C.csp}
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(full)}</title>
@@ -161,7 +163,7 @@ ${same.map(function (x) { return '<li><a href="species/' + x.id + '.html">' + x.
 <li><span>中小型鳥</span><b>$${SHOP.small}／天</b></li>
 </ul>
 <p>每隻每天的價格。天數算法和費用以店家確認為準。</p>
-<h2>費用試算</h2>
+<h2 id="calc">費用試算</h2>
 <noscript><p>試算需要開啟 JavaScript。也可以自己算：每天的價格 × 隻數 × 天數。</p></noscript>
 <form class="b-form" id="b-form" hidden>
 <fieldset><legend>鳥的大小</legend>

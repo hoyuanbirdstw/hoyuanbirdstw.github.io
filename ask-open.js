@@ -27,6 +27,28 @@
     var from = a.closest('.drawer') ? fab : a;
     load().then(function () { window.ASK_CHAT.open(from, fab); }).catch(function () { location.href = a.href; });
   });
+  /* 首頁「想問什麼？」：按問題按鈕（data-ask）或按送出，打開小幫手並直接問。
+     手機是換到 ask.html，問題先放在這個分頁的 sessionStorage，ask.js 一讀到就刪掉 */
+  function askNow(q, from, go) {
+    if (matchMedia('(min-width: 761px)').matches) return load().then(function () { window.ASK_CHAT.open(from, fab); window.ASK_CHAT.ask(q); return true; }, function () { location.href = go; });
+    try { sessionStorage.setItem('hoyuan-ask', q); } catch (e) { /* 不能存就只打開小幫手 */ }
+    location.href = base + 'ask.html';
+    return Promise.resolve(false);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-ask]');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); askNow(a.dataset.ask, a, a.href);
+  });
+  var box = document.getElementById('ask-box');
+  if (box) {
+    box.hidden = false;
+    box.addEventListener('submit', function (e) {
+      e.preventDefault(); var i = box.elements.q, q = i.value.trim();
+      if (!q) { i.focus(); return; }
+      askNow(q, i, base + 'ask.html').then(function (ok) { if (ok) i.value = ''; });
+    });
+  }
   // 畫面上已經有「問小幫手」按鈕時，右下角的先收起來，不重複（養鳥知識頁的按鈕是程式產生的，所以每次重新找）
   var tick = 0;
   function near() {

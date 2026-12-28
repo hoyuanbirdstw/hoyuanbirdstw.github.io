@@ -7,15 +7,6 @@
     --cites-i: #B3261E;
     --cites-ink: #FFFFFF;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --shop-bg: #2B2016;
-      --warn-bg: #272115;
-      --cites-bg: #2E1A19;
-      --cites-i: #F2756B;
-      --cites-ink: #121011;
-    }
-  }
   /* min-height：內容（分頁、文章）是 </body> 前的程式產生的，瀏覽器可能先畫一次空的內容區，
      頁尾會先出現在畫面裡、內容產生後再被推下去（Lighthouse CLS 0.443）。先撐滿一個畫面高，頁尾一開始就在畫面外 */
   .c-main { padding-top: 24px; padding-bottom: 48px; min-height: 100vh; }
@@ -205,34 +196,8 @@
   /* ===== 第一次養鳥（#quiz #before #choose） ===== */
   .g-topics { grid-template-columns: repeat(3, 1fr); }
   .g-topics .c-topic:last-child { grid-column: auto; }
-  /* 測驗 */
-  .g-box { max-width: 760px; }
-  .g-prog { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; color: var(--muted); font-weight: 700; font-size: var(--t3); }
-  .g-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--tint); overflow: hidden; }
-  .g-bar span { display: block; height: 100%; border-radius: 999px; background: var(--ink); transition: width .2s; }
-  .g-qt { font-size: var(--t1); margin: 12px 0 16px; line-height: 1.4; }
-  .g-qt:focus { outline: none; }
-  .g-opts { display: grid; gap: 12px; }
-  .g-opt { display: flex; align-items: center; width: 100%; min-height: 64px; padding: 12px 20px; border: 2px solid transparent; border-radius: var(--r);
-    background: var(--card); color: var(--ink); font: inherit; font-size: var(--t2); font-weight: 700; line-height: 1.4; text-align: left; cursor: pointer; }
-  .g-opt:hover { border-color: var(--link); }
-  .g-opt[aria-pressed="true"] { border-color: var(--ink); }
-  .g-prev { display: inline-flex; align-items: center; min-height: 48px; margin-top: 12px; padding: 0 8px; border: 0; background: none; color: var(--link); font: inherit; font-weight: 700; cursor: pointer; }
-  .g-picked { margin: 0 0 16px; color: var(--muted); font-size: var(--t3); }
-  .g-note { margin: 0 0 14px; padding: 10px 14px; background: var(--tint); border-radius: 8px; font-size: var(--t3); }
-  .g-recs { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .g-rec { display: flex; gap: 16px; padding: 16px; border-radius: var(--r); background: var(--card); }
-  .g-rec img, .g-rec .g-noimg { flex: none; width: 104px; height: 104px; border-radius: 10px; object-fit: cover; background: var(--tint); }
-  .g-rec-t { min-width: 0; flex: 1; }
-  .g-rec h4 { font-size: var(--t1); margin: 0 0 6px; line-height: 1.35; }
-  .g-rec p { margin: 0 0 6px; }
-  .g-rec .g-warn { color: var(--muted); font-size: var(--t3); }
-  .g-mk { color: var(--accent); }
-  .g-go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-  .g-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+  .g-box { max-width: 1040px; }
   .g-big { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 28px; }
-  .g-retry { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--link); border-radius: 8px; background: var(--bg); color: var(--link); font: inherit; font-size: var(--t3); font-weight: 700; cursor: pointer; }
-  .g-fine { margin: 14px 0 0; color: var(--muted); font-size: var(--t3); }
   /* 養之前先想清楚 */
   .g-items { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
   .g-item { padding: 20px; background: var(--card); border-radius: var(--r); }

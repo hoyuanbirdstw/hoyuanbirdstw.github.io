@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFFFFF">
 <!-- 安全設定：只允許列出的來源。加新的外部服務（圖片、script、API、iframe）要把網址加進來；改了 inline <script> 要執行 node tools/csp-hash.js 更新雜湊 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D7y5pcslNm4dIGZ26MEvU71W2RzyQKiJXAmjQZ5+AAQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0hdKZV22aZCbAyjIlYFPuXnnDOZGlvZ6fNHNcpp4gwU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>禾園鳥坊｜台中在地鳥店</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -54,6 +56,7 @@
 <link rel="preload" as="image" type="image/webp" href="photos/hero-1600.webp" imagesrcset="photos/hero-640.webp 640w, photos/hero-1024.webp 1024w, photos/hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/huninn-title.woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="quiz.css">
 <style>
   /* 首頁專用樣式。顏色、字級、頁首、選單、按鈕、頁尾在 site.css */
   /* 主視覺 */
@@ -79,6 +82,7 @@
   /* 區塊和卡片：不用框線，靠底色和留白分區。同一排等高 */
   section { padding: 48px 0; }
   .open-bar + section { padding-top: 24px; }
+  .todo { padding: 28px 0 8px; }
   section h2 { margin: 0 0 4px; }
   .card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border-radius: var(--r); background: var(--card); color: var(--ink); }
   .card h3 { margin: 0 0 4px; }
@@ -91,7 +95,6 @@
   .cards { display: grid; gap: var(--gap); margin: 20px 0 0; padding: 0; list-style: none; }
   .two { grid-template-columns: 1fr 1fr; }
   .three { grid-template-columns: repeat(3, 1fr); }
-  .four { grid-template-columns: repeat(4, 1fr); }
   .card .end { margin-top: auto; padding-top: 6px; }
   .k-ico { margin-bottom: 8px; }
   .k-ico svg { display: block; width: 32px; height: 32px; fill: var(--ink); }
@@ -105,6 +108,41 @@
   .line-link { color: var(--line-ink); }
   .sos a { color: var(--danger); }
   .sec-act { margin-top: 20px; }
+
+  /* 你今天想做什麼 */
+  .do { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin: 14px 0 0; padding: 0; list-style: none; }
+  .do a { display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 14px; height: 100%; min-height: 96px; padding: 16px; border-radius: var(--r); background: var(--tint); text-decoration: none; }
+  .do svg { grid-row: span 2; width: 40px; height: 40px; fill: var(--ink); }
+  .do .cut { fill: var(--tint); }
+  .do .cut-line { fill: none; stroke: var(--tint); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .do b { align-self: end; line-height: 1.4; }
+  .do span { align-self: start; color: var(--muted); font-size: var(--t3); line-height: 1.5; }
+  .do .do-sos b { color: var(--danger); }
+  .do .do-sos svg { fill: var(--danger); }
+  @media (hover: hover) { .do a:hover b { text-decoration: underline; text-underline-offset: 4px; } }
+  .do a:focus-visible { border-radius: var(--r); }
+
+  /* 第一次養鳥：測驗的樣式在 quiz.css */
+  #guide .q { margin-top: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 12px 0 0; }
+  .links a { padding: 11px 0; font-weight: 700; }
+
+  /* 想問什麼 */
+  .ask-box { margin: 16px 0 0; }
+  .ask-box label { display: block; font-weight: 700; }
+  .ask-row { display: flex; gap: 10px; margin-top: 6px; max-width: 640px; }
+  .ask-row input { flex: 1; min-width: 0; min-height: 52px; padding: 0 14px; border: 2px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  .ask-row input:focus { outline: 3px solid #F0A624; outline-offset: 1px; }
+  .ask-row .btn { flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border: 1.5px solid var(--muted); border-radius: 999px; font-size: var(--t3); font-weight: 700; line-height: 1.4; text-decoration: none; }
+  @media (hover: hover) { .chip:hover { border-color: var(--ink); } }
+
+  /* 區塊第一次滑到時淡入一次。.fade 由程式加上，沒有 JavaScript、減少動態或列印時都直接顯示 */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .fade > * { opacity: 0; transition: opacity .45s; }
+    .fade.in > * { opacity: 1; }
+  }
 
   /* 在店鳥類 */
   .bird-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px var(--gap); margin-top: 16px; }
@@ -180,7 +218,7 @@
     .hero::after { bottom: auto; height: clamp(220px, 58vw, 400px); background: linear-gradient(180deg, rgba(26,23,24,0) 50%, #1A1718 100%); }
     .three { grid-template-columns: 1fr 1fr; }
     .know { grid-template-columns: repeat(3, 1fr); }
-    .four { grid-template-columns: 1fr 1fr; }
+    .do { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 760px) {
     section { padding: 36px 0; }
@@ -193,7 +231,15 @@
     .bird-grid { grid-template-columns: 1fr 1fr; gap: 16px var(--gap); }
     .two, .three, .know { grid-template-columns: 1fr; }
     .card { padding: 16px; }
-    .four .card { padding: 14px; }
+    .todo { padding: 24px 0 4px; }
+    .do { gap: 10px; }
+    .do a { grid-template-columns: 30px 1fr; column-gap: 10px; min-height: 88px; padding: 12px; }
+    .do svg { grid-row: auto; width: 30px; height: 30px; }
+    .do span { grid-column: span 2; margin-top: 4px; }
+    .do b { align-self: center; }
+    .links { gap: 0 14px; }
+    .chips { gap: 8px; }
+    .chip { padding: 6px 13px; }
     .know .card { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; }
     .know .k-ico { grid-row: span 2; margin: 0; align-self: center; }
     .sup .card { padding: 10px; }
@@ -258,14 +304,25 @@
     <picture><source type="image/webp" srcset="photos/hero-640.webp 640w, photos/hero-1024.webp 1024w, photos/hero-1600.webp 1600w" sizes="100vw"><img class="hero-bg" src="photos/hero.jpg" width="1920" height="1081" alt="" fetchpriority="high"></picture>
     <div class="hero-text">
       <h1>寵物鳥、飼料、鳥籠，<br>養鳥需要的這裡都有</h1>
-      <p>從挑第一隻鳥到每天的照顧，有問題都可以直接到店，或加 LINE 問我們。</p>
+      <p>挑鳥、照顧有問題，到店或加 LINE 都能問。</p>
       <div class="actions">
         <a class="btn btn-line" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 問鳥況</a>
         <a class="btn btn-sub" href="#birds">看在店鳥類</a>
       </div>
-      <p class="hero-note">新鳥到貨影片、臨時公休通知，第一時間傳給你</p>
+      <p class="hero-note">新鳥影片、臨時公休，都會用 LINE 通知</p>
     </div>
   </div>
+
+  <!-- 你今天想做什麼？ -->
+  <section class="todo" aria-labelledby="todo-t">
+    <h2 id="todo-t">你今天想做什麼？</h2>
+    <ul class="do">
+      <li><a href="#guide"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/></svg><b>我想養鳥</b><span>4 題看哪種適合你</span></a></li>
+      <li><a href="#birds"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5a5 5 0 0 1 2.5 9.3C46 15.5 54 24 54 36v16H10V36c0-12 8-20.5 19.5-21.7A5 5 0 0 1 32 5z"/><path class="cut-line" d="M22 26v20M32 23v23M42 26v20"/><rect x="6" y="52" width="52" height="7" rx="3"/></svg><b>看在店的鳥</b><span>照片、現在還在不在</span></a></li>
+      <li><a class="do-sos" href="emergency.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 L12 34 a11 11 0 0 1 20 -15 a11 11 0 0 1 20 15z"/><rect class="cut" x="29" y="24" width="6" height="18"/><rect class="cut" x="23" y="30" width="18" height="6"/></svg><b>鳥不舒服</b><span>看緊急狀況、找獸醫</span></a></li>
+      <li><a href="boarding.html#calc"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 4 31h8v26h40V31h8z"/><path class="cut-line" d="M22 40l7 7 13-14"/></svg><b>要寄宿</b><span>先算算要多少錢</span></a></li>
+    </ul>
+  </section>
 
   <!-- 營業狀態：open-status.js 用台灣時間填入，沒有 JavaScript 時只顯示營業時間。#news 是以前「最新消息」的連結 -->
   <a class="open-bar" id="news" href="#visit"><b data-open hidden></b><span class="open-hours">週一至週六 9:00–17:30（週日公休）</span><span class="only-d">臨時公休以 LINE 公告為準</span><span class="only-m">臨時公休看 LINE</span></a>
@@ -273,8 +330,8 @@
   <!-- 1. 在店鳥類 -->
   <section id="birds">
     <h2>在店鳥類</h2>
-    <p class="lead">店面鳥類流動快速，實際狀況以店內為準。</p>
-    <p class="more" id="pick"><a href="care.html#choose">挑鳥時先看這 6 個地方：眼睛、羽毛、嘴腳、精神、屁股、呼吸</a></p>
+    <p class="lead">名單會變動，實際狀況以店內為準。</p>
+    <p class="more" id="pick"><a href="care.html#choose">挑鳥先看 6 個地方：眼睛、羽毛、嘴腳、精神、屁股、呼吸</a></p>
     <p class="lead" id="bird-backup" hidden></p>
     <div class="bird-grid" id="bird-grid"></div>
     <p class="lead" id="bird-loading">讀取中…</p>
@@ -285,14 +342,11 @@
   <!-- 2. 第一次養鳥 -->
   <section id="guide" class="tinted">
     <h2>第一次養鳥？</h2>
-    <p class="lead">還沒決定養哪一種，可以先從這裡開始。</p>
-    <div class="cards four">
-      <a class="card tap" href="care.html#quiz"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="7" width="40" height="51" rx="6"/><path class="cut-line thick" d="M19 24 l4 4 l7 -8"/><path class="cut-line thick" d="M36 25 h9"/><path class="cut-line thick" d="M19 42 l4 4 l7 -8"/><path class="cut-line thick" d="M36 43 h9"/></svg></span><h3>哪種鳥適合我？</h3><p>回答 4 個問題，推薦適合你的鳥</p></a>
-      <a class="card tap" href="care.html#before"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="25"/><path class="cut-line thick" d="M32 18 v16 l10 7"/></svg></span><h3>養之前先想清楚</h3><p>壽命、叫聲、陪伴時間、花費</p></a>
-      <a class="card tap" href="care.html#choose"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 v17 c0 14 -9 24 -22 29 C19 54 10 44 10 30 V13z"/><path class="cut-line thick" d="M21 32 l8 8 l14 -15"/></svg></span><h3>怎麼挑健康的鳥</h3><p>到店挑鳥時看這幾點</p></a>
-      <a class="card tap" href="checklist.html"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 22h40l-4 32a5 5 0 0 1-5 4H21a5 5 0 0 1-5-4z"/><path d="M22 24v-6a10 10 0 0 1 20 0v6" fill="none" stroke="var(--ink)" stroke-width="5"/><path class="cut-line thick" d="M24 40 l6 6 l11 -12"/></svg></span><h3>新手準備清單</h3><p>要買的東西、家裡要先整理的地方</p></a>
-    </div>
-    <p class="more">新手入門協助：我們幫你一次配好鳥籠、飼料、玩具，告訴你回家怎麼照顧。<a href="ask.html">問小幫手</a></p>
+    <p class="lead">回答 4 題，看看哪種鳥適合你。</p>
+    <!-- 測驗：題目和結果由 quiz-ui.js 放進來，和 care.html#quiz 同一份。沒有 JavaScript 時顯示裡面的連結 -->
+    <div class="q" id="quiz"><p style="margin:0">先看這兩篇：<a href="care/first-bird.html">第一隻鳥要怎麼挑？去哪裡買？</a>、<a href="care/before-you-start.html">養鳥前要先想清楚什麼？</a></p></div>
+    <p class="links"><a href="care.html#before">養前想清楚</a><a href="care.html#choose">挑健康的鳥</a><a href="checklist.html">準備清單</a></p>
+    <p class="note">第一次養也不用擔心，鳥籠、飼料、玩具我們幫你一次配好，也會教你回家怎麼照顧。</p>
   </section>
 
   <!-- 3. 服務 -->
@@ -307,12 +361,12 @@
           <li><span>大型鳥</span><b>$200／天</b></li>
           <li><span>中小型鳥</span><b>$150／天</b></li>
         </ul>
-        <p class="note">過年期間名額有限，請提早用電話或 LINE 預約</p>
-        <p class="end"><a href="boarding.html">看詳情：費用試算、預約流程和寄宿前準備</a></p>
+        <p class="note">過年期間名額有限，請先用電話或 LINE 預約</p>
+        <p class="end"><a href="boarding.html">算費用、看預約流程和要準備什麼</a></p>
       </div>
       <div class="card" id="grooming">
         <h3>剪趾甲・剪羽・修嘴</h3>
-        <p>老闆不一定在店裡，請先打電話或傳 LINE 預約。</p>
+        <p>老闆不一定在店裡，先打電話或傳 LINE 約時間。</p>
         <div class="actions"><a class="btn btn-main" href="tel:+886423399125">打電話 04-2339-9125</a><a class="line-link" href="https://lin.ee/Vwu8NPG" data-line>傳 LINE 預約</a></div>
       </div>
     </div>
@@ -321,7 +375,7 @@
   <!-- 4. 鳥用品和販售品牌（品牌只用文字，不放 logo 圖） -->
   <section id="supplies" class="tinted">
     <h2>鳥用品</h2>
-    <p class="lead">養鳥需要的東西，店裡都買得到。</p>
+    <p class="lead">養鳥要用的，店裡都有。</p>
     <ul class="cards three sup">
       <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/feed-homeijan-640.webp 640w, photos/shop/supplies/feed-homeijan.webp 900w" sizes="104px"><img src="photos/shop/supplies/feed-homeijan.jpg" srcset="photos/shop/supplies/feed-homeijan-640.jpg 640w, photos/shop/supplies/feed-homeijan.jpg 900w" sizes="104px" width="900" height="1200" alt="店內貨架上整排的合美健鸚鵡飼料" loading="lazy" decoding="async" style="object-position:50% 40%"></picture><div><h3>飼料</h3><p>種子、滋養丸和各種副食</p></div></li>
       <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/feed-handfeeding-640.webp 640w, photos/shop/supplies/feed-handfeeding.webp 900w" sizes="104px"><img src="photos/shop/supplies/feed-handfeeding.jpg" srcset="photos/shop/supplies/feed-handfeeding-640.jpg 640w, photos/shop/supplies/feed-handfeeding.jpg 900w" sizes="104px" width="900" height="1200" alt="貨架上的幼鳥手餵奶粉、蛋粉和營養品" loading="lazy" decoding="async" style="object-position:50% 45%"></picture><div><h3>補充飼料</h3><p>奶粉、蛋粉、維他命</p></div></li>
@@ -331,16 +385,28 @@
       <li class="card"><picture><source type="image/webp" srcset="photos/shop/supplies/leg-rings-640.webp 640w, photos/shop/supplies/leg-rings.webp 1200w" sizes="104px"><img src="photos/shop/supplies/leg-rings.jpg" srcset="photos/shop/supplies/leg-rings-640.jpg 640w, photos/shop/supplies/leg-rings.jpg 1200w" sizes="104px" width="1200" height="900" alt="分格收納盒裡依尺寸分好的鋁製和白鐵腳環" loading="lazy" decoding="async"></picture><div><h3>腳環配件</h3><p>各種尺寸的腳環，以及站架、食盆等配件</p></div></li>
     </ul>
     <p class="brands" id="brands"><b>販售品牌</b><span class="dealer">合美健 經銷商</span><span class="dealer">Amigo 經銷商</span><span>凡賽爾</span><span>偉特</span><span>路比爾</span><span>帕特</span><span>QUIKO</span><span>藍亞仕</span><span>Kaytee</span></p>
-    <p class="note">沒看到想找的品牌，可以加 LINE 問我們</p>
+    <p class="note">沒看到想找的品牌，加 LINE 問我們</p>
   </section>
 
   <!-- 5. 養鳥知識 -->
   <section id="knowledge">
     <h2>養鳥知識</h2>
+    <!-- 想問什麼：ask-open.js 打開小幫手並帶入問題。輸入框沒有 JavaScript 時不顯示；問題按鈕本身連到有答案的頁面 -->
+    <form class="ask-box" id="ask-box" action="ask.html" hidden>
+      <label for="ask-q">想問什麼？</label>
+      <div class="ask-row"><input id="ask-q" name="q" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="打一個問題" aria-describedby="ask-n"><button class="btn btn-main" type="submit">送出</button></div>
+      <p class="note" id="ask-n">由小幫手回答，請不要輸入個人資料。</p>
+    </form>
+    <ul class="chips" aria-label="問題範例">
+      <li><a class="chip" href="faq.html" data-ask="鳥可以吃蘋果嗎？">鳥可以吃蘋果嗎？</a></li>
+      <li><a class="chip" href="species/cockatiel.html" data-ask="玄鳳和虎皮哪個比較吵？">玄鳳和虎皮哪個比較吵？</a></li>
+      <li><a class="chip" href="boarding.html" data-ask="寄宿 3 天多少錢？">寄宿 3 天多少錢？</a></li>
+      <li><a class="chip" href="checklist.html" data-ask="第一次養鳥要準備什麼？">第一次養鳥要準備什麼？</a></li>
+    </ul>
     <div class="cards three know">
       <a class="card tap" href="care.html#species"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="19"/><circle class="cut" cx="27" cy="27" r="12"/><path d="M39.5 43.5 l6-6 l12 12 a4.2 4.2 0 0 1 -6 6z"/></svg></span><h3>鳥種介紹</h3><p>查你家鳥寶的照顧重點</p></a>
-      <a class="card tap" href="care.html#beginner"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/><path class="cut-line" d="M20 36 q8 7 18 1"/></svg></span><h3>養鳥文章</h3><p>新手入門、飼料怎麼選、日常照顧、健康警訊、新手問答</p></a>
-      <a class="card tap" href="faq.html"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><path class="cut-line thick" d="M24.5 26.5 a7.5 7.5 0 1 1 10.5 6.9 c-2 1-3 2.3-3 4.6"/><circle class="cut" cx="32" cy="46" r="3.2"/></svg></span><h3>常見問題</h3><p>能不能吃、叫聲、換羽、外出，可以搜尋</p></a>
+      <a class="card tap" href="care.html#beginner"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="37" rx="16" ry="12"/><circle cx="43" cy="25" r="9"/><polygon points="51,22 59,25.5 51,29"/><polygon points="15,38 3,47 18,45"/><circle class="cut" cx="45.5" cy="23" r="1.8"/><path class="cut-line" d="M20 36 q8 7 18 1"/></svg></span><h3>養鳥文章</h3><p>新手入門、飼料、日常照顧、健康警訊</p></a>
+      <a class="card tap" href="faq.html"><span class="k-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><path class="cut-line thick" d="M24.5 26.5 a7.5 7.5 0 1 1 10.5 6.9 c-2 1-3 2.3-3 4.6"/><circle class="cut" cx="32" cy="46" r="3.2"/></svg></span><h3>常見問題</h3><p>能不能吃、叫聲、換羽，打字就能找</p></a>
     </div>
     <p class="more sos"><a href="emergency.html">鳥不舒服？看緊急狀況</a></p>
   </section>
@@ -348,7 +414,7 @@
   <!-- 6. 關於本店和到店資訊：照片最多 5 張，不和鳥用品重複 -->
   <section id="about" class="tinted">
     <h2>關於本店</h2>
-    <p class="about-text">禾園鳥坊是台中在地的傳統鳥店，本店創立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。店裡有各種常見的寵物鳥，以及飼料和用品。不確定怎麼照顧的，歡迎直接來店裡聊聊。</p>
+    <p class="about-text">台中在地的傳統鳥店，本店創立於民國 103 年（2014 年）。部分鳥為自家孵化、人工育雛。不確定怎麼照顧，歡迎來店裡聊聊。</p>
     <div class="gallery" id="gallery">
       <button class="shot big" type="button" data-src="photos/shop/about/storefront.jpg"><picture><source type="image/webp" srcset="photos/shop/about/storefront-640.webp 640w, photos/shop/about/storefront.webp 900w" sizes="(max-width: 760px) 100vw, 500px"><img src="photos/shop/about/storefront.jpg" srcset="photos/shop/about/storefront-640.jpg 640w, photos/shop/about/storefront.jpg 900w" sizes="(max-width: 760px) 100vw, 500px" width="900" height="1200" alt="禾園鳥坊店面，屋簷旁掛著巨嘴鳥招牌" loading="lazy" decoding="async" style="object-position:50% 50%"></picture><span class="cap">看到巨嘴鳥招牌就到了</span></button>
       <button class="shot" type="button" data-src="photos/shop/about/bird-room.jpg"><picture><source type="image/webp" srcset="photos/shop/about/bird-room-640.webp 640w, photos/shop/about/bird-room.webp 900w" sizes="(max-width: 760px) 50vw, 250px"><img src="photos/shop/about/bird-room.jpg" srcset="photos/shop/about/bird-room-640.jpg 640w, photos/shop/about/bird-room.jpg 900w" sizes="(max-width: 760px) 50vw, 250px" width="900" height="1200" alt="鳥舍走道兩側整齊排列的鳥籠" loading="lazy" decoding="async"></picture><span class="cap">鳥舍</span></button>
@@ -366,11 +432,11 @@
           <dt>營業時間</dt><dd><b data-open hidden></b><div><span>週一至週六 9:00–17:30（週日公休）</span></div><small class="dd-note">臨時公休以 LINE 公告為準。國定假日依<a href="https://www.dgpa.gov.tw/information?pid=12983&amp;uid=82" target="_blank" rel="noopener">行政院人事行政總處 2027 年行事曆</a></small></dd>
           <dt>電話</dt><dd><a href="tel:+886423399125">04-2339-9125</a></dd>
           <dt>停車</dt><dd>店門口可停約 3–4 台車</dd>
-          <dt>交通</dt><dd>本店位於霧峰郊區，大眾運輸較不方便，建議開車或騎機車前往，可用 Google 地圖導航。</dd>
+          <dt>交通</dt><dd>店在霧峰郊區，大眾運輸比較不方便，建議開車或騎機車來。</dd>
         </dl>
         <div class="contact">
           <div class="line-qr"><img src="photos/line-qr.png" width="232" height="232" alt="禾園鳥坊 LINE 加好友 QR Code" loading="lazy" decoding="async"><p>用手機掃描，<br>加入 LINE 好友</p></div>
-          <p class="note">有問題可以加 LINE 直接問，或用地圖導航到店。</p>
+          <p class="note">有問題加 LINE 問，或用地圖導航過來。</p>
           <div class="actions"><a class="btn btn-line only-m" href="https://lin.ee/Vwu8NPG" data-line>加 LINE 好友</a><a class="btn btn-sub" href="https://maps.app.goo.gl/yS3kvHSHHgcw8iLw5" target="_blank" rel="noopener">用 Google 地圖導航</a></div>
         </div>
       </div>
@@ -419,6 +485,8 @@
 <script src="line-config.js"></script>
 <script src="menu.js"></script>
 <script src="ask-open.js"></script>
+<script src="care-quiz.js"></script>
+<script src="quiz-ui.js"></script>
 <script src="announce.js"></script>
 <script src="holidays.js"></script>
 <script src="open-status.js"></script>
@@ -467,10 +535,17 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
   var html = document.documentElement;
   html.style.scrollBehavior = 'auto';
   function realign() {
-    var e = follow && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    var e = follow && location.hash.length > 1 && (shared() ? document.getElementById('guide') : document.getElementById(location.hash.slice(1)));
     if (e) e.scrollIntoView();
     html.style.scrollBehavior = '';
   }
+  /* 測驗：答案留在這個分頁的瀏覽紀錄，看完鳥種頁按返回還在。#quiz-2131 是別人分享的結果，直接顯示 */
+  function shared() { return window.QUIZ_UI.decode(location.hash); }
+  function keepQuiz(s) { var h = Object.assign({}, history.state); h.quiz = s; history.replaceState(h, ''); }
+  var quiz = window.QUIZ_UI.mount(document.getElementById('quiz'), { state: shared() ? { step: 4, ans: shared() } : history.state && history.state.quiz, save: keepQuiz });
+  if (shared() && follow) document.getElementById('guide').scrollIntoView();
+  addEventListener('hashchange', function () { if (shared()) quiz.show(shared()).then(function () { document.getElementById('guide').scrollIntoView(); }); });
+
   function loadBirds() {
     withTimeout(fromSupabase(), 3000).then(renderBirds, function () {
       var list = Array.isArray(window.BIRDS) ? window.BIRDS : [], d = /^\d{4}-(\d\d)-(\d\d)$/.exec(window.BIRDS_DATE || '');
@@ -540,6 +615,12 @@ var TEXT = { s_avail: "在店", s_reserved: "已預訂", s_sold: "已售出", as
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { helperBtn.classList.toggle('away', es[0].intersectionRatio > 0.85); }, { threshold: [0, 0.85, 1] })
       .observe(document.querySelector('.hero'));
+  }
+
+  // 還沒看到的區塊，第一次滑到時淡入一次；減少動態時不加
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    var seen = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); seen.unobserve(x.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('main > section').forEach(function (x) { if (x.getBoundingClientRect().top > innerHeight) { x.classList.add('fade'); seen.observe(x); } });
   }
 
   // 地圖：Chrome 連不上 Google 時也會發出 load，還會蓋上灰色的錯誤畫面，所以要等框裡真的有內容（length 大於 0）才顯示。

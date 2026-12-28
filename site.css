@@ -14,18 +14,7 @@
   --danger: #B3261E;
   --t1: 26px; --t2: 17px; --t3: 15px;
   --r: 10px; --gap: 16px; --head-h: 64px;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121011; --ink: #F2EFEF; --muted: #A9B3B5; --line: #3A4345;
-    --tint: #1D272A;
-    --link: #F2EFEF; --accent: #F0A624;
-    --btn-bg: #F0A624; --btn-ink: #121011;
-    --line-ink: #4CC87A;
-    --danger: #FF8A80;
-    color-scheme: dark;
-  }
+  color-scheme: only light; /* 固定淺色：不跟系統的深色模式，輸入框、捲軸和按鈕也不會被瀏覽器自動變黑 */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
