@@ -23,6 +23,11 @@ module.exports = function (C) {
   function shell(o) {
     const sub = o.file.includes('/'), url = SITE + o.file, full = o.title + '｜禾園鳥坊', b = sub ? '../' : '', fix = sub ? C.up : function (x) { return x; };
     if ([...o.desc].length > 110) throw new Error(o.file + ' 描述太長');
+    // 選單標出目前這一頁（鳥種頁標「鳥種介紹」）
+    const cur = o.menu || o.file;
+    let head = C.rootTop.replace(/ class="current" aria-current="page"/, '');
+    if (head.includes('<li><a href="' + cur + '">')) head = head.replace('<li><a href="' + cur + '">', '<li><a href="' + cur + '" class="current"' + (o.menu ? '' : ' aria-current="page"') + '>');
+    else if (!o.noMenu) throw new Error('選單沒有這一頁：' + cur);
     return `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -56,13 +61,12 @@ ${fix(C.fontLink)}<link rel="stylesheet" href="${b}care/page.css">
 </head>
 <body id="top">
 
-${fix(C.rootTop)}<main class="wrap c-main a-main${o.cls ? ' ' + o.cls : ''}">
+${fix(head)}<main class="wrap c-main a-main${o.cls ? ' ' + o.cls : ''}">
 ${fix(C.crumbs(o.trail))}
 ${fix(o.main)}
 </main>
 
 ${fix(C.rootBottom)}<script src="${b}line-config.js"></script>
-<script src="${b}menu.js"></script>
 <script src="${b}ask-open.js"></script>
 <script src="${b}announce.js"></script>
 <script src="${b}care/page.js"></script>
@@ -143,7 +147,7 @@ ${related(s).map(function (k) { return '<li><a href="care/' + k + '.html">' + ar
 ${same.map(function (x) { return '<li><a href="species/' + x.id + '.html">' + x.name + '</a></li>'; }).join('\n')}
 </ul>
 </nav>`;
-    return shell({ file: 'species/' + s.id + '.html', title: s.name + '怎麼養？壽命、叫聲、飲食和籠子',
+    return shell({ file: 'species/' + s.id + '.html', menu: 'care.html#species', title: s.name + '怎麼養？壽命、叫聲、飲食和籠子',
       desc: s.name + '的照顧資料：壽命' + life.replace(/（.*/, '') + '，還有體型、叫聲、飲食、籠子、適合誰和注意事項，每一項都標來源。', trail: [HOME, ['鳥種介紹', 'care.html#species'], [s.name]], main: main });
   }
   w.CARE_SPECIES.forEach(function (s) { out['species/' + s.id + '.html'] = species(s); });
@@ -303,7 +307,7 @@ ${LIST.map(function (x) { return '<h2>' + x[0] + '</h2>\n<ul>\n' + x[1].map(func
 </div>` });
 
   /* ---------- 7. 隱私說明：照程式實際的做法寫，改了小幫手、統計或外部服務時要一起改 ---------- */
-  out['privacy.html'] = shell({ file: 'privacy.html', title: '隱私說明', trail: [HOME, ['隱私說明']],
+  out['privacy.html'] = shell({ file: 'privacy.html', noMenu: true, title: '隱私說明', trail: [HOME, ['隱私說明']],
     desc: '禾園鳥坊網站的隱私說明：不用註冊、不收姓名電話。說明小幫手、流量統計、鳥的資料庫和地圖各會處理哪些資料。',
     main: `<h1>隱私說明</h1>
 <p class="p-lead">最後更新：<time datetime="${UPDATED}">${DATE}</time></p>

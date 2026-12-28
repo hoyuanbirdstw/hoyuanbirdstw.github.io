@@ -6,7 +6,7 @@
 
    內文來自 care-topics.js，標題、分類、圖片、日期來自 care-articles.js，
    鳥種頁到隱私說明的內容在 tools/pages.js（問答來自 ask-qa.js，店裡的資料來自 ask-rules.js）。
-   頁首、選單、頁尾、養鳥知識的樣式取自 care.html（全站共用的樣式在 site.css、選單程式在 menu.js），所以改了 care.html 的共用部分也要重新執行。
+   頁首、選單、頁尾、樣式取自 care.html，所以改了 care.html 的共用部分也要重新執行。
    標題有新字時，接著執行 node tools/title-font.js。care/page.js 是手寫的，不會被覆蓋。 */
 'use strict';
 const fs = require('fs');
@@ -33,8 +33,7 @@ function up(html) {
   return html.replace(/\b(href|src)="(?!https?:|tel:|mailto:|#|\.\.\/)([^"]+)"/g, '$1="../$2"');
 }
 const css = between('<style>\n', '</style>').slice(8).replace(/url\("(?!data:|\.\.\/)/g, 'url("../');
-const fontLink = (/<link rel="preload" as="font"[^>]*>\n<link rel="stylesheet" href="site\.css">\n/.exec(care) || [''])[0];
-if (!fontLink) throw new Error('care.html 的 <head> 找不到字型和 site.css');
+const fontLink = (/<link rel="preload" as="font"[^>]*>\n/.exec(care) || [''])[0];
 const top = up(between('<!-- 公告列', '<main '));
 const bottom = up(between('<footer>', '<script src="line-config.js">'));
 const beacon = between('<!-- Cloudflare Web Analytics -->', '</body>');
@@ -184,7 +183,6 @@ ${more.map(function (x) { return '<li><a href="' + x.slug + '.html">' + x.title 
 </main>
 
 ${bottom}<script src="../line-config.js"></script>
-<script src="../menu.js"></script>
 <script src="../ask-open.js"></script>
 <script src="../announce.js"></script>
 <script src="page.js"></script>
@@ -202,13 +200,10 @@ function askPage() {
   [S.hours, S.address, S.parking, S.phone, '<span>大型鳥</span><b>$' + S.big + '／天</b>', '<span>中小型鳥</span><b>$' + S.small + '／天</b>'].forEach(function (x) {
     if (!home.includes(x)) throw new Error('ask-rules.js 和 index.html 對不上：' + x);
   });
-  // 選單在首頁和 care.html 各寫一份，只差「index.html」這幾個字
-  const menuOf = function (h) { return h.slice(h.indexOf('<nav class="drawer"'), h.indexOf('</nav>', h.indexOf('<nav class="drawer"'))).replace(/index\.html#/g, '#'); };
-  if (menuOf(home) !== menuOf(care)) throw new Error('index.html 和 care.html 的選單不一樣');
   new Function('window', read('ask-birds.js'))(g);
   w.CARE_SPECIES.forEach(function (s) { if (!g.ASK_BIRDS.LIST.some(function (x) { return x[1] === s.id; })) throw new Error('ask-birds.js 少了鳥種：' + s.name); });
   const url = SITE + 'ask.html', title = '常見問題小幫手｜禾園鳥坊', desc = '營業時間、地址、停車、寄宿費試算，還有養鳥的問題，先問問看小幫手。答不出來的，加 LINE 直接問老闆。';
-  const head = between('<!-- 公告列', '<main ');
+  const head = between('<!-- 公告列', '<main ').replace(/ class="current" aria-current="page"/, '').replace('<a href="ask.html">', '<a href="ask.html" class="current" aria-current="page">');
   return `<!DOCTYPE html>
 <html lang="zh-Hant-TW" class="ak-full">
 <head>
@@ -251,7 +246,6 @@ ${head}<main class="wrap c-main ak-main">
 </main>
 
 ${between('<footer>', '<!-- 右下角「問小幫手」')}<script src="line-config.js"></script>
-<script src="menu.js"></script>
 <script src="announce.js"></script>
 <script src="care/page.js"></script>
 <script src="ask-config.js"></script>
