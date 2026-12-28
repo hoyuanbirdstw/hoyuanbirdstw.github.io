@@ -11,8 +11,10 @@
   }
   function load() {
     if (!loading) {
-      loading = Promise.all([add('link', { rel: 'stylesheet', href: base + 'ask.css' }), window.ASK_CONFIG || add('script', { src: base + 'ask-config.js' }), window.ASK_RULES || add('script', { src: base + 'ask-rules.js' }), window.CARE_QUIZ || add('script', { src: base + 'care-quiz.js' })])
-        .then(function () { return add('script', { src: base + 'ask.js' }); });
+      loading = Promise.all([add('link', { rel: 'stylesheet', href: base + 'ask.css' }), window.ASK_CONFIG || add('script', { src: base + 'ask-config.js' }), window.ASK_RULES || add('script', { src: base + 'ask-rules.js' }), window.ASK_BIRDS || add('script', { src: base + 'ask-birds.js' }), window.ASK_QA || add('script', { src: base + 'ask-qa.js' }), window.SUPABASE_CONFIG || add('script', { src: base + 'supabase-config.js' }), window.CARE_QUIZ || add('script', { src: base + 'care-quiz.js' }),
+        // 營業狀態：載不到時聊天照常，只回一般營業時間
+        (window.HOLIDAYS ? Promise.resolve() : add('script', { src: base + 'holidays.js' })).then(function () { return window.OPEN_STATUS || add('script', { src: base + 'open-status.js' }); }).catch(function () {})])
+        .then(function () { return window.ASK_KNOW || add('script', { src: base + 'ask-know.js' }); }).then(function () { return add('script', { src: base + 'ask.js' }); });
       loading.catch(function () { loading = null; });
     }
     return loading;

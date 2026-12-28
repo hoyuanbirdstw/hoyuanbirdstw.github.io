@@ -30,8 +30,8 @@ const sha = function (b) { return crypto.createHash('sha256').update(b).digest('
 
 function titles() {
   const out = [];
-  const pages = fs.readdirSync(path.join(ROOT, 'care')).filter(function (f) { return /\.html$/.test(f); }).map(function (f) { return 'care/' + f; });
-  ['index.html', 'care.html', 'ask.html'].concat(pages).forEach(function (file) {
+  const pages = [].concat.apply([], ['care', 'species'].map(function (d) { return fs.readdirSync(path.join(ROOT, d)).filter(function (f) { return /\.html$/.test(f); }).map(function (f) { return d + '/' + f; }); }));
+  ['index.html', 'care.html', 'ask.html', 'boarding.html', 'faq.html', 'emergency.html', 'checklist.html', 'privacy.html'].concat(pages).forEach(function (file) {
     const html = read(file).replace(/<!--[\s\S]*?-->/g, '');
     const brand = /class="brand"[^>]*>[\s\S]*?<span>([^<]*)<\/span>/.exec(html);
     if (!brand) throw new Error(file + ' 找不到頁首店名');
@@ -39,6 +39,7 @@ function titles() {
     const re = /<h([12])\b[^>]*>([\s\S]*?)<\/h\1>/g;
     let m;
     while ((m = re.exec(html))) {
+      if (/^<h1 class="c-dname"/.test(m[0])) continue; // 鳥名用系統字體
       const code = /^' \+ (.+) \+ '$/.exec(m[2]); // JS 組出來的標題
       if (!code) out.push(m[2].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&'));
       else if (code[1] === 't.title') {

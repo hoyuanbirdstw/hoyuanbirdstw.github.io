@@ -48,6 +48,7 @@
   var S = {
     aav: { org: 'AAV', title: 'Feeding Birds', url: 'https://static1.squarespace.com/static/5c8fbfe87d0c914f25ad6fa4/t/5cdc54081905f4bfdd4e91e7/1557943306229/Feeding+Birds.pdf' },
     petmdMacaw: { org: 'PetMD', title: 'Macaw Birds: Types, Temperament, and Care Tips', url: 'https://www.petmd.com/bird/breeds/macaw-birds-types-temperament-and-care-tips' },
+    petmdConure: { org: 'PetMD', title: 'Small Conure Care Sheet', by: 'Maria Zayas, DVM', url: 'https://www.petmd.com/bird/small-conure-care-sheet' },
     vcaMacaw: { org: 'VCA Animal Hospitals', title: 'Macaws: General Information', url: 'https://vcahospitals.com/know-your-pet/macaws' },
     vitA: { org: 'LafeberVet', title: 'Vitamin A Client Handout', url: 'https://lafeber.com/vet/vitamin-a-client-handout/' },
     macaw: { org: 'LafeberVet', title: 'Basic Information Sheet: Macaw', by: 'Christal Pollock, DVM, DABVP (Avian Practice)', url: 'https://lafeber.com/vet/basic-information-sheet-for-the-macaw/' },
@@ -168,7 +169,7 @@
         r('life', '平均 20～25 年，也有活到 35～40 年的紀錄。來源說法不同，另一份資料寫平均 20～35 年', '1,4'),
         r('pers', '活潑、愛玩', '1'),
         r('voice', '小太陽這一類（<i>Pyrrhura</i>）相對安靜；金太陽這一類（<i>Aratinga</i>）有些叫聲又大又尖', '1', MINE.CONURE_VOICE),
-        r('newbie', '沒有查到直接說適不適合新手的資料。獸醫資料說牠們親人、愛互動，每天需要一定的關注；想要的東西得不到時，可能會咬人或尖叫', '4', MINE.CONURE_OK),
+        r('newbie', '小太陽這類小型錐尾適合第一次養，但要每天花時間陪牠玩、讓牠出籠活動。金太陽沒有查到直接說適不適合新手的資料。獸醫資料說錐尾親人、愛互動，每天需要一定的關注；想要的東西得不到時，可能會咬人或尖叫', '4,5', MINE.CONURE_OK),
         r('care', '要常讓牠洗澡或淋浴，保持皮膚和羽毛健康；籠子最小約 51×51×91 公分；欄杆間距小型錐尾 1.3～1.9 公分、大型錐尾 1.9～2.5 公分；站架粗約 1.3～1.6 公分，不建議用砂紙套站架，會磨傷腳；玩具非常重要，也要鼓勵牠覓食、玩耍', '1'),
         r('temp', '室溫 21～27°C 一般都可以接受', '1'),
         r('health', '新買的鳥建議先隔離觀察；錐尾常見的疾病包括鸚鵡熱（披衣菌）、鸚鵡喙羽症', '1')
@@ -180,7 +181,7 @@
         r('avoid', '全種子飲食（缺乏蛋白質、維生素和礦物質，包括鈣和維生素 A）；' + NOGRIT, '1'),
         r('issue', '維生素 A 缺乏', '2')
       ],
-      sources: [S.conure, S.vitA, S.aav, S.vg_con]
+      sources: [S.conure, S.vitA, S.aav, S.vg_con, S.petmdConure]
     },
 
     /* ---------------- 傘巴 ---------------- */

@@ -1,9 +1,11 @@
-/* 產生養鳥知識的文章頁 care/*.html、小幫手頁 ask.html、共用樣式 care/page.css 和 sitemap.xml。不要手動改產生的檔案。
+/* 產生養鳥知識的文章頁 care/*.html、鳥種頁 species/*.html、寄宿、常見問題、緊急狀況、準備清單、隱私說明、
+   小幫手頁 ask.html、共用樣式 care/page.css 和 sitemap.xml。不要手動改產生的檔案。
 
        node tools/build-articles.js          重新產生
        node tools/build-articles.js --check  只檢查產生的檔案是不是最新，不是就回傳錯誤碼 1
 
    內文來自 care-topics.js，標題、分類、圖片、日期來自 care-articles.js，
+   鳥種頁到隱私說明的內容在 tools/pages.js（問答來自 ask-qa.js，店裡的資料來自 ask-rules.js）。
    頁首、選單、頁尾、樣式取自 care.html，所以改了 care.html 的共用部分也要重新執行。
    標題有新字時，接著執行 node tools/title-font.js。care/page.js 是手寫的，不會被覆蓋。 */
 'use strict';
@@ -35,6 +37,16 @@ const fontLink = (/<link rel="preload" as="font"[^>]*>\n/.exec(care) || [''])[0]
 const top = up(between('<!-- 公告列', '<main '));
 const bottom = up(between('<footer>', '<script src="line-config.js">'));
 const beacon = between('<!-- Cloudflare Web Analytics -->', '</body>');
+
+// 麵包屑：[[文字, 網址], …]，最後一個是這一頁，不放連結
+function crumbs(t) {
+  return '<nav class="crumbs" aria-label="麵包屑"><ol>' + t.map(function (x, i) { return i < t.length - 1 ? '<li><a href="' + x[1] + '">' + esc(x[0]) + '</a></li>' : '<li aria-current="page"><span>' + esc(x[0]) + '</span></li>'; }).join('') + '</ol></nav>';
+}
+function crumbLd(t, url) {
+  return '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: t.map(function (x, i) {
+    return { '@type': 'ListItem', position: i + 1, name: x[0], item: i === t.length - 1 ? url : SITE + (x[1] === 'index.html' ? '' : x[1]) };
+  }) }).replace(/</g, '\\u003c') + '</script>';
+}
 
 function pick(id) { // '主題/第幾個' → 內容
   const p = id.split('/');
@@ -107,13 +119,14 @@ function page(a) {
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, dateModified: a.updated, inLanguage: 'zh-Hant-TW', mainEntityOfPage: url, image: img,
     author: { '@type': 'Organization', name: '禾園鳥坊', url: SITE }, publisher: { '@type': 'Organization', name: '禾園鳥坊', url: SITE } }).replace(/</g, '\\u003c');
   const more = w.CARE_ARTICLES.filter(function (x) { return x.cat === a.cat && x !== a; });
+  const trail = [['首頁', 'index.html'], ['養鳥知識', 'care.html'], [cat.title, 'care.html#' + a.cat], [a.title]];
   return `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
 <!-- 由 tools/build-articles.js 產生，不要手動改 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(a.title)}｜禾園鳥坊</title>
 <link rel="icon" href="../favicon.ico" sizes="32x32">
@@ -135,12 +148,14 @@ function page(a) {
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${SITE}og-image.jpg">
 <script type="application/ld+json">${ld}</script>
+${crumbLd(trail, url)}
 ${up(fontLink)}<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="../pages.css">
 </head>
 <body id="top">
 
 ${top}<main class="wrap c-main a-main">
-<a class="c-home" href="../care.html#${a.cat}">← 回到${cat.title}</a>
+${up(crumbs(trail))}
 <article>
 <h1>${a.title}</h1>
 <p class="a-meta"><a class="c-pill" href="../care.html#${a.cat}">${cat.title}</a><span>最後整理：<time datetime="${a.updated}">${d[0]} 年 ${d[1]} 月 ${d[2]} 日</time></span></p>
@@ -185,6 +200,8 @@ function askPage() {
   [S.hours, S.address, S.parking, S.phone, '<span>大型鳥</span><b>$' + S.big + '／天</b>', '<span>中小型鳥</span><b>$' + S.small + '／天</b>'].forEach(function (x) {
     if (!home.includes(x)) throw new Error('ask-rules.js 和 index.html 對不上：' + x);
   });
+  new Function('window', read('ask-birds.js'))(g);
+  w.CARE_SPECIES.forEach(function (s) { if (!g.ASK_BIRDS.LIST.some(function (x) { return x[1] === s.id; })) throw new Error('ask-birds.js 少了鳥種：' + s.name); });
   const url = SITE + 'ask.html', title = '常見問題小幫手｜禾園鳥坊', desc = '營業時間、地址、停車、寄宿費試算，還有養鳥的問題，先問問看小幫手。答不出來的，加 LINE 直接問老闆。';
   const head = between('<!-- 公告列', '<main ').replace(/ class="current" aria-current="page"/, '').replace('<a href="ask.html">', '<a href="ask.html" class="current" aria-current="page">');
   return `<!DOCTYPE html>
@@ -193,7 +210,7 @@ function askPage() {
 <!-- 由 tools/build-articles.js 產生，不要手動改 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://kxaqytzfufaltpgmtrks.supabase.co https://hoyuan-chat.hoyuanbirds.workers.dev https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${title}</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -233,6 +250,12 @@ ${between('<footer>', '<!-- 右下角「問小幫手」')}<script src="line-conf
 <script src="care/page.js"></script>
 <script src="ask-config.js"></script>
 <script src="ask-rules.js"></script>
+<script src="ask-birds.js"></script>
+<script src="ask-qa.js"></script>
+<script src="ask-know.js"></script>
+<script src="holidays.js"></script>
+<script src="open-status.js"></script>
+<script src="supabase-config.js"></script>
 <script src="care-quiz.js"></script>
 <script src="ask.js"></script>
 ${beacon}</body>
@@ -247,19 +270,36 @@ const want = [].concat.apply([], w.CARE_TOPICS.map(function (t) {
 })).sort();
 if (used.join() !== want.join()) throw new Error('有題目漏掉或重複：' + want.filter(function (x) { return !used.includes(x); }).concat(used.filter(function (x, i) { return used.indexOf(x) !== i; })));
 
+// 鳥種頁、寄宿、常見問題、緊急狀況、準備清單、隱私說明
+const g = {};
+['ask-rules.js', 'ask-birds.js', 'ask-qa.js', 'ask-know.js', 'holidays.js', 'open-status.js'].forEach(function (f) { new Function('window', 'document', read(f))(g, undefined); });
+if (g.OPEN_STATUS.hours !== g.ASK_RULES.SHOP.hours) throw new Error('open-status.js 和 ask-rules.js 的營業時間對不上：' + g.OPEN_STATUS.hours);
+g.HOLIDAYS.forEach(function (x, i) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(x[0]) || isNaN(Date.parse(x[0])) || !x[1] || [null, true, false].indexOf(x[2]) < 0 || i && x[0] <= g.HOLIDAYS[i - 1][0]) throw new Error('holidays.js 這一行寫錯了（日期、名稱、null／true／false，照日期排）：' + x);
+});
+if (g.HOLIDAYS[g.HOLIDAYS.length - 1][0] < new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10)) console.log('注意：holidays.js 快用完了，請加上下一年的國定假日');
+const extraPages = require('./pages.js')({ esc: esc, w: w, g: g, SITE: SITE, NO: '網站沒有資料', up: up, crumbs: crumbs, crumbLd: crumbLd, fontLink: fontLink, beacon: beacon,
+  rootTop: between('<!-- 公告列', '<main '), rootBottom: between('<footer>', '<script src="line-config.js">'),
+  csp: /<meta http-equiv="Content-Security-Policy"[^>]*>/.exec(page(w.CARE_ARTICLES[0]))[0] });
+
 const files = { 'care/page.css': '/* 由 tools/build-articles.js 從 care.html 的 <style> 產生，不要手動改 */\n' + css };
 w.CARE_ARTICLES.forEach(function (a) { files['care/' + a.slug + '.html'] = page(a); });
+Object.assign(files, extraPages.files);
 files['ask.html'] = askPage();
 files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   ['', 'care.html', 'ask.html'].map(function (u) { return '<url><loc>' + SITE + u + '</loc></url>\n'; }).join('') +
-  w.CARE_ARTICLES.map(function (a) { return '<url><loc>' + SITE + 'care/' + a.slug + '.html</loc><lastmod>' + a.updated + '</lastmod></url>\n'; }).join('') + '</urlset>\n';
+  w.CARE_ARTICLES.map(function (a) { return '<url><loc>' + SITE + 'care/' + a.slug + '.html</loc><lastmod>' + a.updated + '</lastmod></url>\n'; }).join('') +
+  Object.keys(extraPages.files).map(function (f) { return '<url><loc>' + SITE + f + '</loc><lastmod>' + extraPages.updated + '</lastmod></url>\n'; }).join('') + '</urlset>\n';
 
 const old = Object.keys(files).filter(function (f) { return !fs.existsSync(path.join(ROOT, f)) || read(f) !== files[f]; });
-const extra = fs.readdirSync(path.join(ROOT, 'care')).filter(function (f) { return /\.html$/.test(f) && !files['care/' + f]; });
-if (extra.length) console.log('注意：care/ 裡有清單以外的頁面：' + extra.join('、'));
+fs.mkdirSync(path.join(ROOT, 'species'), { recursive: true });
+['care', 'species'].forEach(function (d) {
+  const extra = fs.readdirSync(path.join(ROOT, d)).filter(function (f) { return /\.html$/.test(f) && !files[d + '/' + f]; });
+  if (extra.length) console.log('注意：' + d + '/ 裡有清單以外的頁面：' + extra.join('、'));
+});
 if (process.argv.includes('--check')) {
-  console.log(old.length ? '不是最新：' + old.join('、') + '，請執行 node tools/build-articles.js' : '文章頁 OK（' + w.CARE_ARTICLES.length + ' 篇）');
+  console.log(old.length ? '不是最新：' + old.join('、') + '，請執行 node tools/build-articles.js' : '文章頁 OK（' + w.CARE_ARTICLES.length + ' 篇，另外 ' + Object.keys(extraPages.files).length + ' 頁）');
   process.exit(old.length ? 1 : 0);
 }
 old.forEach(function (f) { fs.writeFileSync(path.join(ROOT, f), files[f]); });
-console.log('文章 ' + w.CARE_ARTICLES.length + ' 篇，更新 ' + old.length + ' 個檔案');
+console.log('文章 ' + w.CARE_ARTICLES.length + ' 篇，其他 ' + Object.keys(extraPages.files).length + ' 頁，更新 ' + old.length + ' 個檔案');

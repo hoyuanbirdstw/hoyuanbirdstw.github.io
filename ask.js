@@ -5,7 +5,7 @@
   'use strict';
   var R = window.ASK_RULES, C = window.ASK_CONFIG || {}, LINE = window.LINE_URL || 'https://lin.ee/Vwu8NPG';
   var BASE = document.currentScript.src.replace(/ask\.js.*$/, ''), HOST = document.getElementById('ask-root');
-  var Q = window.CARE_QUIZ;
+  var Q = window.CARE_QUIZ, K = window.ASK_KNOW;
   var on = !!(C.endpoint && C.siteKey);
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
@@ -23,10 +23,16 @@
 
   var quick = el('div', 'ak-quick'); quick.setAttribute('role', 'group'); quick.setAttribute('aria-label', '常見問題');
   [['pick', '幫我選鳥'], ['hours', '營業時間'], ['address', '地址'], ['parking', '停車'], ['boarding', '寄宿試算'], ['care', '養鳥問題']].forEach(function (x) { var b = btn('', x[1]); b.dataset.k = x[0]; quick.appendChild(b); });
+  var bar = el('div', 'ak-bar'); bar.appendChild(quick);
   var log = el('div', 'ak-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', '對話內容'); log.tabIndex = 0;
   var form = el('form', 'ak-form'), input = el('textarea'), send = el('button', 'ak-send', '送出'), ts = el('div', 'ak-ts'), left = el('span', 'ak-left'), fine = el('p', 'ak-fine', '請勿輸入個人資料。對話不儲存，關掉就清除。');
   input.rows = 1; input.maxLength = R.MAX; input.placeholder = '輸入問題，例如：玄鳳可以活多久？'; input.setAttribute('aria-label', '輸入問題'); input.autocomplete = 'off'; input.enterKeyHint = 'send'; send.type = 'submit';
-  form.append(ts, input, send, left, fine); box.append(head, quick, log, form);
+  // 固定顯示，捲動對話也看得到
+  var vet = el('a', 'ak-help', '鳥受傷或不舒服，請直接聯絡鳥科獸醫'); vet.href = BASE + 'emergency.html'; vet.target = '_blank'; vet.rel = 'noopener'; vet.appendChild(el('span', 'ak-sr', '（看緊急狀況頁，開新分頁）'));
+  form.append(ts, input, send, left, fine); box.append(head, vet, bar, log, form);
+  // 手機的快速按鈕是一排：右邊還有的時候顯示箭頭，滑到底就收起來
+  function edge() { bar.classList.toggle('more', quick.scrollLeft + quick.clientWidth < quick.scrollWidth - 4); }
+  quick.addEventListener('scroll', edge, { passive: true }); if (window.ResizeObserver) new ResizeObserver(edge).observe(quick);
 
   /* ---------- 對話 ---------- */
   var gen = 0, busy = false, asked = [], flow = null, last = null, choose = null, picked = null, sinceLine = 99, typing = null;
@@ -36,25 +42,58 @@
     var m = el('div', 'ak-msg ak-' + who); m.appendChild(el('span', 'ak-sr', who === 'me' ? '您說：' : '小幫手說：'));
     if (tag) m.appendChild(el('span', 'ak-tag', tag)); return m;
   }
+  // 來源只放審過的網址（ask-qa.js 的 S）
+  var OKSRC = {}; Object.keys(window.ASK_QA.S).forEach(function (k) { OKSRC[window.ASK_QA.S[k][1]] = 1; });
   function put(m) { log.appendChild(m); bottom(); }
   function me(text) { var m = bubble('me'); m.appendChild(el('p', '', text)); put(m); }
   // 內容一律用 textContent，不用 innerHTML；只放站內、電話和店家地圖的連結
   var OKLINK = /^(?:care\.html|care\/|index\.html|tel:\+886423399125$|https:\/\/maps\.app\.goo\.gl\/)/;
-  function bot(a) {
-    var m = bubble('bot', a.ai ? 'AI 回覆，可能有誤' : '');
-    m.appendChild(el('p', '', a.text));
+  function anchor(cls, text, href) {
+    var x = el('a', cls, text); x.href = href;
+    if (!/^tel:/.test(href)) { x.target = '_blank'; x.rel = 'noopener'; x.appendChild(el('span', 'ak-sr', '（開新分頁）')); }   // 開新分頁，對話才不會不見
+    return x;
+  }
+  var VET = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('鳥 特寵 動物醫院');   // 開地圖搜尋，不自己列醫院
+  // 一則回答的內容：標示、文字、比較表、來源、連結、上網查
+  function fill(m, a) {
+    var tags = (a.ai ? ['AI 回覆，可能有誤'] : []).concat(a.tags || []);
+    tags.forEach(function (x) { m.appendChild(el('span', 'ak-tag', x)); });
+    String(a.text || '').split('\n').forEach(function (x) { if (x) m.appendChild(el('p', '', x)); });
+    if (a.kind === 'urgent') { m.appendChild(anchor('ak-vet', '找附近的鳥科獸醫', VET)); m.appendChild(el('p', 'ak-vetnote', '出發前先打電話確認有看鳥。')); }
+    if (a.table) m.appendChild(grid(a.table));
+    if (a.list) m.appendChild(shopBirds(a.list));
     if (a.birds) m.appendChild(cards(a.birds));
     if (a.after) m.appendChild(el('p', '', a.after));
-    (a.links || []).filter(function (l) { return OKLINK.test(l[1]); }).forEach(function (l) {
-      var x = el('a', 'ak-link', l[0]), tel = /^tel:/.test(l[1]); x.href = /^(?:tel|https):/.test(l[1]) ? l[1] : BASE + l[1];
-      if (!tel) { x.target = '_blank'; x.rel = 'noopener'; x.appendChild(el('span', 'ak-sr', '（開新分頁）')); }   // 開新分頁，對話才不會不見
-      m.appendChild(x);
-    });
-    // LINE 按鈕：需要時才出現，剛出現過就不重複
-    sinceLine++;
-    if (a.line && (sinceLine > 3 || a.line !== true && a.line !== 1)) { var b = el('a', 'ak-linebtn', typeof a.line === 'string' ? a.line : '加 LINE 詢問'); b.href = LINE; b.target = '_blank'; b.rel = 'noopener'; m.appendChild(b); sinceLine = 0; }
-    if (a.choices) m.appendChild(choices(a.choices));
+    var src = (Array.isArray(a.sources) ? a.sources : K.sources(a.src)).filter(function (s) { return OKSRC[s[1]]; });
+    if (src.length) { var s = el('p', 'ak-src', '來源：'); src.forEach(function (x) { s.appendChild(anchor('', x[0], x[1])); }); m.appendChild(s); }
+    (a.links || []).filter(function (l) { return OKLINK.test(l[1]); }).forEach(function (l) { m.appendChild(anchor('ak-link', l[0], /^(?:tel|https):/.test(l[1]) ? l[1] : BASE + l[1])); });
+    if (a.search) { m.appendChild(anchor('ak-link', '上網查這題', 'https://www.google.com/search?q=' + encodeURIComponent(a.search))); m.appendChild(el('p', 'ak-src', '搜尋結果不是本店提供的內容。')); }
+  }
+  // LINE 按鈕：需要時才出現，剛出現過就不重複（要問老闆的事一律出現）
+  function lineBtn(m, line) {
+    if (line && (sinceLine > 3 || line !== true && line !== 1)) { m.appendChild(anchor('ak-linebtn', typeof line === 'string' ? line : '加 LINE 詢問', LINE)); sinceLine = 0; }
+  }
+  function bot(a) {
+    var m = bubble('bot'); fill(m, a); sinceLine++; lineBtn(m, a.line);
+    if (a.choices && a.choices.length) m.appendChild(choices(a.choices));
     put(m); return m;
+  }
+  // 比較表
+  function grid(g) {
+    var w = el('div', 'ak-table'), tb = el('table'), h = el('tr'); h.appendChild(el('td')); g.h.forEach(function (x) { var c = el('th', '', x); c.scope = 'col'; h.appendChild(c); }); tb.appendChild(h);
+    g.r.forEach(function (r) { var row = el('tr'); r.forEach(function (x, i) { var c = el(i ? 'td' : 'th', '', x); if (!i) c.scope = 'row'; row.appendChild(c); }); tb.appendChild(row); });
+    w.appendChild(tb); w.appendChild(el('p', 'ak-src', '這是簡短整理，不同來源的說法請看完整的照顧說明。'));
+    g.h.forEach(function (n, i) { w.appendChild(anchor('ak-link', '看' + n + '的照顧說明', BASE + 'care.html#species' + (g.l[i] ? '/' + g.l[i] : ''))); });
+    return w;
+  }
+  // 在店鳥類：名稱、狀態、連結
+  function shopBirds(list) {
+    var u = el('ul', 'ak-birds');
+    list.forEach(function (b) {
+      var li = el('li'); li.append(el('b', '', b.name), el('span', 'ak-st' + (b.status === '已預訂' ? ' ak-held' : ''), b.status));
+      if (b.photo) li.appendChild(anchor('ak-link', '看照片', b.photo)); if (b.care) li.appendChild(anchor('ak-link', '看照顧說明', BASE + 'care.html#species/' + b.care)); u.appendChild(li);
+    });
+    return u;
   }
   // 推薦的鳥：名稱、原因、要注意的地方、小檔案連結
   function cards(list) {
@@ -82,9 +121,12 @@
   // 哪些固定答案要附 LINE 按鈕：價格、收蛋、庫存、預約、答不出來
   var NEED = { price: 1, egg: 1, stock: 1, legal: 1, booking: 1, boarding_only: 1, boarding_change: 1, grooming: 1, unknown: 1 };
   function fixed(kind) {
-    var a = R.ANSWERS[kind];
-    bot({ text: a.text, links: a.links, line: NEED[kind], choices: kind === 'boarding' || kind === 'booking' ? [['試算寄宿費', function (t) { say(t); startFlow({}); focusLast(true); }]] : null });
+    var a = K.shop(kind);   // 營業時間會加上目前的營業狀態
+    bot({ text: a.text, links: a.links, tags: a.tags, line: NEED[kind] || a.line, choices: kind === 'boarding' || kind === 'booking' ? [CALC] : follows(a) });
   }
+  var CALC = ['試算寄宿費', function (t) { say(t); startFlow({}); focusLast(true); }];
+  // 相關問題的按鈕
+  function follows(a) { return K.nextOf(a, asked).map(function (q) { return [q, function () { ask(q); }]; }); }
   function say(text) { retire(); me(text); }
   function hello() {
     bot({ text: '您好，我是禾園鳥坊的 AI 小幫手，不是真人，回答可能有誤。可以按上面的按鈕，或直接輸入養鳥的問題。鳥不舒服請直接看鳥科獸醫。' });
@@ -199,34 +241,132 @@
   }
   if (on) input.addEventListener('focus', function () { load().catch(function () {}); }, { once: true });
 
+  /* ---------- 在店鳥類：直接讀網站公開的資料，只要名稱、狀態、照片和鳥種，不讀價格 ---------- */
+  function readBirds() {
+    var S = window.SUPABASE_CONFIG; if (!S) return Promise.reject(new Error('config'));
+    return fetch(S.url + '/rest/v1/' + S.birdsTable + '?select=name,status,photo_url,species_id&order=sort_order.asc,created_at.desc', { headers: { apikey: S.publishableKey }, credentials: 'omit', signal: AbortSignal.timeout(6000) })
+      .then(function (r) { if (!r.ok) throw new Error('read'); return r.json(); }).then(function (rows) {
+        var ok = S.url + '/storage/v1/object/public/', ids = {}; window.ASK_BIRDS.LIST.forEach(function (x) { ids[x[1]] = 1; });
+        return rows.map(function (b) { return { name: String(b.name || '').replace(/(?:NT)?[$＄]\s*[\d,]+|[\d,]+\s*元/gi, '').trim(), status: /^(?:已預訂|已售出)$/.test(b.status) ? b.status : '在店', photo: String(b.photo_url || '').indexOf(ok) === 0 ? b.photo_url : '', care: ids[b.species_id] ? b.species_id : '' }; })
+          .filter(function (b) { return b.name && b.status !== '已售出'; }).sort(function (x, y) { return (x.status === '已預訂') - (y.status === '已預訂'); });   // 已售出的不列；在店的在前，已預訂的在後
+      });
+  }
+  function birdsAnswer(want) {
+    var LIST = [['看在店鳥類', 'index.html#birds']], a = { kind: 'birds', tags: ['網站內容'], links: LIST, line: '加 LINE 問現況', next: K.NEXTQ.birds };
+    return readBirds().then(function (all) {
+      var show = all;
+      if (want) {
+        show = all.filter(function (b) { return want.some(function (w) { return b.name.indexOf(w.n.replace('鸚鵡', '')) >= 0 || b.name.indexOf(w.m) >= 0; }); });
+        if (!show.length) show = all.filter(function (b) { return want.some(function (w) { return b.care === w.id; }); });
+        var n = want.map(function (w) { return w.n; }).join('、');
+        if (!show.length) { a.text = '網站的在店鳥類清單裡，目前沒有看到' + n + '。店裡的鳥常有變動，以店內為準，請加 LINE 問老闆。'; a.next = ['現在有什麼鳥？'].concat(a.next); return a; }
+        a.text = '網站的在店鳥類清單裡，和' + n + '有關的有 ' + show.length + ' 隻。以店內為準。';
+      } else if (!all.length) { a.text = '目前網站上沒有在店的鳥，請加 LINE 詢問。'; a.links = []; return a; }
+      else if (all[0].status === '已預訂') a.text = '目前網站上沒有在店的鳥，下面這些都已預訂。以店內為準。';
+      else a.text = '網站的在店鳥類清單目前有這些。以店內為準。';
+      a.list = show.slice(0, 12); if (show.length > 12) a.after = '還有 ' + (show.length - 12) + ' 隻，請看在店鳥類。';
+      return a;
+    }).catch(function () { a.text = '現在讀不到在店鳥類的清單，請看首頁的在店鳥類，或加 LINE 問老闆。'; return a; });
+  }
+  function compareAnswer(d) {
+    var g = K.table(d.c);
+    return { kind: 'compare', tags: /本店(?:：|和)/.test(JSON.stringify(g.r)) ? ['網站內容', '本店經驗'] : ['網站內容'], text: d.c.names.join('和') + '的比較：', table: g, next: d.next };
+  }
+  // 反問鳥名的按鈕：按了就把那個詞換成正確的鳥名再問一次
+  function whichBtns(d, q) {
+    var s = window.ASK_BIRDS.clean(q);
+    return d.list.map(function (n) { return [n, function () { ask(s.replace(/\s+/g, '').replace(d.term, n)); }]; }).concat([['都不是', function (t) { say(t); bot({ text: '那網站沒有這種鳥的資料。可以上網查查看，或加 LINE 問我們。', search: q, line: true }); }]]);
+  }
+  function ready(d, q) {
+    if (d.kind === 'birds') return birdsAnswer(d.want);
+    if (d.kind === 'compare') return Promise.resolve(compareAnswer(d));
+    return Promise.resolve(d);
+  }
+
   /* ---------- 提問 ---------- */
+  // 送到 Worker，回傳每一題的回答
+  function remote(qs, h, my) {
+    return token().then(function (t) {
+      if (my !== gen) throw new Error('closed');
+      var body = qs.length === 1 ? { q: qs[0], h: h, token: t } : { qs: qs, h: h, token: t };
+      return fetch(C.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit', signal: AbortSignal.timeout(45000) });
+    }).then(function (r) { return r.json(); }).then(function (j) { return Array.isArray(j.parts) && j.parts.length === qs.length ? j.parts : qs.map(function () { return j; }); });
+  }
+  // Worker 的回答轉成畫面用的格式，欄位不對就當成暫時無法使用
+  function clean(j) {
+    if (j.kind === 'hours') return K.shop('hours');   // 目前的營業狀態只有網頁算得出來
+    if (typeof j.text !== 'string') return { text: String(j.message || '暫時無法使用，請加 LINE 問我們。'), line: true };
+    var arr = function (x) { return Array.isArray(x) ? x : []; };
+    return { kind: j.kind, calm: j.calm === true, ai: j.ai === true, text: j.text, table: j.table, tags: arr(j.tags).filter(function (x) { return typeof x === 'string'; }).slice(0, 3), links: arr(j.links), sources: arr(j.sources), search: typeof j.search === 'string' ? j.search : '', line: typeof j.line === 'string' || j.line === true ? j.line : false, next: arr(j.next), term: j.term, list: j.list };
+  }
+  function failed(err) { return { text: err && err.message === 'robot' ? '沒有通過防機器人檢查，請再送出一次，或加 LINE 問我們。' : '暫時連不上，請再試一次，或加 LINE 問我們。', line: true }; }
+  // AI 沒有答案或連不上，但看起來是鳥不舒服：請客人看獸醫
+  function safe(a, q) { return (!a.kind || a.kind === 'unknown' && !a.calm) && K.worry(q) ? K.shop('sick') : a; }
+  // 程式已經有答案，只是再確認是不是緊急：只接受「緊急」，其他結果、出錯或超過 10 秒都用原本的答案
+  function up(a, d) { if (!a || a.kind !== 'urgent') return d; a = clean(a); if (d.swap) a.text += '\n' + K.SWAPNOTE; return a; }
+  function triage(p, d) { return Promise.race([p.then(function (r) { return up(r[0], d); }), new Promise(function (ok) { setTimeout(function () { ok(d); }, 10000); })]).catch(function () { return d; }); }
+  var OFF = { text: '小幫手的 AI 回答目前暫停，請加 LINE 問我們。', line: true };
+  function show(a, q) {
+    if (a.kind === 'which') { bot({ text: a.text, choices: whichBtns(a, q) }); return; }
+    a.choices = follows(a); bot(a);
+  }
   function ask(raw) {
     var q = R.norm(raw).replace(/\s+/g, ' '); if (!q || busy) return;
     if (R.hasContact(q)) { retire(); flow = choose = null; bot({ text: R.ANSWERS.contact.text }); return; }   // 不把電話、email 顯示在對話裡
     say(String(raw).trim());
+    q = K.follow(q, asked);
+    var parts = K.split(q);
+    if (parts.length > 1) { flow = choose = last = null; many(parts, q); return; }
+    var d = K.decide(q);
+    if (d && /^(?:urgent|med|which|owner|scope)$/.test(d.kind)) { flow = choose = last = null; if (d.kind !== 'scope') asked.push(q); show(d, q); return; }
     if (!flow && pickText(q)) { asked.push(q); return; }
     if (boardingText(q)) return;
     if (R.route(q) === 'pick' && pickText(q)) { asked.push(q); return; }   // 試算到一半改問選鳥
-    var kind = R.route(q);
     // 剛算完寄宿費，接著問「可以預約嗎」
-    if (kind !== 'boarding' && kind !== 'booking') last = null;
-    if (kind) { fixed(kind); if (kind !== 'scope') asked.push(q); return; }
+    if (!d || d.kind !== 'boarding' && d.kind !== 'booking') last = null;
+    if (d && !d.triage && R.ANSWERS[d.kind] && d.kind !== 'unknown') { asked.push(q); fixed(d.kind); return; }
     var h = R.history(asked, q), my = gen; asked.push(q);
-    if (!on) { bot({ text: '小幫手的 AI 回答目前暫停，請加 LINE 問我們。', line: true }); return; }
+    if (d && d.triage && on) { wait(true); triage(remote([q], h, my), d).then(function (a) { if (my !== gen) return; wait(false); show(a, q); }); return; }
+    if (d) {
+      if (d.kind !== 'birds' && d.kind !== 'compare') { show(d, q); return; }
+      wait(true); ready(d, q).then(function (a) { if (my !== gen) return; wait(false); show(a, q); }); return;
+    }
+    if (!on) { show(safe(OFF, q), q); return; }
     wait(true);
-    token().then(function (t) {
-      if (my !== gen) throw new Error('closed');
-      return fetch(C.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, h: h, token: t }), credentials: 'omit', signal: AbortSignal.timeout(40000) });
-    }).then(function (r) { return r.json(); }).then(function (j) {
+    remote([q], h, my).then(function (r) { if (my !== gen) return; wait(false); if (r[0].kind === 'pick' && Q) startPick(Q.parse(q)); else show(safe(clean(r[0]), q), q); })
+      .catch(function (err) { if (my !== gen) return; wait(false); show(safe(failed(err), q), q); });
+  }
+  // 一次問很多題：分點回答，每一題都要有回答
+  function many(parts, q) {
+    var h = R.history(asked, q), my = gen, ds = parts.map(function (x) { return K.decide(x); }), idx = []; ds.forEach(function (d, i) { if (!d || d.triage && on) idx.push(i); });
+    var more = idx.slice(6).map(function (i) { return parts[i]; }); idx = idx.slice(0, 6);   // Worker 一次最多 6 題，其餘給按鈕接著問
+    parts.forEach(function (x) { asked.push(x); });
+    wait(true);
+    var far = !idx.length ? Promise.resolve([]) : !on ? Promise.resolve(idx.map(function () { return OFF; })) : remote(idx.map(function (i) { return Array.from(parts[i]).slice(0, R.MAX).join(''); }), h, my).then(function (r) { return r.map(clean); }).catch(function (e) { return idx.map(function () { return failed(e); }); });
+    Promise.all([far, Promise.all(ds.map(function (d, i) { return d && !(d.triage && on) ? ready(d, parts[i]) : null; }))]).then(function (z) {
       if (my !== gen) return;
       wait(false);
-      if (j.kind === 'pick' && Q) startPick(Q.parse(q));
-      else if (typeof j.text === 'string') bot({ text: j.text, links: Array.isArray(j.links) ? j.links : [], ai: j.ai === true, line: j.ai !== true });
-      else bot({ text: String(j.message || '暫時無法使用，請加 LINE 問我們。'), line: true });
-    }).catch(function (err) {
-      if (my !== gen) return;
-      wait(false);
-      bot({ text: err && err.message === 'robot' ? '沒有通過防機器人檢查，請再送出一次，或加 LINE 問我們。' : '暫時連不上，請再試一次，或加 LINE 問我們。', line: true });
+      var all = z[1]; idx.forEach(function (i, n) { all[i] = ds[i] ? up(z[0][n], ds[i]) : safe(z[0][n], parts[i]); });
+      ds.forEach(function (d, i) { if (!all[i] && d) all[i] = d; });
+      // 緊急的排最前面
+      var order = all.map(function (a, i) { return i; }).filter(function (i) { return all[i]; }).sort(function (x, y) { return (all[y].kind === 'urgent') - (all[x].kind === 'urgent') || x - y; });
+      var m = bubble('bot'), line = false, hurry = false, btns = [], nx = [];
+      m.className += ' ak-many';
+      order.forEach(function (i, n) {
+        var a = all[i], s = el('div', 'ak-part'); s.appendChild(el('b', 'ak-q', (n + 1) + '. ' + parts[i])); fill(s, a); m.appendChild(s);
+        if (a.line) line = typeof a.line === 'string' || a.kind === 'nofood' ? '加 LINE 詢問' : line || true;
+        if (a.kind === 'which') btns = btns.concat(whichBtns(a, parts[i]).slice(0, -1));
+        else if (a.kind === 'pick' && Q) btns.push(['幫我選鳥', function (t) { say(t); startPick({}); focusLast(true); }]);
+        else if (a.kind === 'boarding') btns.push(CALC);
+        else nx = nx.concat(follows(a));
+        if (a.kind === 'urgent') hurry = true;
+      });
+      sinceLine++; lineBtn(m, line);
+      if (hurry) nx = [];
+      btns = more.map(function (x) { return [x, function () { ask(x); }]; }).concat(btns);
+      nx.forEach(function (b) { if (btns.length < 3 && !btns.some(function (c) { return c[0] === b[0]; })) btns.push(b); });
+      if (btns.length) m.appendChild(choices(btns));
+      put(m);
     });
   }
   function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight + 2, 120) + 'px'; var n = Array.from(input.value).length; left.textContent = n > 79 ? n + '／' + R.MAX : ''; }

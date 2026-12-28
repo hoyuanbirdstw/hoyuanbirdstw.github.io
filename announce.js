@@ -5,7 +5,7 @@
    手機上字太長會自動縮小字級（最小 11px），還是放不下才在最後顯示「…」，不會換行或跑馬燈 */
 window.ANNOUNCE = {
   text: '週日公休｜過年寄宿名額有限，請提早預約',
-  link: 'index.html#boarding'
+  link: 'boarding.html'
 };
 
 (function () {

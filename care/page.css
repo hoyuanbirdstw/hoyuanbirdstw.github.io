@@ -204,6 +204,9 @@
   .social a:hover { color: #F0A624; }
   .reviews { display: inline-block; margin: -8px 0 24px; padding: 10px 4px; color: #FFFFFF; font-weight: 700; }
   .reviews:hover { color: #F0A624; }
+  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin: 0 auto 16px; max-width: 640px; }
+  .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: #FFFFFF; }
+  .foot-links a:hover { color: #F0A624; }
   .copy { margin: 0; color: #A9A4A5; font-size: 15px; }
 
   /* 右下角「問小幫手」按鈕。near：畫面上已經有同樣的按鈕；off：聊天視窗開著 */
@@ -369,7 +372,7 @@
 
   /* 鳥種卡片 */
   .c-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 24px; }
-  .c-card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; padding: 14px 16px; text-align: left;
+  .c-card { text-decoration: none; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; padding: 14px 16px; text-align: left;
     border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
   .c-card:hover { border-color: var(--link); }
   /* 搜尋、分類、找不到你的鳥 */
